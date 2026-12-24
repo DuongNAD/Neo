@@ -1,0 +1,7 @@
+{
+  "name": "Neo",
+  "category": "02_Competitions_Research",
+  "tech": "Python, SQLite",
+  "command": "uv run neo-years",
+  "description": "Suy luận năm của sự kiện từ bằng chứng trong Đại Việt sử ký toàn thư (1226-1293), kèm độ chắc chắn và câu gốc"
+}

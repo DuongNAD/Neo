@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
+
+# Dữ liệu sinh ra bằng lệnh, không đưa lên git
+data/*
+!data/README.md
+
+# Cấu hình riêng trên máy
+.env
+.claude/
+.vscode/
+.idea/

@@ -1,0 +1,27 @@
+[project]
+name = "neo-timeline"
+version = "0.1.0"
+description = "Infer when historical events happened from textual evidence, with uncertainty (Đại Việt sử ký toàn thư, 1226-1293)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+neo-fetch = "neo_timeline.fetch:main"
+neo-years = "neo_timeline.years:main"
+neo-db = "neo_timeline.db:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/neo_timeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
