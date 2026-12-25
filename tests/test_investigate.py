@@ -610,7 +610,7 @@ def test_untouched_food_in_a_photo_is_recorded_and_unclear_things_are_not(tmp_pa
 
 
 def test_a_malformed_date_from_the_reader_is_skipped(tmp_path):
-    (tmp_path / "a.txt").write_text("đăng ảnh luôn")
+    (tmp_path / "a.txt").write_text("đăng ảnh luôn", encoding="utf-8")
     dossier = Dossier()
     answer = copy.deepcopy(NOTHING) | {"cau_hoi": "{null}", "ngay": "hôm nay", "khac": [{"cau": "đăng ảnh luôn", "luc": None}]}
     read_text(tmp_path / "a.txt", date(2026, 1, 5), [], dossier, SimpleNamespace(ask=lambda prompt, schema: answer))

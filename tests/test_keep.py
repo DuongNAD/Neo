@@ -19,4 +19,4 @@ def test_a_broken_file_counts_as_missing_and_is_put_aside(tmp_path, broken):
     path.write_bytes(broken)
     assert keep.load(path, {}) == {} and not path.exists() and (tmp_path / "a.json.hong").read_bytes() == broken
     keep.save(path, [1])
-    assert json.loads(path.read_text()) == [1]
+    assert json.loads(path.read_text(encoding="utf-8")) == [1]

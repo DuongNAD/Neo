@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -110,10 +111,11 @@ def test_blocked_sites_are_added_to_every_search_by_a_real_hook_process(tmp_path
     settings = json.loads(commands[0][commands[0].index("--settings") + 1])
     [rule] = settings["hooks"]["PreToolUse"]
     assert rule["matcher"] == "WebSearch" and "--settings" not in commands[1]
-    ran = subprocess.run(
-        [sys.executable, search_guard.__file__, "blog.vn"], input=json.dumps({"tool_input": {"query": "núi"}}), capture_output=True, text=True, encoding="utf-8",
+    ran = subprocess.run(  # bảng mã mặc định của Windows không đọc được chữ "Đ"
+        [sys.executable, search_guard.__file__, "blog.vn"], input=json.dumps({"tool_input": {"query": "Điện Biên"}}, ensure_ascii=False),
+        capture_output=True, text=True, encoding="utf-8", env=os.environ | {"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
     )
-    assert json.loads(ran.stdout)["hookSpecificOutput"]["updatedInput"] == {"query": "núi", "blocked_domains": ["blog.vn"]}
+    assert json.loads(ran.stdout)["hookSpecificOutput"]["updatedInput"] == {"query": "Điện Biên", "blocked_domains": ["blog.vn"]}, ran.stderr
 
 
 def test_the_search_filter_respects_what_the_ai_already_asked_for():

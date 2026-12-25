@@ -21,5 +21,6 @@ def guard(asked: dict, sites: list[str]) -> dict:
 
 
 if __name__ == "__main__":
+    sys.stdin.reconfigure(encoding="utf-8")  # Windows mặc định dùng bảng mã khác, gặp chữ "Đ" là dừng và không lọc được gì
     changed = guard(json.load(sys.stdin)["tool_input"], sys.argv[1:])
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": changed}}))
