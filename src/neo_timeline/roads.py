@@ -9,6 +9,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from . import keep
 from .places import USER_AGENT, Place, distance_km
 
 URL = "https://router.project-osrm.org/table/v1/driving/"
@@ -24,7 +25,7 @@ def estimate(crow_km: float) -> tuple[float, float]:
 def load(lat: float, lon: float, places: list[Place], cache: Path) -> dict[str, tuple[float, float]]:
     """(km, giờ) một chiều từ điểm xuất phát tới từng nơi. Nơi không tra được thì ước lượng."""
     path = cache / f"{lat:.3f}_{lon:.3f}.json"
-    stored = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    stored = keep.load(path, {})
     missing = [p for p in places if p.spot not in stored]
     for start in range(0, len(missing), BATCH):
         batch = missing[start : start + BATCH]
@@ -40,8 +41,7 @@ def load(lat: float, lon: float, places: list[Place], cache: Path) -> dict[str, 
         for place, metres, seconds, snapped in rows:
             usable = metres is not None and seconds is not None and snapped["distance"] < SNAP_KM * 1000
             stored[place.spot] = [metres / 1000, seconds / 3600] if usable else None
-        cache.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(stored), encoding="utf-8")
+        keep.save(path, stored)
     return {
         p.id: tuple(stored[p.spot]) if stored[p.spot] else estimate(distance_km(lat, lon, p.lat, p.lon))
         for p in places

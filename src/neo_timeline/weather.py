@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from math import exp
 from pathlib import Path
 
+from . import keep
 from .places import USER_AGENT, Place
 
 RECENT = "https://api.open-meteo.com/v1/forecast"
@@ -83,7 +84,7 @@ def load(day: date, places: list[Place], cache: Path, today: date | None = None)
     if day > today:
         raise ValueError(f"ngày {day} chưa tới")
     path = cache / f"{day.isoformat()}.json"
-    stored: dict[str, dict] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    stored: dict[str, dict] = keep.load(path, {})
     missing = [p for p in places if p.spot not in stored]
     recent = today - day < timedelta(days=80)
     for start in range(0, len(missing), BATCH):
@@ -91,8 +92,7 @@ def load(day: date, places: list[Place], cache: Path, today: date | None = None)
         for place, answer in zip(batch, _request(day, batch, recent), strict=True):
             stored[place.spot] = answer["hourly"]
         if day < today:  # ngày hôm nay chưa trọn nên không lưu
-            cache.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(stored), encoding="utf-8")
+            keep.save(path, stored)
     return {p.id: _hours(stored[p.spot]) for p in places}
 
 
