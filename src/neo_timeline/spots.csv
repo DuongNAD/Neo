@@ -1,0 +1,49 @@
+id,name,lat,lon,elevation,kind
+tam-dao,Tam Đảo,21.4567,105.6449,953,"núi, khu du lịch"
+ba-na,Bà Nà,15.9977,107.988,1449,"núi, khu du lịch"
+bach-ma,Bạch Mã,16.197,107.858,1367,"núi, khu du lịch"
+mau-son,Mẫu Sơn,21.848,106.923,990,"núi, khu du lịch"
+yen-tu,Yên Tử,21.16,106.713,982,"núi, khu du lịch"
+ba-vi-dinh,Ba Vì (khu đền trên đỉnh),21.0605,105.3635,1115,"núi, khu du lịch"
+ta-xua,Tà Xùa,21.305,104.443,1227,"núi, khu du lịch"
+y-ty,Y Tý,22.655,103.616,1574,"núi, khu du lịch"
+sin-ho,Sìn Hồ,22.358,103.247,1534,"thị trấn, thành phố"
+moc-chau,Mộc Châu,20.845,104.64,827,"thị trấn, thành phố"
+hang-kia,Hang Kia – Pà Cò,20.7425,104.8884,1205,"núi, khu du lịch"
+pu-luong,Pù Luông,20.45,105.2,307,"núi, khu du lịch"
+mang-den,Măng Đen,14.6006,108.2909,1192,"thị trấn, thành phố"
+nui-ba-den,Núi Bà Đen,11.3824,106.1701,967,"núi, khu du lịch"
+sa-pa,Sa Pa,22.3364,103.8438,1514,"thị trấn, thành phố"
+da-lat,Đà Lạt,11.94,108.44,1480,"thị trấn, thành phố"
+bac-ha,Bắc Hà,22.5391,104.293,916,"thị trấn, thành phố"
+dong-van,Đồng Văn,23.2784,105.3629,1071,"thị trấn, thành phố"
+mu-cang-chai,Mù Cang Chải,21.8513,104.0895,961,"thị trấn, thành phố"
+khau-pha,Đèo Khau Phạ,21.756,104.27,996,"núi, khu du lịch"
+mai-chau,Mai Châu,20.662,105.082,168,"núi, khu du lịch"
+ha-long,Hạ Long,20.95,107.05,0,biển
+sam-son,Sầm Sơn,19.74,105.9,8,biển
+hoi-an,Hội An,15.88,108.33,11,"thị trấn, thành phố"
+phu-quoc,Phú Quốc,10.217,103.96,7,biển
+vung-tau,Vũng Tàu,10.346,107.084,13,biển
+mui-ne,Mũi Né,10.933,108.287,16,biển
+nha-trang,Nha Trang,12.245,109.194,10,biển
+trang-an,Tràng An,20.253,105.9,33,"núi, khu du lịch"
+cat-ba,Cát Bà,20.727,107.048,11,biển
+chua-huong,Chùa Hương,20.6179,105.7464,68,"núi, khu du lịch"
+duong-lam,Làng cổ Đường Lâm,21.1542,105.4747,12,"thị trấn, thành phố"
+do-son,Đồ Sơn,20.686,106.7954,7,biển
+dai-lai,Hồ Đại Lải,21.3261,105.7128,22,"núi, khu du lịch"
+lang-van-hoa,Làng Văn hóa các dân tộc (Đồng Mô),21.0416,105.4627,29,"núi, khu du lịch"
+chua-thay,Chùa Thầy,21.0229,105.6454,34,"thị trấn, thành phố"
+tay-phuong,Chùa Tây Phương,21.0256,105.5853,53,"thị trấn, thành phố"
+bat-trang,Bát Tràng,20.9796,105.9146,16,"thị trấn, thành phố"
+co-loa,Cổ Loa,21.1125,105.8715,12,"thị trấn, thành phố"
+ho-tay,Hồ Tây,21.058,105.814,8,"thị trấn, thành phố"
+tam-coc,Tam Cốc,20.2177,105.9295,2,"núi, khu du lịch"
+den-hung,Đền Hùng,21.3657,105.3472,46,"núi, khu du lịch"
+tam-chuc,Chùa Tam Chúc,20.5641,105.8197,3,"núi, khu du lịch"
+nui-coc,Hồ Núi Cốc,21.5697,105.6984,45,"núi, khu du lịch"
+ao-vua,Ao Vua (chân núi Ba Vì),21.097,105.377,67,"núi, khu du lịch"
+khoang-xanh,Khoang Xanh – Suối Tiên,21.0464,105.396,83,"núi, khu du lịch"
+nui-tram,Núi Trầm,20.9406,105.6952,63,"núi, khu du lịch"
+quan-son,Hồ Quan Sơn,20.7088,105.6954,5,"núi, khu du lịch"

@@ -1,67 +1,92 @@
 # Lộ trình
 
-Kế hoạch gốc kéo dài 10 tuần, mỗi tuần 8–10 giờ. Chưa qua cổng thì chưa sang giai đoạn sau. Điều kiện của từng cổng nằm trong [Cách chấm điểm](cham-diem.md).
+Chưa đạt điều kiện ở mốc kiểm tra thì chưa sang giai đoạn sau. Điều kiện nằm trong [Cách chấm điểm](cham-diem.md#mốc-kiểm-tra).
 
-## Giai đoạn 1: Dữ liệu mốc (tuần 1–2)
+## Giai đoạn 1: Phần tính toán
 
-- [x] Tách quyển 5 thành từng năm theo tiêu đề
-- [x] Kiểm tra chéo can chi, niên hiệu và thứ tự; ghi mọi chỗ lệch
-- [x] Thiết kế bảng `events`, `evidence`, `sources`
-- [ ] Kiểm tay 20 tiêu đề
-- [ ] Đối chiếu 5 tiêu đề sai can chi với bản khắc in
-- [ ] Tách sự kiện trong mỗi năm, gán mã, giữ câu gốc
-- [ ] Ghép với 284 sự kiện VHE cùng giai đoạn
-- [ ] Tìm xem đã có dự án nào làm việc này trên *Toàn thư* chưa
-- [x] Tìm toàn văn *Nguyên sử* quyển 209, vì giai đoạn 4 phụ thuộc vào nó
+- [x] Lõi suy luận: manh mối chắc chắn và manh mối có thể sai
+- [x] Địa điểm, độ cao, đường bộ, thời tiết theo giờ, giờ và vị trí trong ảnh
+- [x] Suy ra số người và nơi từ tiền vé
+- [x] Yếu tố con người, thiên nhiên và chuyện bất ngờ
+- [x] Cân manh mối, tìm bộ ít nhất, bắt manh mối sai
+- [x] Chấm điểm trên chuyến đi giả lập, có cài thông tin sai
 
-**Sản phẩm:** `years.csv`, `timeline.db` và danh sách lỗi tìm được. **Cổng 1.**
+## Giai đoạn 2: Điều tra tự động
 
-## Giai đoạn 2: Bộ suy luận (tuần 3–5)
+- [x] AI đọc lời kể và ảnh; mã nguồn bỏ ý không có nguyên văn
+- [x] Nhận từng manh mối một, tự chọn thứ cần tra, tự tìm trên web
+- [x] Kiểm câu trích trên trang gốc
+- [x] Hỏi "tại sao", dựng chuỗi nhân quả
+- [x] Chạy trọn vẹn một vụ thật bằng Claude Sonnet 5.6
+- [x] Kiểm lại từng bằng chứng, đoán giá trị đúng của cái sai
+- [x] Nhiều agent đoán riêng rồi phản biện nhau; đã đo và để tắt mặc định, xem [kết quả](cham-diem.md#nhiều-agent-có-đoán-giỏi-hơn-không)
+- [x] Soát cả câu chuyện có hợp lý không
+- [x] Tra nhiều loại nguồn, chấm từng nguồn, gộp trang chép lại nhau
+- [x] Lưu hồ sơ để chạy lại ra đúng kết quả cũ
+- [x] Nối Gemini, gọi thẳng hoặc qua router
+- [x] So Gemini với Sonnet trên cùng một vụ
+- [x] Giữ kho nguồn để các lượt chạy lại không lệch quá 3 điểm phần trăm, xem [kết quả](cham-diem.md#độ-lệch-khi-làm-lại)
+- [x] Sơ đồ bên trong nơi đến, từ bản đồ mở và ảnh bản đồ du lịch
+- [x] Cân các câu lời kể bỏ ngỏ: nhóm tách ra, đói, mệt, đổi lái chiều nào
+- [x] Kể theo từng cảnh; đọc cả loạt ảnh cùng lúc
+- [x] Chấm câu chuyện với lời kể thật, xem [kết quả](cham-diem.md#chấm-cả-câu-chuyện)
+- [x] Giữ cho phần kể chuyện ít dao động giữa các lượt: lượt xa nhất còn cách trung bình 3,7 điểm, xem [kết quả](cham-diem.md#chấm-cả-câu-chuyện)
+- [x] Lưu phần suy nghĩ của AI cho từng lượt vào `suy_nghi.md`
+- [x] Hiểu nơi được lời kể gọi thẳng tên, và vẽ được sơ đồ trong phố
+- [ ] Đo điểm và độ lệch khi dùng Opus 5.6 mức `high`; các số hiện có đều đo với Sonnet 5.6 mức `low`
+- [x] Chấm câu chuyện trên một chuyến khác mà máy và người viết mã đều chưa biết đáp án: [47%](cham-diem.md#chuyến-thứ-hai-chưa-biết-đáp-án)
+- [x] Thử trên chuyện có thật lấy từ mạng, cấm máy mở trang gốc, xem [kết quả](cham-diem.md#ba-chuyến-lấy-từ-mạng)
+- [x] Xét cả tuyến ghé nhiều chỗ trong một ngày
+- [x] Tìm ngược: từ manh mối hiếm ra nơi có nó
+- [x] Tự tìm nguồn thứ hai khi kết luận treo vào một trang
+- [x] Thử mù trên hai chuyến lấy từ mạng: [16% và 21%](cham-diem.md#hai-chuyến-thử-mù), chưa tìm được nơi đến
+- [x] Đổi mốc giờ trên đường ("11h vẫn đang đạp") ra quãng đường tối thiểu
+- [x] Đề xuất nơi khi đặt mọi manh mối cạnh nhau, không chỉ từng dấu hiệu, xem [kết quả](cham-diem.md#ghép-mọi-manh-mối-đúng-được-bao-nhiêu)
+- [x] Thử mù lại trên chuyến mới sau hai việc trên: [27% và 9%](cham-diem.md#thử-mù-lần-hai), một chuyến đúng nơi đến, một chuyến sai
+- [x] Khi hai nơi đứng đầu khớp gần như nhau, tìm điều chỉ một nơi có, và hỏi lại câu tách được hai nơi: [kết quả](cham-diem.md#hai-nơi-giống-nhau)
+- [ ] Thử mù thêm trên chuyến mới, vì bốn chuyến mù cũ đều đã dùng để chỉnh
+- [ ] Đưa các điểm dừng thường gặp trên cung đường vào câu chuyện, ghi rõ là đoán
+- [ ] Đo lại độ lệch bằng `--lan 5` trên một vụ thật hoàn toàn mới
+- [ ] Ghi 20 chuyến đi thật có đáp án, theo cách ở [Cách chấm điểm](cham-diem.md#bậc-2-chuyến-đi-thật)
+- [ ] Hiệu chỉnh các con số tự chọn trên một nửa số chuyến, chấm trên nửa còn lại, gồm cả mức kéo phần trăm (`BLEND`)
+- [x] Tự chọn câu đáng hỏi lại người kể nhất, và nhận câu trả lời thành manh mối ([kết quả](loi-suy-luan.md#hỏi-lại-một-câu-thì-được-gì))
+- [ ] Thử câu hỏi lại trên một chuyến mới, với người kể trả lời thật thay vì dùng đáp án đã biết
 
-- [ ] Chốt cách so sánh cho bài thử 2 và 3
-- [ ] Gán tay khoảng 100 quan hệ thứ tự và khoảng cách, ưu tiên tuổi nhân vật
-- [ ] Viết mạng ràng buộc và các cách nội suy
-- [ ] Viết MCMC trên dữ liệu giả lập trước, vì ở đó biết chắc đáp án
-- [ ] Chạy ít nhất 4 chuỗi từ điểm đầu khác nhau, so kết quả
-- [ ] Chạy bài thử 1, 2, 3 và viết một trang kết quả
+**Mốc kiểm tra 1.**
 
-**Sản phẩm:** bộ suy luận và bảng điểm. **Cổng 2: quyết định làm tiếp hay dừng.**
+## Giai đoạn 3: Hiểu nhiều loại chuyện hơn
 
-## Giai đoạn 3: Trích bằng chứng bằng LLM (tuần 6–7)
+- [ ] Kịch bản mẫu cho hoạt động quen thuộc (đi phượt, ăn ngoài, đi học) để biết bước nào còn thiếu bằng chứng
+- [ ] Chuyến nhiều ngày, qua nửa đêm
+- [ ] Lấy số chỗ ghé trong ngày từ chuyến đi ở Việt Nam, thay cho số liệu Nam Kinh
+- [ ] So tiền gửi xe, giá hàng quán của từng nơi; lấy tổng tiền đã kể trừ giá các món được gọi tên để đoán bữa chưa kể
+- [ ] Thêm loại manh mối: hoá đơn khác, tin nhắn, bóng nắng, sự kiện công cộng trong ngày
+- [ ] Nhận ra trang web chép ý nhau mà đổi lời
+- [ ] Công cụ tìm kiếm riêng, để chạy với model trên máy
 
-- [ ] Viết mẫu JSON: loại bằng chứng, hai sự kiện, giá trị, câu gốc
-- [ ] Loại mọi kết quả có câu gốc không khớp nguyên văn
-- [ ] Kiểm tay 100 bằng chứng, chia theo loại
-- [ ] So điểm khi dùng bằng chứng gán tay và bằng chứng của LLM
-- [ ] Chạy lại với tên nhân vật đã thay, để biết LLM có nhớ sẵn không
+**Mốc kiểm tra 2.**
 
-**Sản phẩm:** script trích xuất và bảng độ chính xác theo từng loại. **Cổng 3.**
+## Giai đoạn 4: Sự kiện xa trong quá khứ
 
-## Giai đoạn 4: Nguồn thứ hai (tuần 8–9)
+- [ ] Dùng lõi suy luận cho [bộ thử Toàn thư](toan-thu.md); ở đó mỗi khả năng là một năm, không phải một địa điểm
+- [ ] Chạy ba bài thử giấu năm
 
-- [ ] Lấy phần An Nam trong *Nguyên sử* quyển 209, đổi niên hiệu nhà Nguyên sang năm
-- [ ] Ghép các sự kiện chung, như ba lần quân Mông – Nguyên đánh Đại Việt
-- [ ] Liệt kê chỗ hai sách ghi khác nhau và xem mô hình nghiêng về bên nào
-- [ ] Đọc tay từng chỗ khác nhau, ghi nhận xét
+## Giai đoạn 5: Công bố
 
-**Sản phẩm:** bảng các điểm bất đồng giữa hai nguồn.
-
-## Giai đoạn 5: Công bố (tuần 10)
-
-- [ ] Trang xem timeline: thanh năm, độ chắc chắn, bấm vào để xem câu gốc
-- [ ] Báo cáo 4–6 trang, gồm cả phần không làm được
-- [ ] Một lệnh chạy lại toàn bộ kết quả
-- [ ] Nhờ một người học sử đọc và phản biện
+- [ ] Trang xem kết quả: các kịch bản, bấm vào để xem bằng chứng
+- [ ] Báo cáo ngắn, gồm cả phần không làm được
 
 ## Rủi ro
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| LLM nhớ sẵn lịch sử, điểm đẹp mà không suy luận | LLM chỉ trích bằng chứng; chạy lại với tên nhân vật đã thay |
-| LLM trích sai | Dùng regex trước, bắt buộc kèm câu gốc, kiểm tay 100 mẫu |
-| Quá ít quan hệ nêu rõ trong văn bản | Khai thác tuổi nhân vật; đo độ phủ trước khi chạy bài thử 2 |
-| Hiểu sai câu chữ Hán khi gán tay | Nhờ người biết Hán văn xem một phần mẫu từ tuần 3 |
-| Dùng LLM gán hộ bộ quan hệ mẫu | Không làm, vì bộ này là đáp án để chấm LLM ở giai đoạn 3 |
-| Ép thứ tự làm giãn thời gian | Luôn so kết quả có và không có ràng buộc thứ tự |
-| Bộ lấy mẫu bị kẹt | Bài nhỏ thì liệt kê hết; bài lớn thì so nhiều chuỗi với nhau |
-| Hai nguồn chép nhau | Ghi quan hệ giữa các nguồn, gộp thành một bằng chứng |
+| Nơi đúng không có trong danh sách | AI được đề xuất nơi mới; báo cáo luôn nhắc giới hạn này |
+| Chỉnh con số cho đẹp ở ví dụ đã biết | Tách chuyến dùng để chỉnh và chuyến dùng để chấm |
+| AI viết điều mình đoán như chuyện đã xảy ra | Điều suy đoán mang mã G, mã nguồn hạ mức chắc; chấm riêng số câu trái sự thật |
+| AI bịa nguồn | Mã nguồn mở lại trang và kiểm câu trích |
+| AI nhìn ảnh theo đáp án có sẵn | Tả ảnh khi chưa biết các nơi đang nghi |
+| Trang web gài câu lệnh cho AI | Lượt lên mạng không có ảnh và không có công cụ nào khác ngoài tìm và đọc web |
+| Trang web yếu hoặc cũ kéo lệch kết quả | Chấm từng nguồn, trang yếu chỉ kéo được một chút |
+| Mỗi lần chạy ra một con số khác | Lưu hồ sơ để tái hiện; đo độ lệch bằng `--lan` |
+| Người kể nhớ nhầm hoặc cố ý kể sai | Chỉ giảm điểm, không loại; báo cáo chỉ ra manh mối đáng nghi |
+| Bị dùng để theo dõi người khác | Chỉ làm với chuyện của chính người dùng hoặc sử liệu; không tra thông tin cá nhân |

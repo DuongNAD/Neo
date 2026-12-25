@@ -92,15 +92,15 @@ def write_csv(rows: list[YearRow], path: Path) -> None:
         writer.writerows(asdict(row) for row in rows)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Xuất bảng năm từ tiêu đề trong quyển 5")
     parser.add_argument("--input", type=Path, default=Path("data/quyen5.wikitext"))
     parser.add_argument("--output", type=Path, default=Path("data/years.csv"))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not args.input.exists():
-        parser.error(f"chưa có {args.input}, hãy chạy 'uv run neo-fetch' trước")
+        parser.error(f"chưa có {args.input}, hãy chạy 'uv run neo chronicle fetch' trước")
 
     rows = read_years(args.input.read_text(encoding="utf-8"))
     write_csv(rows, args.output)
