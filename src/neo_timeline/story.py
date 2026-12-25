@@ -415,8 +415,9 @@ def average(sheets: list[dict[str, tuple[float, list[str]]]], options: list[str]
     for option in options:
         cited = Counter(code for sheet in sheets for code in sheet[option][1])
         basis = [code for code, n in sorted(cited.items(), key=lambda x: (-x[1], x[0])) if 3 * n >= len(sheets)]
-        ranked.append(causes.Cause(option, even + BLEND * sum(sheet[option][0] for sheet in sheets) / len(sheets), basis))
-    rest = 1 - sum(c.chance for c in ranked)
+        # Làm tròn ở chữ số thứ chín: `sum` của Python 3.11 và 3.12 lệch nhau ở chữ số cuối, đủ để 17,5% hiện thành 17% hay 18%.
+        ranked.append(causes.Cause(option, round(even + BLEND * sum(sheet[option][0] for sheet in sheets) / len(sheets), 9), basis))
+    rest = round(1 - sum(c.chance for c in ranked), 9)
     return sorted(ranked, key=lambda c: -c.chance) + [causes.Cause(causes.UNKNOWN, rest, [])]
 
 
