@@ -63,7 +63,13 @@ def page_text(url: str) -> str | None:
     return plain(re.sub(r"<[^>]+>", " ", raw))
 
 
+def locate(quote: str, page: str) -> int:
+    """Vị trí của câu trên trang, -1 nếu không có. Không xét khoảng trắng: thẻ in đậm giữa câu để lại dấu cách mà người đọc không thấy."""
+    spots = [i for i, char in enumerate(page) if char != " "]
+    at = "".join(page[i] for i in spots).find(plain(quote).replace(" ", ""))
+    return spots[at] if at >= 0 and spots else -1
+
+
 def quoted(quote: str, page: str | None) -> bool:
     """Câu trích có nằm nguyên trên trang không. Câu quá ngắn thì không tính là bằng chứng."""
-    wanted = plain(quote)
-    return page is not None and len(wanted) >= 12 and wanted in page
+    return page is not None and len(plain(quote)) >= 12 and locate(quote, page) >= 0

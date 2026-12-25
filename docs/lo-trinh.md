@@ -44,7 +44,8 @@ Chưa đạt điều kiện ở mốc kiểm tra thì chưa sang giai đoạn sa
 - [x] Đề xuất nơi khi đặt mọi manh mối cạnh nhau, không chỉ từng dấu hiệu, xem [kết quả](cham-diem.md#ghép-mọi-manh-mối-đúng-được-bao-nhiêu)
 - [x] Thử mù lại trên chuyến mới sau hai việc trên: [27% và 9%](cham-diem.md#thử-mù-lần-hai), một chuyến đúng nơi đến, một chuyến sai
 - [x] Khi hai nơi đứng đầu khớp gần như nhau, tìm điều chỉ một nơi có, và hỏi lại câu tách được hai nơi: [kết quả](cham-diem.md#hai-nơi-giống-nhau)
-- [ ] Thử mù thêm trên chuyến mới, vì bốn chuyến mù cũ đều đã dùng để chỉnh
+- [x] Thử mù lần ba và so với hỏi thẳng AI: [Neo chưa giỏi hơn](cham-diem.md#thử-mù-lần-ba-và-so-với-hỏi-thẳng-ai)
+- [ ] Khoá mã rồi so ba bản trên 15–20 chuyến mới: hỏi thẳng AI, Neo không có bước ghép, Neo đầy đủ. Chưa thêm quy tắc mới trước khi có kết quả này
 - [ ] Đưa các điểm dừng thường gặp trên cung đường vào câu chuyện, ghi rõ là đoán
 - [ ] Đo lại độ lệch bằng `--lan 5` trên một vụ thật hoàn toàn mới
 - [ ] Ghi 20 chuyến đi thật có đáp án, theo cách ở [Cách chấm điểm](cham-diem.md#bậc-2-chuyến-đi-thật)

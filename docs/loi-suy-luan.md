@@ -1,6 +1,6 @@
 # Các lỗi suy luận đã thấy
 
-Rút ra từ hai chuyến của người dùng (Ba Vì 23/12/2026, Hồ Gươm 24/12/2026) và năm chuyến lấy từ blog. Bảy chuyến vẫn là ít, nên đây là danh sách để kiểm tiếp, chưa phải kết luận.
+Rút ra từ hai chuyến của người dùng (Ba Vì 23/12/2026, Hồ Gươm 24/12/2026) và chín chuyến lấy từ blog. Mười một chuyến vẫn là ít, nên đây là danh sách để kiểm tiếp, chưa phải kết luận.
 
 ## Phần trăm của máy đáng tin tới đâu
 
@@ -51,6 +51,11 @@ Trên vụ Ba Vì, chia đều cho mọi cách còn sát đáp án hơn là tin 
 | Hai nơi giống nhau mà chọn hẳn một | Bà Đen và Chứa Chan cùng có lối leo theo cột điện. Không manh mối nào phân biệt được, nhưng vài lệch nhỏ nhân vào nhau thành 95% | Tra điều chỉ một nơi có, rồi hỏi lại câu tách được hai nơi; chưa tách được thì ghi "Chưa ngã ngũ" (`apart.py`) | Một phần. Tra thêm gần như không đổi gì; trả lời câu hỏi thì nơi đúng lên 96%, xem [số đo](cham-diem.md#hai-nơi-giống-nhau) |
 | Nơi nổi tiếng được cộng điểm hai lần | Bà Đen có nhiều trang viết hơn và được nêu tên trước, dù cả hai núi khớp cùng những manh mối | Mọi trang cộng lại chỉ kéo được tới một mức (`SAID` trong `sources.py`); nơi khớp ngần ấy manh mối thì chia đều (`_shares` trong `propose.py`) | Có: Chứa Chan 23% → 35%, vẫn đứng sau Bà Đen |
 | Nghe tên chỗ đổi xe mà không suy ra hướng đi | "Đổi xe ở ngã tư Vũng Tàu, Biên Hòa" là đi về phía đông, còn Bà Đen ở tây bắc. Máy chỉ chép câu đó lại | Nơi mà phải đi vòng mới qua được chỗ đã kể thì giảm còn một phần mười (`_by_the_road` trong `investigate.py`) | Có: Chứa Chan 36% → 75% |
+| Không ai kể giờ về thì bỏ cuộc | Chuyến Núi Trầm: biết ngày, giờ đi, giờ tới, nhưng thiếu giờ về nên máy không đoán gì | Lấy tạm 8h hoặc 18h và cho lệch 2–3 tiếng (`fill_hours` trong `trip.py`) | Có đoán, nhưng vẫn sai nơi |
+| Ba người cùng nghĩ tới nơi nổi tiếng | Cũng chuyến đó, manh mối và nguồn đã đưa Núi Trầm lên đầu; bước ghép mọi manh mối đẩy nó xuống hạng 5, sau Đền Sóc | Chưa sửa, vì cùng bước đó đã giúp chuyến Vịnh Mốc và chuyến Dray Nur. Cần nhiều chuyến hơn để quyết | |
+| Đọc được đáp án khi tìm web | Chuyến mù thứ sáu: bài gốc bị cấm mở, nhưng tiêu đề của nó vẫn hiện trong kết quả tìm | Lọc tên miền bị cấm khỏi mọi lượt tìm (`search_guard.py`), và bỏ câu trả lời nếu vẫn thấy địa chỉ bị cấm | Có: thử với một trang chắc chắn hiện thì từ 6 lần còn 0 |
+| Bỏ oan câu trích thật | Chữ in đậm giữa câu, như "Giá vé: **60.000đ**.", để lại dấu cách nên không khớp với câu AI chép | So hai câu mà không xét khoảng trắng (`webcheck.py`) | Có, bằng bài kiểm thử; chưa đo trên vụ thật |
+| Tưởng thời gian chạy là giờ trong ngày | "chạy 2h mới tới" bị hiểu là tới lúc 14h | Số giờ đứng sau "chạy", "mất", "leo"... thì hiểu là kéo dài (`told_hour` trong `trip.py`) | Có, bằng bài kiểm thử |
 | Đổ cho nơi chưa biết | Khi mới cho ghé nhiều chỗ, tiền vé khớp dở cũng "giải thích" được bằng một nơi chưa tra giá | Nơi chưa biết gì thì không được dùng để giải thích manh mối | Có, bài kiểm thử cài vé sai lại bắt được |
 | Kết luận đúng nhờ lý do sai | "Trọ của bạn ấy" từng được dùng để đoán có hai người, trong khi "bạn ấy" là nhân vật chính | Chưa có cách tự phát hiện; phải hỏi người kể về cả lý do | |
 
@@ -91,7 +96,9 @@ Chạy trọn vụ Hồ Gươm với câu trả lời thì điểm từ 47% lên
 
 ## Điều nên làm tiếp
 
-**Thử mù trên chuyến mới.** Bốn chuyến mù đều đã được dùng để sửa máy, nên điểm của chúng không còn nói lên máy giỏi tới đâu. Cần chuyến mới để biết các sửa đổi gần đây có giúp thật không.
+**Thử mù trên 15–20 chuyến mới, với ba bản.** Trên sáu chuyến đã thử, Neo [chưa giỏi hơn hỏi thẳng AI](cham-diem.md#thử-mù-lần-ba-và-so-với-hỏi-thẳng-ai). Cần khoá mã rồi so hỏi thẳng AI, Neo không có bước ghép, và Neo đầy đủ. Trong lúc đó không thêm quy tắc mới, vì mỗi quy tắc gần đây chỉ rút ra từ một hai chuyến.
+
+**Nếu Neo không giỏi hơn ở việc tìm nơi thì dồn sức cho câu hỏi lại.** Một câu trả lời đúng chỗ đã đưa Chứa Chan từ 36% lên 96%, điều mà hỏi thẳng một lượt không làm được.
 
 **Kể được nhiều hơn khi đã đúng nơi.** Chuyến Vịnh Mốc đúng nơi mà câu chuyện chỉ được 27%, vì máy chỉ kể quanh những gì đã nghe. Nó có thể đưa ra vài điểm dừng thường gặp trên cung đường đó, ghi rõ là đoán.
 

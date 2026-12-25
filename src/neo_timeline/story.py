@@ -19,7 +19,7 @@ from typing import NamedTuple
 from . import battery, causes, coherence, sitemap, trip
 from .ai import TEXT, WHOLE, AIError, Assistant, choice, many, maybe, record
 from .places import Place
-from .webcheck import plain, quoted
+from .webcheck import locate, plain, quoted
 
 MAPPED, MAX_MAPS = 0.15, 2  # nơi có khả năng từ mức này mới đáng dựng sơ đồ
 TOLD, MAX_STORIES = 0.05, 3
@@ -148,7 +148,7 @@ def tour(dossier, place: Place, ai: Assistant, say, open_page) -> None:
         dossier.toured_rows = key, names, rows
     for row in rows:
         page = open_page(row["url"])
-        listed = [d.strip() for d in row["diem"] if page and plain(d) and plain(d) in page]  # chỉ giữ điểm có tên thật trên trang
+        listed = [d.strip() for d in row["diem"] if page and plain(d) and locate(d, page) >= 0]  # chỉ giữ điểm có tên thật trên trang
         if quoted(row["cau_trich"], page) and len(listed) > 1:
             dossier.tours.append(listed)
             dossier.add("T", f"{place.name}: lịch trình thường gặp, chưa chắc là của chuyến này: {' → '.join(listed)}. \"{row['cau_trich'].strip()}\"", row["url"], place.id)
@@ -415,8 +415,9 @@ def average(sheets: list[dict[str, tuple[float, list[str]]]], options: list[str]
     for option in options:
         cited = Counter(code for sheet in sheets for code in sheet[option][1])
         basis = [code for code, n in sorted(cited.items(), key=lambda x: (-x[1], x[0])) if 3 * n >= len(sheets)]
-        ranked.append(causes.Cause(option, even + BLEND * sum(sheet[option][0] for sheet in sheets) / len(sheets), basis))
-    rest = 1 - sum(c.chance for c in ranked)
+        # Làm tròn ở chữ số thứ chín: `sum` của Python 3.11 và 3.12 lệch nhau ở chữ số cuối, đủ để 17,5% hiện thành 17% hay 18%.
+        ranked.append(causes.Cause(option, round(even + BLEND * sum(sheet[option][0] for sheet in sheets) / len(sheets), 9), basis))
+    rest = round(1 - sum(c.chance for c in ranked), 9)
     return sorted(ranked, key=lambda c: -c.chance) + [causes.Cause(causes.UNKNOWN, rest, [])]
 
 

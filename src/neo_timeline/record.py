@@ -16,6 +16,7 @@ from datetime import date
 from pathlib import Path
 
 from . import investigate, journal, places, sitemap, sources, story
+from . import keep as files
 from .ai import AIError, Assistant
 from .places import Place
 from .webcheck import page_text, within
@@ -81,7 +82,7 @@ class Tape:
 
 def load_shelf(path: Path, today: date) -> dict:
     """Mở kho. Nơi tra đã lâu thì phải tra lại, nhưng nguồn cũ vẫn giữ để so."""
-    store = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    store = files.load(path, {})
     for entry in store.values():
         if (today - date.fromisoformat(entry["ngay"])).days > STALE_DAYS:
             entry["so_lan"] = 0
@@ -112,9 +113,8 @@ def save_shelf(path: Path, store: dict, dossier, today: date) -> None:
         new[key] = {"ten": name, "ngay": today.isoformat(), "so_lan": 1, "nguon": rows}
     if new:
         store |= new
-        path.parent.mkdir(parents=True, exist_ok=True)
-        now = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}  # một vụ khác chạy cùng lúc có thể vừa ghi thêm
-        path.write_text(json.dumps(store | now | new, ensure_ascii=False, indent=1), encoding="utf-8")
+        now = files.load(path, {})  # một vụ khác chạy cùng lúc có thể vừa ghi thêm
+        files.save(path, store | now | new, indent=1)
 
 
 class Replayer(Assistant):

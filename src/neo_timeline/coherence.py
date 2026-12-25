@@ -63,7 +63,7 @@ def inspect(
         elif second[0] - first[1] > LONG_GAP:
             issues.append(Issue(FORCED, f"từ {trip._clock(first[1])} đến {trip._clock(second[0])} không rõ làm gì"))
     for number, (start, end) in timed:
-        before, after = (SLACK + 2 * factors.PART_ERROR * (key in case.vague or key == "den" and case.open_end) for key in ("tu", "den"))
+        before, after = (SLACK + 2 * (trip.slack(case, key) or factors.PART_ERROR * (key == "den" and case.open_end)) for key in ("tu", "den"))
         if start < case.begin - before or end > case.end + after:
             issues.append(Issue(WRONG, f"cảnh {number} nằm ngoài khoảng {case.begin}h–{case.end}h đã kể"))
 

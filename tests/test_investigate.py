@@ -610,7 +610,7 @@ def test_untouched_food_in_a_photo_is_recorded_and_unclear_things_are_not(tmp_pa
 
 
 def test_a_malformed_date_from_the_reader_is_skipped(tmp_path):
-    (tmp_path / "a.txt").write_text("đăng ảnh luôn")
+    (tmp_path / "a.txt").write_text("đăng ảnh luôn", encoding="utf-8")
     dossier = Dossier()
     answer = copy.deepcopy(NOTHING) | {"cau_hoi": "{null}", "ngay": "hôm nay", "khac": [{"cau": "đăng ảnh luôn", "luc": None}]}
     read_text(tmp_path / "a.txt", date(2026, 1, 5), [], dossier, SimpleNamespace(ask=lambda prompt, schema: answer))
@@ -762,3 +762,18 @@ def test_a_town_they_drove_through_tells_the_direction_and_is_not_the_destinatio
     [clue] = _by_the_road([crossroads, crossroads | {"lat": 10.95, "lon": 106.82}], [start], [east, west])
     assert clue["hop"] == {"dong": 1.0} and clue["khac"] == OFF_ROAD  # hai chỗ trong một câu là một căn cứ
     assert _by_the_road([crossroads], [], [east, west]) == []  # chưa biết đi từ đâu thì không suy ra được hướng
+
+
+def test_a_day_trip_without_a_return_time_is_still_worked_out_with_wider_hours(tmp_path, monkeypatch):
+    told = "hôm qua đi chơi từ 12h, đi trong ngày rồi về"
+    start = READINGS[TRIP[0]]
+    monkeypatch.setitem(READINGS, told, {k: v for k, v in start.items() if k != "den"})
+    (tmp_path / "a").mkdir()
+    dossier, fake = run(tmp_path / "a", [told, *TRIP[1:]])
+    assert dossier.answer.places[0][0] == NEAR and "den" not in dossier.raw  # hồ sơ không ghi giờ mà không ai kể
+    assert dossier.case.vague == {"den": trip.UNTOLD} and "lúc về không rõ giờ" in report(dossier, fake)
+
+    monkeypatch.setitem(READINGS, "7h tối về tới nhà", {"den": 19})  # kể thêm sau thì dùng giờ thật
+    (tmp_path / "b").mkdir()
+    later, _ = run(tmp_path / "b", [told, "7h tối về tới nhà"])
+    assert (later.case.end, later.case.vague) == (19, {})

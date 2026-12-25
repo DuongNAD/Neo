@@ -564,17 +564,17 @@ def _rehome(lead: Lead, candidates: list[Place]) -> None:
 
 
 def resolve(dossier: Dossier, folder: Path, candidates: list[Place], data: Path) -> bool:
-    """Tính lại từ hồ sơ hiện có. Trả về False nếu chưa đủ ngày giờ để dựng chuyến đi."""
+    """Tính lại từ hồ sơ hiện có. Trả về False nếu chưa biết đi ngày nào."""
     turn = dossier.raw.get("quay_ve")
     if turn is not None and not dossier.raw.get("tu", 0) < turn <= dossier.raw.get("den", 24):
         dossier.log.append(f"bỏ giờ bắt đầu quay về {turn}: nằm ngoài chuyến đi")
         del dossier.raw["quay_ve"]
-    if not trip.timed(dossier.raw):
+    if not trip.timed(raw := trip.fill_hours(dossier.raw)):
         return False
-    for said in dossier.raw.get("chua_toi", []):
-        if not trip.possible(said, dossier.raw) and (note := f"không dùng mốc \"{said['cau']}\" để tính quãng đường: không hợp giờ của chuyến đi") not in dossier.log:
+    for said in raw.get("chua_toi", []):
+        if not trip.possible(said, raw) and (note := f"không dùng mốc \"{said['cau']}\" để tính quãng đường: không hợp giờ của chuyến đi") not in dossier.log:
             dossier.log.append(note)
-    case = trip.build_case(dossier.raw, folder)
+    case = trip.build_case(raw, folder)
     case.question, case.more, case.fog_seen = dossier.question, dossier.more, dossier.fog_seen
     _place_the_stops(dossier, case)
     for lead in dossier.leads:
@@ -990,7 +990,7 @@ def investigate(
         else:
             look_at(group[0], dossier, ai)
         if not resolve(dossier, folder, candidates, data):
-            say("  chưa biết đủ ngày giờ để dựng chuyến đi")
+            say("  chưa biết đi ngày nào nên chưa dựng được chuyến đi")
             continue
         note(f"sau {name}")
         settled = dossier.answer.places[0][1] >= SETTLED
@@ -1000,7 +1000,7 @@ def investigate(
             if look_up(dossier, folder, candidates, data, ai, say, open_page):
                 note("  sau khi tra")
     if dossier.answer is None:
-        raise ValueError("các manh mối chưa cho biết ngày và khoảng giờ, nên chưa dựng lại được chuyến đi")
+        raise ValueError("các manh mối chưa cho biết đi ngày nào, nên chưa dựng lại được chuyến đi")
     if agents:
         consult(dossier, folder, candidates, data, ai, agents, say, open_page)
         note("sau khi nhóm agent phản biện")

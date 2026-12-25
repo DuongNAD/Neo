@@ -19,6 +19,7 @@ from html import escape
 from math import atan2, cos, degrees, radians
 from pathlib import Path
 
+from . import keep
 from .places import NEAR, USER_AGENT, Place, distance_km
 
 MAIN, SPARE = "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"
@@ -112,8 +113,8 @@ class Layout:
 def fetch(place: Place, cache: Path) -> dict | None:
     """Bản đồ quanh nơi đến, đã rút gọn. Chỉ gửi toạ độ của nơi đó. Không tải được thì trả về None."""
     path = cache / f"{place.lat:.3f}_{place.lon:.3f}.json"
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
+    if (stored := keep.load(path)) is not None:
+        return stored
     body = urllib.parse.urlencode({"data": QUERY.format(r=RADIUS, lat=place.lat, lon=place.lon)}).encode()
     for server, pause in TRIES:
         time.sleep(pause)
@@ -123,8 +124,7 @@ def fetch(place: Place, cache: Path) -> dict | None:
                 raw = trim(json.load(response)["elements"])
         except (OSError, json.JSONDecodeError, KeyError):
             continue
-        cache.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+        keep.save(path, raw)
         return raw
     return None
 

@@ -66,7 +66,7 @@ Có bản đồ du lịch của nơi đó thì đặt ảnh vào `data/ban_do/<m
 ## Các lệnh khác
 
 ```
-uv run neo investigate data/vu_viec/chuyen_1 --chan blog-goc.vn   # thử bằng chuyện đã có trên mạng thì cấm mở trang gốc
+uv run neo investigate data/vu_viec/chuyen_1 --chan blog-goc.vn   # thử bằng chuyện đã có trên mạng thì giấu trang gốc
 uv run neo answer data/vu_viec/chuyen_1 "9h ghé chợ, 10h..."    # trả lời câu máy hỏi lại, rồi chạy investigate lần nữa
 uv run neo replay data/vu_viec/chuyen_1                         # chạy lại từ hồ sơ đã lưu, xem có ra đúng kết quả cũ không
 uv run neo grade data/vu_viec/chuyen_1                          # chấm câu chuyện với lời kể thật ghi trong dap_an.toml
