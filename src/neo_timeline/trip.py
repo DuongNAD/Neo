@@ -36,6 +36,8 @@ PARTS = {"sáng sớm": 6, "sáng": 8, "trưa": 12, "chiều": 17, "tối": 20, 
 _PART = r"\b(sáng sớm|sáng|trưa|chiều|tối|đêm)\b(?! qua)"
 LEAVING = re.compile(_PART + r"[^.,;]{0,30}\b(đi|đón|thuê|xuất phát|lên đường|khởi hành|rời)\b", re.IGNORECASE)
 COMING = re.compile(_PART + r"[^.,;]{0,15}\bvề\b", re.IGNORECASE)
+LASTING = re.compile(r"\b(chạy|đi|mất|hết|tốn|ngồi|leo|đạp|bay|sau)( (xe|bộ|máy|khoảng|tầm|chừng|gần|hơn|độ|mất|cỡ|tận))*\s*$", re.IGNORECASE)  # "chạy 2h"
+LONGEST_RIDE = 6  # giờ; "đi 9h" thường là đi lúc 9h, "đi 2h" thì là đi hai tiếng
 ARRIVED = re.compile(r"\s*(thì |mới |đã )?(đến|tới)\s+(?!\d)", re.IGNORECASE)
 TROUBLE = re.compile(r"hết (điện|pin|xăng|bình)|\b(hỏng|hư|thủng|nổ|xịt|xẹp|chết máy|cứu|sạc|tai nạn|ngã xe)\b", re.IGNORECASE)
 
@@ -237,9 +239,17 @@ def told_parts(text: str) -> dict[str, str]:
     return found
 
 
+def _lasting(text: str, found: re.Match, begin: int) -> bool:
+    """"chạy 2h mới tới" là đi mất hai tiếng, không phải tới lúc 2h. "đi 9h" trong chuyến bắt đầu lúc 8h thì vẫn là giờ."""
+    after, length = text[found.end():], int(found[1])
+    if re.match(r"\s*(đồng hồ|liền|liên tục)", after, re.IGNORECASE):
+        return True
+    return length <= LONGEST_RIDE and bool(LASTING.search(text[:found.start()])) and (length < begin - 1 or bool(ARRIVED.match(after)))
+
+
 def told_hour(text: str, begin: int, end: int) -> tuple[float, bool] | None:
     """(giờ được kể, có phải lúc vừa tới). "khoảng 1h ra hồ" trong chuyến 10h–20h là 13h. Giờ nằm ngoài chuyến đi thì bỏ."""
-    found = HOUR.search(text)
+    found = next((f for f in HOUR.finditer(text) if not _lasting(text, f, begin)), None)
     if not found:
         return None
     hour = int(found[1]) + int(found[2] or found[3] or 0) / 60

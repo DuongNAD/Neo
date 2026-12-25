@@ -251,3 +251,15 @@ def test_a_bus_is_slower_than_a_car_but_faster_than_a_bicycle():
 
     lines = [trip.pace_line(SimpleNamespace(ride=ride)) for ride in ("xe buýt", "xe đạp", "ô tô", "")]
     assert lines == [", đi bằng xe buýt nên chừng 28–45 km/h", ", đi bằng xe đạp nên chừng 12–20 km/h", ", đi bằng ô tô", ""]
+
+
+@pytest.mark.parametrize(
+    ("text", "told"),
+    [
+        ("chạy 2h mới tới Tam Đảo", None), ("đi xe máy khoảng 2h30 thì tới nơi", None), ("leo mất 3h", None), ("ngồi 2h liền", None),
+        ("khoảng 2h tới Tam Đảo", (14, True)), ("đến 2h mới tới Tam Đảo", (14, True)), ("đi 11h trưa", (11, False)),
+        ("chạy 2h, 12h30 tới Tam Đảo", (12.5, True)), ("đi lúc 1h", (13, False)),
+    ],
+)
+def test_how_long_the_ride_took_is_not_read_as_a_time_of_day(text, told):
+    assert trip.told_hour(text, 10, 20) == told
