@@ -32,6 +32,8 @@ SPEEDS = {"xe buýt": 45, "xe đạp": 20, "xe đạp điện": 28, "đi bộ": 
 VEHICLES = ["xe máy", "ô tô", *SPEEDS, "khác"]
 SWAP = re.compile(r"(đổi|thay)( người| tay)? lái", re.IGNORECASE)
 HOUR = re.compile(r"(?<!\d)(\d{1,2})(?::(\d{2})|h(\d{2})?)(?!\d)")
+UNTOLD = "không kể"  # đứng thay tên buổi khi không ai kể giờ đi hoặc giờ về
+USUAL = {"tu": 8, "den": 18}  # giờ đi, giờ về thường gặp của một chuyến trong ngày, dùng khi không ai kể. Số tự chọn.
 PARTS = {"sáng sớm": 6, "sáng": 8, "trưa": 12, "chiều": 17, "tối": 20, "đêm": 22}  # giờ lấy tạm cho mỗi buổi
 _PART = r"\b(sáng sớm|sáng|trưa|chiều|tối|đêm)\b(?! qua)"
 LEAVING = re.compile(_PART + r"[^.,;]{0,30}\b(đi|đón|thuê|xuất phát|lên đường|khởi hành|rời)\b", re.IGNORECASE)
@@ -122,6 +124,29 @@ def read_case(path: Path) -> Case:
 def timed(raw: dict) -> bool:
     """Đã đủ ngày giờ để dựng chuyến đi chưa. Không kể giờ về tới nhà thì giờ bắt đầu quay về cũng đủ."""
     return {"ngay", "tu"} <= set(raw) and bool({"den", "quay_ve"} & set(raw))
+
+
+def fill_hours(raw: dict) -> dict:
+    """Hồ sơ đủ giờ để tính: giờ nào không ai kể thì lấy giờ thường gặp, kèm ghi chú để tính rộng ra. Hồ sơ gốc giữ nguyên.
+
+    Ít ai nhớ giờ về tới nhà. Không có nó mà bỏ luôn cả vụ thì phí hết các manh mối khác.
+    """
+    if "ngay" not in raw or timed(raw):
+        return raw
+    known, guessed = dict(raw), {}
+    if "tu" not in raw:
+        last = raw.get("quay_ve") or raw.get("den", USUAL["den"])
+        guessed["tu"] = max(min(USUAL["tu"], int(last) - 4), 0)
+    if not {"den", "quay_ve"} & set(raw):
+        guessed["den"] = min(max(USUAL["den"], int((known | guessed)["tu"]) + 4), 24)
+    return known | guessed | {"buoi": raw.get("buoi", {}) | dict.fromkeys(guessed, UNTOLD)}
+
+
+def slack(case: "Case", key: str) -> float:
+    """Giờ đi ("tu") hay giờ về ("den") có thể lệch bao nhiêu tiếng; 0 là được kể rõ."""
+    if key not in case.vague:
+        return 0
+    return factors.UNTOLD_ERROR if case.vague[key] == UNTOLD else factors.PART_ERROR
 
 
 def possible(said: dict, raw: dict) -> bool:
@@ -309,7 +334,7 @@ def _days(
     told = told or case.clues["xuat_phat"].get("gio_di")
     return factors.live_through(
         option.hours, case.begin, case.end, tuple(told) if told else None, case.paces, _conditions(case, option, hours),
-        ("tu" in case.vague, "den" in case.vague), case.turn, case.open_end,
+        (slack(case, "tu"), slack(case, "den")), case.turn, case.open_end,
         tuple(((s["da_di"], True) if s.get("gio") is None else (s["gio"], False)) + (HINTED if s.get("chac") == "suy ra" else 1.0,) for s in case.still),
     )
 
@@ -663,8 +688,8 @@ def compare_scenarios(case: Case, candidates: list[Place], cache: Path) -> str:
 def longest(case: Case) -> float:
     """Chuyến đi dài nhất còn hợp với lời kể, để không loại oan nơi xa khi giờ chỉ là tên buổi."""
     if case.open_end:  # đường đi phải xong trước giờ quay về, và đường về dài bằng đường đi
-        return 2 * (case.turn - case.begin) - MIN_STAY + 1.5 * factors.PART_ERROR * len(case.vague)
-    return case.end - case.begin + 1.5 * factors.PART_ERROR * len(case.vague)
+        return 2 * (case.turn - case.begin) - MIN_STAY + 1.5 * (slack(case, "tu") + slack(case, "den"))
+    return case.end - case.begin + 1.5 * (slack(case, "tu") + slack(case, "den"))
 
 
 def pace_line(case: Case) -> str:
@@ -687,13 +712,17 @@ def window(case: Case) -> str:
     """Khoảng giờ của chuyến đi, ghi rõ khi giờ về tới nhà là do máy tính."""
     if case.open_end:
         return f"{case.begin}h, {_clock(case.turn)} bắt đầu quay về, về tới nơi trước khoảng {case.end}h (máy tính)"
-    return f"{case.begin}h–{case.end}h"
+    return f"{case.begin}h–{case.end}h" + (f" ({rough(case)})" if UNTOLD in case.vague.values() else "")
 
 
 def rough(case: Case) -> str:
     """Những mốc phải lấy tạm từ tên buổi."""
     names = {"tu": ("lúc đi", case.begin), "den": ("lúc về", case.end)}
-    return " và ".join(f"{names[k][0]} là \"{case.vague[k]}\" (lấy tạm {names[k][1]}h, lệch cỡ một tiếng)" for k in ("tu", "den") if k in case.vague)
+    return " và ".join(
+        f"{names[k][0]} không rõ giờ (lấy tạm {names[k][1]}h, có thể lệch 2–3 tiếng)" if case.vague[k] == UNTOLD
+        else f"{names[k][0]} là \"{case.vague[k]}\" (lấy tạm {names[k][1]}h, lệch cỡ một tiếng)"
+        for k in ("tu", "den") if k in case.vague
+    )
 
 
 def span(case: Case) -> str:

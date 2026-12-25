@@ -254,6 +254,29 @@ def test_a_bus_is_slower_than_a_car_but_faster_than_a_bicycle():
 
 
 @pytest.mark.parametrize(
+    ("told", "begin", "end", "guessed"),
+    [
+        ({"tu": 9}, 9, 18, {"den"}), ({"tu": 17}, 17, 21, {"den"}), ({"den": 17}, 8, 17, {"tu"}), ({"den": 10}, 6, 10, {"tu"}),
+        ({"quay_ve": 15.5}, 8, None, {"tu"}), ({}, 8, 18, {"tu", "den"}), ({"tu": 9, "den": 12}, 9, 12, set()),
+    ],
+)
+def test_hours_nobody_told_are_filled_in_and_marked(told, begin, end, guessed):
+    raw = {"ngay": date(2016, 5, 1), **told}
+    filled = trip.fill_hours(raw)
+    assert (filled["tu"], filled.get("den")) == (begin, end) and set(filled.get("buoi", {})) == guessed
+    assert set(raw) == {"ngay", *told} and trip.timed(filled)
+
+
+def test_an_untold_return_time_does_not_rule_out_a_far_place_but_a_told_one_does():
+    from neo_timeline.factors import UNTOLD_ERROR, live_through, plausibility
+
+    paces = {0.8: 0.25, 1.0: 0.5, 1.25: 0.25}
+    told, untold = (plausibility(live_through(5, 9, 18, None, paces, vague=(0, error))) for error in (0, UNTOLD_ERROR))
+    near = plausibility(live_through(1, 9, 18, None, paces, vague=(0, UNTOLD_ERROR)))
+    assert told < 0.25 < untold < near
+
+
+@pytest.mark.parametrize(
     ("text", "told"),
     [
         ("chạy 2h mới tới Tam Đảo", None), ("đi xe máy khoảng 2h30 thì tới nơi", None), ("leo mất 3h", None), ("ngồi 2h liền", None),
