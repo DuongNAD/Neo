@@ -1,0 +1,189 @@
+"""Gọi AI qua Claude Code trên máy, chạy không tương tác, dùng đăng nhập sẵn có. Gemini nằm ở `gemini.py`.
+
+Mỗi lượt gọi chỉ được một loại công cụ. Lượt xem ảnh không được lên mạng, lượt lên mạng
+không được xem ảnh, nên nội dung lạ trên web không thể lấy ảnh của người dùng ra ngoài.
+Câu trả lời được lưu lại, nên chạy lại cùng một vụ không tốn thêm lượt gọi.
+"""
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import threading
+from collections.abc import Sequence
+from pathlib import Path
+
+from . import journal
+
+MODEL = "claude-opus-5-6"
+EFFORT = "high"
+EFFORTS = ["low", "medium", "high"]
+TOTAL = 5.0  # USD theo giá API, trần cho cả vụ
+SHARE = 0.2  # một lượt gọi không được tốn quá chừng này của trần
+TIMEOUT = 900  # giây
+WEB_COST = 0.2  # USD, đoán ban đầu cho một lượt tra mạng, để tính cả các lượt đang chạy dở; gặp lượt đắt hơn thì lấy theo lượt đó
+
+
+# Các mảnh để ghép khuôn JSON mà AI phải trả lời đúng.
+TEXT, NUMBER, WHOLE = {"type": "string"}, {"type": "number"}, {"type": "integer"}
+
+
+def record(**properties) -> dict:
+    return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+
+
+def maybe(schema: dict) -> dict:
+    return {"anyOf": [schema, {"type": "null"}]}
+
+
+def many(items: dict) -> dict:
+    return {"type": "array", "items": items}
+
+
+def choice(options) -> dict:
+    return {"type": "string", "enum": list(options)}
+
+
+class AIError(RuntimeError):
+    pass
+
+
+class Assistant:
+    def __init__(
+        self, cache: Path, model: str = MODEL, effort: str = EFFORT, total: float = TOTAL, run=subprocess.run,
+    ):
+        self.cache, self.model, self.effort, self.total, self._run = cache, model, effort, total, run
+        self.reserve = 0.0  # phần của trần để dành cho việc về sau, tra mạng không được tiêu vào
+        self.journal: list[dict] = []  # việc đã giao, phần suy nghĩ và câu trả lời, theo thứ tự
+        self._lock = threading.Lock()
+        self.blocked: tuple[str, ...] = ()  # tên miền không được mở, để vụ thử không tra ra bài kể gốc
+        self._spent = {"cost": 0.0, "calls": 0, "searching": 0, "web": WEB_COST}  # dùng chung giữa các agent của một vụ
+        self.used: dict[str, dict] = {}  # mọi câu trả lời đã dùng trong vụ này, để ghi vào hồ sơ
+
+    @property
+    def cost(self) -> float:
+        return self._spent["cost"]
+
+    @cost.setter
+    def cost(self, value: float) -> None:
+        self._spent["cost"] = value
+
+    @property
+    def calls(self) -> int:
+        return self._spent["calls"]
+
+    @calls.setter
+    def calls(self, value: int) -> None:
+        self._spent["calls"] = value
+
+    def agent(self, number: int) -> "Assistant":
+        """Agent thứ `number` trong nhóm. Claude dùng chung một đăng nhập nên mọi agent là một."""
+        return self
+
+    def key(self, prompt: str, schema: dict, web: bool, images: Sequence[Path]) -> str:
+        parts = [self.model, self.effort, prompt, json.dumps(schema, sort_keys=True), str(web)]
+        parts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in images]
+        return hashlib.sha256(chr(0).join(parts).encode()).hexdigest()[:24]
+
+    def ask(self, prompt: str, schema: dict, *, web: bool = False, images: Sequence[Path] = ()) -> dict:
+        """Trả về dữ liệu đúng `schema`."""
+        if web and images:
+            raise ValueError("một lượt không được vừa xem ảnh vừa lên mạng")
+        key = self.key(prompt, schema, web, images)
+        entry = {"viec": journal.task(prompt)}
+        self.journal.append(entry)  # ghi ngay lúc giao, vì nhiều lượt chạy cùng lúc
+        try:
+            data = self._ask(self.cache / f"{key}.json", prompt, schema, web, images, entry)
+        except AIError as error:
+            self.used[key] = {"loi": str(error)}  # chạy lại phải gặp đúng lỗi này thì mới ra kết quả cũ
+            entry["loi"] = str(error)
+            raise
+        self.used[key] = {"tra_loi": json.loads(json.dumps(data))}
+        entry["tra_loi"] = self.used[key]["tra_loi"]
+        return data
+
+    def _ask(self, saved: Path, prompt: str, schema: dict, web: bool, images: Sequence[Path], entry: dict) -> dict:
+        thoughts = saved.with_suffix(".nghi.json")
+        if saved.exists():
+            if thoughts.exists():
+                entry |= json.loads(thoughts.read_text(encoding="utf-8"))
+            return json.loads(saved.read_text(encoding="utf-8"))
+        if self.cost >= self.total:
+            raise AIError(f"đã dùng hết {self.total:g} USD cho vụ này; chạy lại sẽ tiếp từ chỗ dừng")
+        with self._lock:
+            if web and self.reserve and self.cost + self._spent["web"] * (self._spent["searching"] + 1) > self.total * (1 - self.reserve):
+                raise AIError(f"ngừng tra mạng, để dành {self.reserve * self.total:.1f} USD cho các bước sau; chạy lại sẽ tra tiếp")
+            self._spent["searching"] += web
+        try:
+            data, cost, notes = self._call(prompt, schema, web, images)
+        finally:
+            with self._lock:
+                self._spent["searching"] -= web
+        if web:
+            self._spent["web"] = max(self._spent["web"], cost)
+        entry |= notes | {"usd": cost}
+        self.calls += 1
+        self.cost += cost
+        self.cache.mkdir(parents=True, exist_ok=True)
+        saved.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        if notes:
+            thoughts.write_text(json.dumps(notes, ensure_ascii=False, indent=1), encoding="utf-8")
+        return data
+
+    def _call(self, prompt: str, schema: dict, web: bool, images: Sequence[Path]) -> tuple[dict, float, dict]:
+        """Một lượt gọi thật. Trả về dữ liệu, số USD đã tốn và phần suy nghĩ kèm những thứ đã tra."""
+        tools = ["WebSearch", "WebFetch"] if web else ["Read"] if images else []
+        with tempfile.TemporaryDirectory() as folder:  # thư mục trống, AI không thấy file nào khác
+            for number, image in enumerate(images, 1):
+                name = f"anh_{number}{image.suffix.lower()}"
+                shutil.copy(image, Path(folder) / name)
+                prompt += f"\nẢnh {number}: ./{name}"
+            command = [
+                "claude", "-p", "--model", self.model, "--effort", self.effort, "--json-schema", json.dumps(schema),
+                "--output-format", "stream-json", "--verbose", "--thinking-display", "summarized",
+                "--restricted", "--strict-mcp-config", "--no-session-persistence", "--permission-prompts", "none",
+                "--max-budget-usd", f"{SHARE * self.total:g}", "--tools", ",".join(tools),
+            ]
+            if tools:
+                command += ["--allowedTools", ",".join(tools)]
+            if web and self.blocked:
+                command += ["--disallowedTools", ",".join(f"WebFetch(domain:{site})" for site in self.blocked)]
+            try:
+                # Lượt không dùng công cụ chỉ hỏi một lần, nên ghi bộ nhớ đệm là trả thêm tiền mà không bao giờ đọc lại.
+                quiet = None if tools else os.environ | {"DISABLE_PROMPT_CACHING": "1"}
+                done = self._run(
+                    command, input=prompt, capture_output=True, text=True, cwd=folder, timeout=TIMEOUT, env=quiet
+                )
+            except FileNotFoundError:
+                raise AIError("không thấy lệnh 'claude'. Hãy cài Claude Code rồi đăng nhập") from None
+            except subprocess.TimeoutExpired:
+                raise AIError(f"AI không trả lời trong {TIMEOUT} giây") from None
+        answer, notes = _read_stream(done.stdout)
+        if answer is None:
+            raise AIError(f"AI trả lời không đọc được: {(done.stderr or done.stdout)[-300:]}")
+        data = answer.get("structured_output")
+        if answer.get("is_error") or not isinstance(data, dict):
+            self.cost += answer.get("total_cost_usd") or 0  # lượt hỏng vẫn tốn tiền
+            raise AIError(f"AI dừng giữa chừng ({answer.get('subtype')}): {str(answer.get('result'))[:300]}")
+        return data, answer.get("total_cost_usd") or 0, notes
+
+
+def _read_stream(text: str) -> tuple[dict | None, dict]:
+    """Tách dòng kết quả, phần tóm tắt suy nghĩ và những thứ đã tra khỏi chuỗi sự kiện mà `claude` in ra."""
+    answer, thoughts, looked = None, [], []
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") == "result":
+            answer = event
+        elif event.get("type") == "assistant":
+            for block in event["message"]["content"]:
+                if block["type"] == "thinking" and block["thinking"].strip():
+                    thoughts.append(block["thinking"].strip())
+                elif block["type"] == "tool_use" and (target := block["input"].get("query") or block["input"].get("url")):
+                    looked.append(target)
+    return answer, {k: v for k, v in (("nghi", "\n\n".join(thoughts)), ("tim", looked)) if v}

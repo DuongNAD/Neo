@@ -1,7 +1,7 @@
 [project]
 name = "neo-timeline"
 version = "0.1.0"
-description = "Infer when historical events happened from textual evidence, with uncertainty (Đại Việt sử ký toàn thư, 1226-1293)"
+description = "Reconstruct a past period (where, when, what happened) from a few clues, photos or videos, with uncertainty and the reasoning behind every answer"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -9,9 +9,7 @@ license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
-neo-fetch = "neo_timeline.fetch:main"
-neo-years = "neo_timeline.years:main"
-neo-db = "neo_timeline.db:main"
+neo = "neo_timeline.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

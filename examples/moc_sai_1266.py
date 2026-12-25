@@ -1,7 +1,7 @@
 """Tìm mốc sai bằng cách liệt kê hết mọi khả năng.
 
 VHE ghi "Kiến Trung năm thứ 2" là 1266, trong khi Bính Tuất ứng với 1226.
-Cách này chỉ hợp với vài sự kiện; bộ suy luận thật sẽ dùng MCMC.
+Cách này chỉ hợp với vài sự kiện.
 """
 
 import sys

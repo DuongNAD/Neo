@@ -1,1 +1,1 @@
-"""Suy luận dòng thời gian từ bằng chứng trong sử liệu."""
+"""Dựng lại một khoảng thời gian đã qua từ vài manh mối."""

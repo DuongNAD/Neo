@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from neo_timeline.db import connect
+from neo_timeline.chronicle.db import connect
 
 
 @pytest.fixture

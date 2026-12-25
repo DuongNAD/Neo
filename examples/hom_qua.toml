@@ -1,0 +1,60 @@
+# "Hôm qua tôi đi chơi, 1000 m so với mực nước biển, lạnh, cùng bạn, 12h trưa đến 6h tối, nhiều sương mù"
+cau_hoi = "Hôm qua tôi đã đi đâu?"
+ngay = 2026-12-23
+tu = 12
+den = 18
+# Kể thêm nhưng không giúp phân biệt các nơi.
+loi_ke = ["đi cùng bạn, tất cả 4 người", "đi chơi khoảng 6 tiếng"]
+
+[do_cao]
+met = 1000
+cau = "1000 m so với mực nước biển"
+
+[lanh]
+cau = "lạnh"
+
+[suong_mu]
+cau = "nhiều sương mù"
+
+# Chưa rõ xuất phát từ đâu thì liệt kê nhiều nơi trong `noi`, máy sẽ xét từng nơi.
+[xuat_phat]
+cau = "đi từ Hòa Lạc, mỗi chiều 1 đến 1 tiếng rưỡi"
+gio_di = [1, 1.5]
+noi = [{ ten = "Hòa Lạc", lat = 21.0, lon = 105.5 }]
+
+# Thứ nhìn thấy trong ảnh. `hop` là mức hợp với từng nơi (0-1), do người hoặc AI đánh giá
+# sau khi so với ảnh các nơi đó, nên chỉ là bằng chứng có thể sai. `khac` là mức cho nơi chưa xem.
+[[quan_sat]]
+ten = "ảnh chụp"
+cau = "cầu thang dốc có lan can đá xám, cột cờ đỏ, rừng cây cổ thụ trong sương"
+hop = { "ba-vi-dinh" = 0.8, "yen-tu" = 0.6, "tam-dao" = 0.3 }
+khac = 0.2
+nguon = [
+  "https://www.greensm.com/vn-vi/news/mau-cuu-trung-thien",
+  "https://mia.vn/cam-nang-du-lich/den-ba-chua-thuong-ngan-tam-dao-17909",
+]
+
+# Giá gấp 2,5 lần bình thường cho thấy đó là khu du lịch, không phải thị trấn. Chưa tìm được
+# nguồn nào ghi giá này ở một nơi cụ thể, nên chỉ xét theo loại nơi chứ không nghiêng về nơi nào.
+[[quan_sat]]
+ten = "hàng quán"
+cau = "ăn mì ly Hảo Hảo trên đấy, 25k một ly, bình thường chỉ 10k"
+hop_loai = { "núi, khu du lịch" = 0.9, "biển" = 0.5 }
+khac = 0.1
+
+# Máy thử từng số người với giá vé đã tra của mỗi nơi (tickets.csv): 240k là 4 người × 60k
+# hoặc 6 người × 40k. Bỏ dòng `nguoi` đi thì máy vẫn tự suy ra được.
+[ve]
+cau = "vé đi 2 xe, không tính giá học sinh, tính giá bình thường là 260k gồm 10k 1 xe"
+tong = 260000
+xe = 2
+gui_xe = 10000
+nguoi = 4
+
+# Các giả định muốn so cạnh nhau. Không ghi tốc độ thì máy xét cả đi nhanh, bình thường và chậm.
+[truong_hop]
+"dưới 1 tiếng" = { gio_di = [0, 1] }
+"1 tiếng" = { gio_di = [1, 1] }
+"1 tiếng rưỡi" = { gio_di = [1.5, 1.5] }
+"1–1,5 tiếng, chạy chậm" = { gio_di = [1, 1.5], toc_do = "cham" }
+"1–1,5 tiếng, chạy nhanh" = { gio_di = [1, 1.5], toc_do = "nhanh" }

@@ -1,7 +1,7 @@
 {
   "name": "Neo",
   "category": "02_Competitions_Research",
-  "tech": "Python, SQLite",
-  "command": "uv run neo-years",
-  "description": "Suy luận năm của sự kiện từ bằng chứng trong Đại Việt sử ký toàn thư (1226-1293), kèm độ chắc chắn và câu gốc"
+  "tech": "Python, Claude, Gemini",
+  "command": "uv run neo investigate data/vu_viec/<tên>",
+  "description": "Dựng lại một khoảng thời gian đã qua từ vài bằng chứng thô: tự đọc, tự tra cứu, giữ nhiều kịch bản kèm xác suất và căn cứ"
 }

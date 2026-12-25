@@ -1,7 +1,7 @@
 import pytest
 
-from neo_timeline.canchi import can_chi, is_valid_can_chi, parse_number
-from neo_timeline.years import read_years
+from neo_timeline.chronicle.canchi import can_chi, is_valid_can_chi, parse_number
+from neo_timeline.chronicle.years import read_years
 
 
 def years(*lines):
