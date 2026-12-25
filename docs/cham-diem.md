@@ -5,7 +5,7 @@ Một câu trả lời nghe hợp lý chưa chắc đúng. Neo được chấm t
 | Bậc | Đáp án từ đâu | Cho biết gì | Tình trạng |
 |---|---|---|---|
 | 1. Chuyến đi giả lập | Máy tạo ra | Phép tính có chạy đúng, xác suất có đáng tin không | Đã chạy 400 chuyến mỗi kiểu |
-| 2. Chuyến đi thật | Người đi xác nhận | Máy có dùng được ngoài đời không | Mới có 1 chuyến, không tính điểm |
+| 2. Chuyến đi thật | Người đi xác nhận | Máy có dùng được ngoài đời không | 2 chuyến do người đi xác nhận, 9 chuyến và 8 chuyện ngắn lấy từ blog. Chưa đủ để kết luận |
 | 3. [Bộ thử Toàn thư](toan-thu.md) | Sử liệu | Lõi suy luận có dùng được cho câu hỏi khác không | Chưa chạy |
 
 ## Bậc 1: chuyến đi giả lập
@@ -292,6 +292,42 @@ Sau đó chạy [bước tách hai nơi](thiet-ke.md#hai-nơi-khớp-gần-như-
 - **Câu hỏi có ích, lượt tra thì không.** Trang web nói được mỗi núi có bao nhiêu cột điện, nhưng người kể không đếm tới cột cuối nên không so được. Vì vậy máy giờ chỉ tra một điều thay vì hai; mức một điều này chưa chạy lại với AI thật.
 - **Không hỏi thì chuyến Chứa Chan vẫn sai.** Bà Đen vẫn đứng đầu, chỉ khác là báo cáo ghi rõ chưa ngã ngũ.
 - **Con số sau khi trả lời hơi đẹp quá.** Câu trả lời do người sửa máy viết từ chuyện thật, và cách hiểu "đi qua đâu là đi hướng nào" được thêm vào sau khi thấy máy bỏ phí câu đó. Hai chuyến này chỉ để chỉnh, không phải điểm thử mù.
+
+### Thử mù lần ba, và so với hỏi thẳng AI
+
+Hai chuyến mới, mã khoá trước khi chạy, trang gốc bị cấm. Lần này còn có đối chứng: đưa đúng sáu mẩu kể đó cho cùng model (Opus 5.6, mức `high`) trong **một lượt hỏi, không tra mạng, không qua Neo**. Cả hai cách được chấm bởi cùng nhóm chín người chấm.
+
+| Chuyến | Neo: nơi thật ở hạng mấy | Hỏi thẳng: nơi thật ở hạng mấy | Điểm câu chuyện, Neo | Điểm câu chuyện, hỏi thẳng |
+|---|---|---|---|---|
+| Phủ Lý | không có trong danh sách | 4, 10% | **16%** | 10% |
+| Vàm Sát | 8, 4% | **1, 62%** | 21% | **41%** |
+| Vịnh Mốc | **1, 78%** | **1, 84%** | 27% | **30%** |
+| Chứa Chan | 2, 5% | 2, 31% | 9% | **12%** |
+| [Hà Nội – Núi Trầm](https://jackiedsee.wordpress.com/2016/05/28/review-lich-trinh-da-ngoai-nui-tram-trong-vong-01-ngay/) | **không trả lời được**; sau khi sửa: 5, 3% | không có trong 5 nơi | sau khi sửa: 9% | 9% |
+| [Buôn Ma Thuột – thác Dray Sáp, Dray Nur](https://seemore4less.wordpress.com/2019/06/27/buon-ma-thuot-drei-sap-and-drey-nur/) | **1, 61%** (lượt chạy lại) | **1, 66%** | 21% | **25%** |
+
+**Neo chưa giỏi hơn hỏi thẳng.** Nơi đến thì Neo đúng 2 trên 6, hỏi thẳng đúng 3 trên 6. Câu chuyện thì trung bình 17% và 21%. Số câu nói trái sự thật thì ngang nhau: 16 và 17 câu. Hỏi thẳng tốn chừng 0,07 USD một lượt, Neo tốn tới 5 USD một chuyến. Những điều cần biết khi đọc:
+
+- Sáu chuyến là quá ít để nói bên nào hơn. Chênh lệch này có thể chỉ là ngẫu nhiên.
+- Điểm của Neo ở bốn chuyến đầu là của các bản mã cũ. Bốn đáp án đó đã mở từ trước, nên câu hỏi dành cho đối chứng được chốt trước khi xem kết quả.
+- Model có thể đã đọc các bài blog này lúc được huấn luyện, và điều đó giúp cả hai cách.
+- Mỗi chuyến hỏi thẳng ba lượt, bảng lấy lượt đầu. Nơi đứng đầu giống nhau cả ba lượt, trừ chuyến Phủ Lý.
+- Chuyến Buôn Ma Thuột ghé cả hai thác nằm sát nhau, nên nêu thác nào cũng tính là đúng nơi.
+
+**Núi Trầm.** Không ai kể giờ về, nên lượt đầu Neo dừng lại và không đoán gì. Đó là kết quả chính thức của chuyến này. Sau khi sửa, Neo xếp Núi Trầm **đầu bảng** với 9,6% nếu chỉ dựa vào manh mối và nguồn tra được. Bước [ghép mọi manh mối](thiet-ke.md#ghép-mọi-manh-mối) đẩy nó xuống hạng 5, vì cả ba người đều nghĩ tới Đền Sóc, nơi nổi tiếng hơn. Tính lại bốn chuyến mù từ hồ sơ đã lưu, không hỏi AI thêm:
+
+| Chuyến | Không có bước ghép | Có bước ghép |
+|---|---|---|
+| Vịnh Mốc | hạng 2, 15% | **hạng 1, 78%** |
+| Chứa Chan | hạng 2, 9% | hạng 2, 5% |
+| Núi Trầm | **hạng 1, 10%** | hạng 5, 3% |
+| Dray Sáp, Dray Nur | hạng 1 và 2, mỗi nơi 15% | **hạng 1 và 2, 61% và 19%** |
+
+Bước ghép giúp hai chuyến và hại hai chuyến. Nó gần như là hỏi thẳng AI, nên cũng đúng và sai giống hỏi thẳng: giúp khi nơi thật có tiếng, hại khi nơi thật ít người biết hơn. Bốn chuyến chưa đủ để bỏ hay giữ nó.
+
+**Lượt đầu của chuyến Buôn Ma Thuột bị lộ.** Cấm mở trang gốc không cấm nó hiện trong kết quả tìm. AI thấy tiêu đề bài, rồi còn tìm thẳng tên blog đó. Lượt này bị dừng và bỏ, đáp án vẫn chưa mở. Lượt trong bảng là lượt chạy lại với mã đã khoá, trong thư mục riêng không có câu trả lời cũ; 89 lượt tìm và mở trang không lần nào chạm tới blog gốc. Người sửa mã đã thấy tên bài gốc trước lượt chạy lại, nhưng không sửa mã sau đó. Phần hỏi thẳng được làm trước khi biết chuyện lộ. Giờ tên miền bị cấm được [lọc khỏi mọi lượt tìm](thiet-ke.md#thử-bằng-chuyện-đã-có-trên-mạng). Năm chuyến kia không có dấu vết của blog gốc trong hồ sơ. Riêng chuyến Núi Trầm, lặp lại không lọc 26 câu tìm nhận ra được là của nó thì blog gốc không hiện lần nào. Bốn chuyến cũ thì chỉ kiểm được hồ sơ, vì kết quả tìm không được lưu.
+
+Từ nay cả hai chuyến là chuyến **để chỉnh**.
 
 ### Ghép mọi manh mối đúng được bao nhiêu
 

@@ -68,7 +68,8 @@ Có nơi chỉ lộ ra khi đặt mọi manh mối cạnh nhau. Trước lượt
 
 - Nơi mới thì được thêm vào danh sách, và cũng được đem đi tra trên web.
 - Ý kiến của cả ba gộp thành **một manh mối có giới hạn**. Ai cũng nêu nơi đó đầu tiên thì nó hơn một nơi không ai nêu 90 lần. Nêu sau, hoặc chỉ một người nêu, thì được ít hơn. Hai nơi nêu liền nhau mà giải thích được ngần ấy manh mối thì chia đều, không phân thứ tự.
-- Mức 90 lần lấy từ [13 chuyến đã biết chuyện thật](cham-diem.md#ghép-mọi-manh-mối-đúng-được-bao-nhiêu), không phải do AI tự nói mình chắc tới đâu.
+- 90 lần là mức cao nhất trên lý thuyết. Sau khi trừ phần ý kiến có thể sai, mức thật ở bốn chuyến mù là từ 33 tới 81 lần. Vẫn đủ để lật thứ hạng: nó đã [đẩy nơi đúng từ hạng 1 xuống hạng 5](cham-diem.md#thử-mù-lần-ba-và-so-với-hỏi-thẳng-ai) ở chuyến Núi Trầm.
+- Mức này lấy từ [13 chuyến đã biết chuyện thật](cham-diem.md#ghép-mọi-manh-mối-đúng-được-bao-nhiêu), không phải do AI tự nói mình chắc tới đâu.
 - Đây vẫn là **suy đoán**: ba người đọc lại chính các manh mối đã được tính riêng, nên có phần bị tính hai lần. Báo cáo để nó ở mục riêng, ghi rõ là AI đoán, và không tính nó vào bộ manh mối ít nhất.
 
 ### Nơi được gọi tên
@@ -76,6 +77,16 @@ Có nơi chỉ lộ ra khi đặt mọi manh mối cạnh nhau. Trước lượt
 Lời kể gọi thẳng tên một nơi, như "hồ gươm" hay "quán cafe lục thuỷ", và cho thấy đã tới đó thì tên ấy là một căn cứ riêng. Nơi chưa có trong danh sách được thêm vào, với toạ độ do AI nhớ. Hai chỗ cách nhau dưới 3 km là hai điểm dừng của cùng một chuyến. Nơi chỉ nhắc tới, đi ngang qua hoặc nói là không tới thì không được tính là đã tới. Khi chỉ còn một nơi đáng nghi do chính lời kể gọi tên, máy bỏ lượt tra để so sánh các nơi và dành tiền cho phần dựng chuyện.
 
 Ngã tư, bến xe hay thị trấn mà họ chạy qua hoặc đổi xe ở đó thì cho biết **hướng đi**. Muốn tới một nơi mà phải vòng xa mới qua được chỗ ấy thì nơi đó giảm còn một phần mười. Không loại hẳn, vì người ta vẫn có thể đi vòng.
+
+## Thử bằng chuyện đã có trên mạng
+
+Khi chấm bằng một bài blog có thật thì phải giấu bài đó đi, bằng `--chan tên-miền`. Có ba lớp:
+
+- Tên miền bị cấm được lọc khỏi mọi lượt tìm, trước khi kết quả tới tay AI.
+- AI không mở được trang thuộc tên miền đó, và bước kiểm câu trích cũng không nhận nó.
+- Nếu kết quả tìm vẫn có địa chỉ bị cấm thì câu trả lời ấy bị bỏ, không vào hồ sơ.
+
+Cách này không giấu được trang khác chép lại bài gốc, và không xoá được điều model đã đọc lúc huấn luyện.
 
 ## Cách tính
 
@@ -105,6 +116,8 @@ Với mỗi nơi, máy thử 300 ngày có thể xảy ra rồi xem bao nhiêu n
 | Chạy nhanh, bình thường, chậm | Giờ lái nhân 1,0, 1,3 hoặc 1,6 |
 | Nhớ không chính xác | Giờ lệch ngẫu nhiên khoảng 15 phút; độ cao nói số tròn thì được phép lệch nhiều hơn |
 | Chỉ nói buổi, như "sáng đi, chiều về" | Lấy tạm một giờ cho mỗi buổi (sáng 8h, chiều 17h, tối 20h) và cho lệch khoảng một tiếng; báo cáo nhắc là giờ lấy tạm |
+| Không kể giờ đi hoặc giờ về | Lấy tạm 8h và 18h, cho lệch khoảng 2–3 tiếng; báo cáo ghi rõ là giờ lấy tạm. Không biết ngày nào thì mới dừng lại |
+| "chạy 2h mới tới" | Hiểu là đi mất hai tiếng, không phải tới lúc 2 giờ |
 | Nói rời một thành phố, như "từ Hà Nội đi chơi" | Phố phường trong vòng 10 km quanh đó chỉ còn 5% khả năng là nơi đến; kể một địa chỉ cụ thể thì không áp dụng |
 | Chỉ kể lúc bắt đầu quay về, không kể lúc về tới nhà | Giờ rời đi lấy theo lời kể, giờ về tới nhà tính từ quãng đường; báo cáo ghi rõ đó là giờ máy tính. Bắt đầu xuống núi chưa phải là về: kể xuống mất bao lâu thì cộng thêm |
 | Kể một giờ mà lúc đó vẫn chưa tới nơi, như "chạy một tiếng thì thấy biển chỉ đường" | Nơi gần quá thì phải la cà lâu hơn mới khớp, nên khả năng giảm nhanh: một nửa ngay từ đầu, rồi giảm tiếp theo số giờ thừa. Lời kể chỉ ngụ ý, như "11 giờ trưa chân tay mỏi rã rời", thì tin 60% (số tự chọn) |
@@ -335,6 +348,8 @@ Model phải gọi được công cụ, và xem được ảnh nếu muốn dùn
 | Chấm câu chuyện với lời kể thật | `grade.py` |
 | Gọi AI | `ai.py` (Claude), `gemini.py` |
 | Kiểm câu trích trên trang web | `webcheck.py` |
+| Lọc tên miền bị cấm khỏi kết quả tìm | `search_guard.py` |
+| Ghi file lưu tạm không bị cụt | `keep.py` |
 | Tra giá vé, chấm và gộp nguồn, kể cả nguồn của các dấu hiệu | `sources.py` |
 | Lưu hồ sơ, chạy lại, giữ kho nguồn, đo độ lệch | `record.py` |
 | Soát cả câu chuyện | `coherence.py` |
