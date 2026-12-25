@@ -19,7 +19,7 @@ from typing import NamedTuple
 from . import battery, causes, coherence, sitemap, trip
 from .ai import TEXT, WHOLE, AIError, Assistant, choice, many, maybe, record
 from .places import Place
-from .webcheck import plain, quoted
+from .webcheck import locate, plain, quoted
 
 MAPPED, MAX_MAPS = 0.15, 2  # nơi có khả năng từ mức này mới đáng dựng sơ đồ
 TOLD, MAX_STORIES = 0.05, 3
@@ -148,7 +148,7 @@ def tour(dossier, place: Place, ai: Assistant, say, open_page) -> None:
         dossier.toured_rows = key, names, rows
     for row in rows:
         page = open_page(row["url"])
-        listed = [d.strip() for d in row["diem"] if page and plain(d) and plain(d) in page]  # chỉ giữ điểm có tên thật trên trang
+        listed = [d.strip() for d in row["diem"] if page and plain(d) and locate(d, page) >= 0]  # chỉ giữ điểm có tên thật trên trang
         if quoted(row["cau_trich"], page) and len(listed) > 1:
             dossier.tours.append(listed)
             dossier.add("T", f"{place.name}: lịch trình thường gặp, chưa chắc là của chuyến này: {' → '.join(listed)}. \"{row['cau_trich'].strip()}\"", row["url"], place.id)
