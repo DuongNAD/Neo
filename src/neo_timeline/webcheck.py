@@ -23,15 +23,6 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def domain(text: str) -> str:
-    """Chấp nhận tên miền hoặc URL bài gốc, chặn cả các tên miền con."""
-    parts = urllib.parse.urlsplit(text.strip() if "://" in text else "//" + text.strip())
-    host = (parts.hostname or "").rstrip(".").removeprefix("www.")
-    if parts.username is not None or not re.fullmatch(r"[\w-]+(?:\.[\w-]+)+", host):
-        raise ValueError("cần tên miền như blog.vn")
-    return host.encode("idna").decode("ascii")
-
-
 def within(url: str, sites: Sequence[str]) -> bool:
     """Trang có thuộc một trong các tên miền này không, kể cả tên miền con."""
     if not sites:
@@ -45,11 +36,12 @@ def within(url: str, sites: Sequence[str]) -> bool:
 
 def domain(text: str) -> str:
     """Tên miền trần của thứ người dùng gõ, "https://www.Blog.vn/bai-1" thành "blog.vn". Để nguyên thì `within` không bao giờ khớp mà cũng không báo gì."""
-    text = text.strip().lower()
-    host = (urllib.parse.urlsplit(text if "//" in text else f"//{text}").hostname or "").removeprefix("www.")
-    if not re.fullmatch(r"[\w-]+(\.[\w-]+)+", host):
+    text = text.strip()
+    parts = urllib.parse.urlsplit(text if "//" in text else f"//{text}")
+    host = (parts.hostname or "").rstrip(".").removeprefix("www.")
+    if parts.username is not None or not re.fullmatch(r"[\w-]+(\.[\w-]+)+", host):
         raise ValueError(f"\"{text}\" không phải tên miền, hãy ghi như blog.vn")
-    return host
+    return host.encode("idna").decode("ascii")
 
 
 def _public(url: str) -> bool:

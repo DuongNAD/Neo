@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from neo_timeline import gemini
-from neo_timeline.ai import TALK_COST, AIError, Assistant, guessed_cost
+from neo_timeline.ai import TALK_COST, WEB_COST, AIError, Assistant, guessed_cost
 
 SCHEMA = {"type": "object", "properties": {"noi": {"type": "string"}, "gio": {"anyOf": [{"type": "integer"}, {"type": "null"}]}}}
 GOOD = '{"noi": "Ba Vì", "gio": null}'
@@ -112,8 +112,9 @@ def test_a_ban_leaves_behind_the_old_answers_of_gemini_and_of_the_claude_that_se
     ai, sent = assistant(tmp_path, [google(GOOD)] * 2, NEO_TIM_MANG="gemini")
     ai.ask("tự tra", SCHEMA, web=True)
     ai.blocked = ("blog.vn",)
-    ai.ask("tự tra", SCHEMA, web=True)
-    assert len(sent) == 2
+    with pytest.raises(AIError, match="chưa hỗ trợ --chan"):  # không lấy câu trả lời cũ, mà cũng không tra khi chưa lọc được
+        ai.ask("tự tra", SCHEMA, web=True)
+    assert len(sent) == 1
 
 
 def test_a_model_without_a_known_price_is_charged_at_the_highest_one_and_stops_at_the_cap(tmp_path, monkeypatch):
@@ -148,6 +149,9 @@ def test_a_known_price_is_not_called_an_estimate_but_a_hidden_token_count_is(tmp
     assert ai.cost == pytest.approx(1.5) and guessed_cost(ai) == ""
     ai.ask("hai", SCHEMA), ai.ask("ba", SCHEMA)
     assert ai.cost == pytest.approx(1.5 + 2 * TALK_COST) and "0.20 USD là ước tính vì máy chủ không báo số token" in guessed_cost(ai)
+    ai, _ = assistant(tmp_path / "tra", [google(GOOD) | {"usage": None}], NEO_TIM_MANG="gemini")
+    ai.ask("tra", SCHEMA, web=True)
+    assert ai.cost == pytest.approx(WEB_COST)  # lượt tra mạng đắt hơn lượt thường
 
 
 @pytest.mark.parametrize("text", ["không phải JSON", '{"noi": 5, "gio": null}', '{"noi": "x"}'])

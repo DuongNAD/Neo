@@ -195,4 +195,4 @@ def test_no_zero_price_when_gemini_model_or_usage_is_unknown(tmp_path):
     assert client.cost == pytest.approx(highest)
     client.ask("hai", SCHEMA)
     assert client.cost == pytest.approx(highest + ai.TALK_COST)
-    assert "thiếu số token" in ai.cost_note(client) and "chưa có đơn giá" in ai.cost_note(client)
+    assert "không báo số token" in ai.guessed_cost(client) and "chưa biết giá" in ai.guessed_cost(client)

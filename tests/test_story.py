@@ -133,6 +133,17 @@ def test_a_page_that_can_be_read_two_ways_tells_no_order(page):
         assert "→" not in looked_up((page, listed)).listing("gan")
 
 
+def test_a_quote_cut_short_cannot_vouch_for_an_order_the_page_does_not_tell():
+    """Đoạn "Khe Sanh: 9h tới Địa đạo" cắt từ tựa bài kể ngược với cả ngày. Chỗ chỉ có ngoài câu trích thì không được nhận."""
+    dossier = investigate.Dossier(case=SimpleNamespace(starts=[SimpleNamespace(name="Đà Nẵng", lat=16.4, lon=107.6)]))
+    page, quote = f"Tour {BASE}: 9h tới {TUNNEL}, 14h tới {BASE}. Xem thêm: {BRIDGE}.", f"Tour {BASE}: 9h tới {TUNNEL}"
+    row = {"diem": [BASE, TUNNEL, BRIDGE], "cau_trich": quote, "url": "trang"}
+    assert story._tour_stops(row["diem"], quote) == ((BASE, TUNNEL), True)
+    story.tour(dossier, PLACE, SimpleNamespace(ask=lambda *a, **k: {"lich_trinh": [row]}), lambda text: None, lambda url: plain(page))
+    [found] = dossier.tours
+    assert not found.ordered and set(found.stops) == {BASE, TUNNEL} and "→" not in dossier.listing("gan")
+
+
 def test_home_is_not_a_stop():
     """Đi từ nhà rồi về nhà: giữ nhà lại thì vừa thừa một chỗ ghé, vừa không kiểm được thứ tự."""
     dossier = looked_up((f"Hue - {BRIDGE} - {TUNNEL} - Hue", ["Hue", BRIDGE, TUNNEL, "Hue"]), start="Huế")

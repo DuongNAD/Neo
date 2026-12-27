@@ -209,19 +209,19 @@ def test_stored_sources_from_a_banned_site_are_hidden_from_this_case_only(saved,
     dossier, seen = again(1, "cam.vn")
     assert "cam.vn" not in seen + (folder / "ho_so" / "mang.json").read_text(encoding="utf-8")
     assert "gan" in dossier.searched and "gan" in dossier.leads[-1].searched and "gan" in dossier.inside and dossier.toured_rows
-    after = json.loads((data / record.SHELF).read_text(encoding="utf-8"))
-    assert all(row in after[key]["nguon"] for key, rows in banned.items() for row in rows)
-    assert after[NEAR.spot]["so_lan"] == record.sources.PATIENCE + 1 and "https://gan.vn" in {r["url"] for r in after[NEAR.spot]["nguon"]}
+    assert json.loads((data / record.SHELF).read_text(encoding="utf-8")) == before  # vụ có cấm dùng kho riêng, bắt đầu từ trống
+    own = record.shelf_path(data, ["cam.vn"]).read_text(encoding="utf-8")
+    assert "cam.vn" not in own and json.loads(own)[NEAR.spot]["so_lan"] == 1 and "https://gan.vn" in own
     dossier, seen = again(2)  # vụ sau không cấm thì vẫn dùng lại được nguồn cũ
     assert "https://ve.cam.vn/gia" in seen and "https://cam.vn/ke" in seen and "gan" not in dossier.searched
 
 
-def test_a_place_with_other_sources_left_keeps_its_count_and_the_store_is_not_touched():
+def test_a_place_that_lost_a_source_to_a_ban_is_looked_up_again_and_the_store_is_not_touched():
     bad, good = {"url": "https://m.cam.vn/a"}, {"url": "https://khongcam.vn/a"}
     store = {"lẫn": {"so_lan": 3, "nguon": [bad, good]}, "chỉ trang cấm": {"so_lan": 3, "nguon": [bad]}, "tra không ra": {"so_lan": 2, "nguon": []}}
     tape = record.Tape(store=store)
     tape.refuse(["cam.vn"])
-    assert [tape.shelf(key) for key in (*store, "chưa tra")] == [{"so_lan": n, "nguon": rows} for n, rows in ((3, [good]), (0, []), (2, []), (0, []))]
+    assert [tape.shelf(key) for key in (*store, "chưa tra")] == [{"so_lan": n, "nguon": rows} for n, rows in ((0, [good]), (0, []), (2, []), (0, []))]
     assert store["lẫn"]["nguon"] == [bad, good] and store["chỉ trang cấm"] == {"so_lan": 3, "nguon": [bad]}
 
 
@@ -230,10 +230,10 @@ def test_runs_with_a_ban_are_replayed_from_new_records_and_from_old_ones(saved, 
     go(folder, data, tmp_path, monkeypatch, blocked=("cam.vn",))
     assert kept(folder)["chan"] == ["cam.vn"] and record.replay(folder)[2] == []
     now = Assistant.key
-    with monkeypatch.context() as past:  # mã cũ không đưa danh sách cấm vào khoá, và không ghi hai mục mới
+    with monkeypatch.context() as past:  # mã cũ không đưa danh sách cấm vào khoá, và không ghi ba mục mới
         past.setattr(Assistant, "key", lambda self, *asked: now(SimpleNamespace(model=self.model, effort=self.effort, blocked=()), *asked))
         go(folder, data, tmp_path / "khac", monkeypatch, blocked=("cam.vn",))
-    old = {k: v for k, v in kept(folder).items() if k not in ("chan", "bang_day_du")}
+    old = {k: v for k, v in kept(folder).items() if k not in ("chan", "bang_day_du", "dau_bang")}
     (folder / "ho_so" / "thiet_lap.json").write_text(json.dumps(old), encoding="utf-8")
     assert record.replay(folder)[2] == []
 
