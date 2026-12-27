@@ -2,6 +2,17 @@
 
 Neo giúp trả lời **ai hoặc vật gì đã ở đâu, chuyện gì xảy ra, lúc nào và còn diễn biến nào khác phù hợp với bằng chứng**. Mục tiêu là dựng lại cả khoảng thời gian trong giới hạn của tư liệu. Mỗi mốc có thể được ghi nhận trực tiếp, suy từ các mốc khác hoặc chỉ đúng nếu chấp nhận một giả thuyết. Những đoạn chưa có căn cứ được để mở.
 
+## Đối chiếu việc rời quảng trường Thiên An Môn năm 1989
+
+[Kế hoạch nghiên cứu 12 tuần](docs/ke-hoach-nghien-cuu-neo.md) · [Phục dựng đêm 3 rạng sáng 4/6 và sổ nguồn](docs/thien-an-mon-1989.md) · [Phiếu 12 mốc](examples/thien-an-mon-1989.json).
+
+Thử phân biệt thời điểm cả đoàn bắt đầu đi, lúc nhiều người ra khỏi quảng trường và chặng di chuyển của một nhân chứng. Thay đổi biên sai số để thấy khi nào hai lời kể có thể cùng đúng về thời gian.
+
+```bash
+uv run neo timeline examples/thien-an-mon-1989.json --thu-bo-nhom
+uv run python examples/thu_thien_an_mon.py
+```
+
 ## Thử phục dựng cả một đoạn sử
 
 Mở [ba-nguon-1288.html](examples/ba-nguon-1288.html), chọn **Che Toàn thư và tổng thuật** rồi bấm từng ngày. So 16 vấn đề trong chiến dịch Bạch Đằng giữa sử Việt, ghi chép Trung Quốc và nghiên cứu quốc tế. Dòng thời gian 30 ngày cho thấy phần có thể dựng từ tư liệu còn lại, những giả thuyết nối các địa điểm và những ngày còn thiếu.

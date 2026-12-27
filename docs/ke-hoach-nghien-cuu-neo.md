@@ -27,7 +27,7 @@ Neo hiện có [sổ khảo cứu](khao-cuu.md), [bộ giải thời gian](dong-
 |---|---|---|
 | [Bạch Đằng 1288](doi-su-1288.md) | Che cả một nguồn rồi tính lại từ ngày âm và can chi gốc | Vẫn dùng mốc lịch của nguồn đã che. Đánh đồng tuổi gỗ với ngày dựng cọc. |
 | [Điện Biên Phủ 1954](dien-bien-phu.md) | So giờ bắt với giờ báo cáo và thử hai giả định về danh tính sự kiện | Ép hai thời điểm khác nhau thành một hoặc lấp kín khoảng không được phép. |
-| Bắc Kinh, tháng 6/1989 | Tách khu vực quảng trường, đường tiếp cận, các nhóm di chuyển và phạm vi số thương vong | Từ một chứng nhân không nhìn thấy suy thành không có sự việc. Ghép ước tính khác mẫu số. Gán ngày của ảnh cho sự kiện khác. |
+| [Thiên An Môn 1989](thien-an-mon-1989.md) | Tách khu vực quảng trường, đường tiếp cận, các nhóm di chuyển và phạm vi số thương vong | Từ việc một chứng nhân không nhìn thấy suy thành không có sự việc. Ghép ước tính khác mẫu số. Gán ngày của ảnh cho sự kiện khác. |
 
 Ba ca này đã biết kết quả và được dùng để sửa phương pháp. Loại cả ba khỏi tập thử mù. Ca Bắc Kinh bắt đầu bằng phiếu v1 và đối chiếu thủ công. Dùng kết quả để xác định trường nào thật sự cần thêm trước khi sửa mã.
 
@@ -45,6 +45,6 @@ Giữ riêng T (sức mạnh chứng cứ) và K (khả thi trong điều kiện
 
 Chưa ưu tiên chỉnh trọng số theo quốc gia, xây mô phỏng thủy văn hoặc tự tính mật độ C14 khi thiếu dữ liệu đo. Mọi trường tự do có thể bỏ trống. Không công bố dữ liệu nhận diện không cần thiết của nhân chứng hoặc người thân.
 
-## Việc bắt đầu ngay sau khi duyệt kế hoạch
+## Việc đầu tiên khi triển khai
 
 Tạo các ca kiểm thử về phạm vi, thời điểm và phụ thuộc nguồn trước khi đổi lược đồ. Mỗi ca phải có hai phát biểu gần giống nhau, nêu cụ thể bằng chứng nào cho phép phát biểu hẹp và vì sao chưa thể chốt phát biểu rộng. Dùng bảng kết quả để quyết định có chuyển sang sinh giả thuyết tự động hay chưa.

@@ -1,5 +1,7 @@
 # Lộ trình
 
+[Kế hoạch nâng cấp và kiểm định trong 12 tuần](ke-hoach-nghien-cuu-neo.md) · [Ca đối chiếu Thiên An Môn 1989](thien-an-mon-1989.md)
+
 **Mục tiêu của Neo** là dựng lại diễn biến của một khoảng thời gian từ bằng chứng xác thực trong quá khứ. Khi còn thiếu mốc, cần nêu những cách diễn ra phù hợp với dữ kiện và căn cứ có thể phân biệt chúng. Chuyến đi, sử liệu và khảo cổ là ba bối cảnh thử nghiệm. [Mốc kiểm tra chuyến đi](cham-diem.md#mốc-kiểm-tra) chỉ đánh giá nhánh đó.
 
 ## Dựng lại diễn biến
