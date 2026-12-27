@@ -146,7 +146,7 @@ def test_import_logs_and_reject_edited_claims(tmp_path):
     assert [p.track for p in predict(raw)[0]] == ["H02"]
     assert "Dữ kiện khác dòng nhật ký" in timeline.report(raw)
     log = tmp_path / "x.txt"
-    log.write_text("\ufeff\n2025-02-28 | A | Xuất\n2025-02-28 | B | Nhập")
+    log.write_text("\ufeff\n2025-02-28 | A | Xuất\n2025-02-28 | B | Nhập", encoding="utf-8")
     raw = logs.read([log])
     assert raw["target"] == "" and raw["records"][0]["locator"] == "L2"
     with pytest.raises(ValueError, match="riêng"):
@@ -157,7 +157,7 @@ def test_import_logs_and_reject_edited_claims(tmp_path):
                                   "2000 | A | B\n2001-02-03 | A | C", "1000 | A | B\n"*201])
 def test_bad_import_fails_with_no_partial_timeline(raw, tmp_path):
     path = tmp_path / "x.txt"
-    path.write_text(raw)
+    path.write_text(raw, encoding="utf-8")
     with pytest.raises(ValueError):
         logs.read([path])
 
@@ -172,7 +172,7 @@ def test_multiple_file_verification_and_cli(monkeypatch, capsys, tmp_path):
     result = capsys.readouterr().out
     assert result.count("SHA-256") == 3 and result.count("Nếu lặp lại") == 2
     bad = tmp_path / "wrong.txt"
-    bad.write_text("sai")
+    bad.write_text("sai", encoding="utf-8")
     data = notebook.read(SAMPLE)
     out = timeline.report(data, documents=[("H01", bad), *docs[1:]])
     assert "Nếu lặp lại trình tự của H01" not in out and "Nếu lặp lại trình tự của H02" in out
@@ -201,7 +201,7 @@ def test_real_cases_hold_out_entire_middle_record():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="so sánh ngoại tuyến cần Node")
 def test_form_and_python_agree_on_alternatives():
-    html = FORM.read_text()
+    html = FORM.read_text(encoding="utf-8")
     sample = re.search(r'<script type="application/json" id="warehouse-sample">(.*?)</script>', html, re.DOTALL)[1]
     assert json.loads(sample) == notebook.read(SAMPLE)
     logic = re.search(r'<script id="logic">(.*?)</script>', html, re.DOTALL)[1]
@@ -223,8 +223,8 @@ const result=data.map(c=>{
 });
 console.log(JSON.stringify(result));
 """
-    payload = {"data": data, "files": [{"name": path.name, "text": path.read_text()} for path in LOGS]}
-    js = subprocess.run(["node", "-e", script], input=json.dumps(payload), text=True, capture_output=True, check=False)
+    payload = {"data": data, "files": [{"name": path.name, "text": path.read_text(encoding="utf-8")} for path in LOGS]}
+    js = subprocess.run(["node", "-e", script], input=json.dumps(payload), encoding="utf-8", capture_output=True, check=False)
     assert js.returncode == 0, js.stderr[:400]
     expected = [[asdict(p) for p in predict(d)[0]] for d in data]
     assert json.loads(js.stdout) == json.loads(json.dumps(expected))

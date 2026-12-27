@@ -15,7 +15,7 @@ def trial():
     commits = []
     for revision in ("481021b", "57a6390", "4657ff7"):
         line = subprocess.check_output(
-            ["git", "show", "-s", "--format=%H|%P|%cI", revision], cwd=ROOT, text=True
+            ["git", "show", "-s", "--format=%H|%P|%cI", revision], cwd=ROOT, encoding="utf-8"
         ).strip()
         code, parents, stamp = line.split("|")
         commits.append((code, parents.split(), datetime.fromisoformat(stamp).astimezone(zone)))

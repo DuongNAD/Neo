@@ -3,6 +3,7 @@
 import json
 import random
 import re
+import shutil
 import subprocess
 import sys
 from copy import deepcopy
@@ -266,8 +267,9 @@ def test_the_clock_trial_is_printed_on_request(monkeypatch, capsys):
     assert "THỬ LỆCH ĐỒNG HỒ" not in capsys.readouterr().out
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="cần Node để so JS")
 def test_the_browser_form_reads_the_new_fields_the_same_way():
-    html = (EXAMPLES / "so-khao-cuu.html").read_text()
+    html = (EXAMPLES / "so-khao-cuu.html").read_text(encoding="utf-8")
     script = re.findall(r'<script id="logic">(.*?)</script>', html, re.DOTALL)[0]
     cases = [SQUARE]
     for kind, code in product(("report", "event"), ("F1", "C1", "L1")):
@@ -278,7 +280,7 @@ def test_the_browser_form_reads_the_new_fields_the_same_way():
 const cases=JSON.parse(require("fs").readFileSync(0,"utf8"));
 console.log(JSON.stringify(cases.map(c=>scenarios(validate(c)).views.map(v=>[v.name,[...inspect(v).bounds].sort()]))));
 """
-    out = subprocess.run(["node", "-e", script], input=json.dumps(cases), text=True, capture_output=True, check=True)
+    out = subprocess.run(["node", "-e", script], input=json.dumps(cases), encoding="utf-8", capture_output=True, check=True)
     for case, found in zip(cases, json.loads(out.stdout), strict=True):
         for view, (name, bounds) in zip(views(case), found, strict=True):
             assert name == view.name

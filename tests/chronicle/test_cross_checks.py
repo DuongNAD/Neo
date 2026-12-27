@@ -25,7 +25,7 @@ WOOD = notebook.read(EX / "dong-ma-ngua.json")
 def test_round_two_inputs_and_prompt_are_separate_and_repeatable():
     files, packet = runpy.run_path(str(EX / "phan_bien_1288.py"))["build"]()
     assert all(notebook.read(ROUND / k) == v for k, v in files.items())
-    assert packet == (ROUND / "Neo-1288-AI-v2.md").read_text()
+    assert packet == (ROUND / "Neo-1288-AI-v2.md").read_text(encoding="utf-8")
     assert [json.loads(s) for s in re.findall(r"```json\n(.*?)\n```", packet, re.DOTALL)] == list(files.values())
     assert files["phieu-v2.json"]["input"] != notebook.read(EX / "phieu-trong-1288.json")["input"]
     assert len(files["phieu-v2.json"]["answers"]) == 13

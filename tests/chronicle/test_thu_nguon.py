@@ -7,7 +7,7 @@ import pytest
 
 ROOT = Path(__file__).parents[2]
 TRIAL = runpy.run_path(str(ROOT / "examples/thu_nguon_va_dong_ho.py"))
-SAVED = (ROOT / "docs/thu-nguon-va-dong-ho.txt").read_text()
+SAVED = (ROOT / "docs/thu-nguon-va-dong-ho.txt").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("part", [1, 4, 5])

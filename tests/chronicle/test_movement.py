@@ -25,7 +25,7 @@ def run(data, branch=0, excluded=()):
 
 def test_movement_and_text_check(monkeypatch, capsys):
     data = notebook.read(DEMO)
-    html = (EXAMPLES / "so-khao-cuu.html").read_text()
+    html = (EXAMPLES / "so-khao-cuu.html").read_text(encoding="utf-8")
     sample = re.search(r'<script type="application/json" id="movement-sample">(.*?)</script>', html, re.DOTALL)[1]
     assert json.loads(sample) == data
     baseline = timeline.build(data)
@@ -162,7 +162,7 @@ def test_windows_against_direct_enumeration_on_equator():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="cần Node để so JS")
 def test_javascript_and_python_agree_on_all_route_windows():
-    html = (EXAMPLES / "so-khao-cuu.html").read_text()
+    html = (EXAMPLES / "so-khao-cuu.html").read_text(encoding="utf-8")
     script = re.search(r'<script id="logic">(.*?)</script>', html, re.DOTALL)[1] + """
 const cases=JSON.parse(require("fs").readFileSync(0,"utf8"));
 console.log(JSON.stringify(cases.map(c=>journey(c,scenarios(validate(c)).views[0]).tests.map(
@@ -171,7 +171,7 @@ console.log(JSON.stringify(cases.map(c=>journey(c,scenarios(validate(c)).views[0
     cases = [notebook.read(DEMO)] + [c for c, _ in samples()]
     for speed in [20, "45", 30.5]:
         cases.append({**notebook.read(DEMO), "speed": speed})
-    js = subprocess.run(["node", "-e", script], input=json.dumps(cases), text=True, capture_output=True, check=True)
+    js = subprocess.run(["node", "-e", script], input=json.dumps(cases), encoding="utf-8", capture_output=True, check=True)
     for case, expected in zip(cases, json.loads(js.stdout), strict=True):
         trip, _ = run(case)
         assert [[x.via, x.status, x.minimum, list(x.legs), x.low, x.high] for x in trip.tests] == expected

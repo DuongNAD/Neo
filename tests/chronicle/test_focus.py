@@ -23,7 +23,7 @@ def readable(view):
 
 def test_time_of_report_is_only_an_upper_bound():
     sample = re.search(r'<script type="application/json" id="history-sample">(.*?)</script>',
-                       PAGE.read_text(), re.DOTALL)[1]
+                       PAGE.read_text(encoding="utf-8"), re.DOTALL)[1]
     data = notebook.read(CASE)
     assert json.loads(sample) == data
     header, views, issues = timeline.build(data)
@@ -118,14 +118,14 @@ def test_union_matches_exact_years_without_inventing_dates():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="cần Node để so JS")
 def test_js_and_python_profiles_match():
-    script = re.search(r'<script id="logic">(.*?)</script>', PAGE.read_text(), re.DOTALL)[1] + """
+    script = re.search(r'<script id="logic">(.*?)</script>', PAGE.read_text(encoding="utf-8"), re.DOTALL)[1] + """
 const [book,spans]=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const {views}=scenarios(validate(book)), profile=focusProfile(views,book.focus);
 console.log(JSON.stringify([profile.base,profile.trials.map(t=>t.window),profile.periods,spans.map(unionWindows)]));
 """
     data, spans = notebook.read(CASE), list(random_intervals())
     result = subprocess.run(["node", "-e", script], input=json.dumps([data, spans]),
-                            text=True, capture_output=True, check=True)
+                            encoding="utf-8", capture_output=True, check=True)
     base, trials, periods, unions = json.loads(result.stdout)
     _, views, _ = timeline.build(data)
     expected = [v.analysis.windows["M0"] for v in views[:-1]]

@@ -71,7 +71,7 @@ def test_masked_inference_uses_no_vietnamese_annals_or_modern_summaries():
 def test_data_and_form_match_and_no_unwarranted_dates():
     data = CASE["dossier"]()
     assert notebook.read(EXAMPLES / "bach-dang-1288.json") == data
-    html = (EXAMPLES / "so-khao-cuu.html").read_text()
+    html = (EXAMPLES / "so-khao-cuu.html").read_text(encoding="utf-8")
     assert json.loads(re.search(r'id="river-sample">(.*?)</script>', html, re.DOTALL)[1]) == data
     header, views, issues = timeline.build(data)
     assert not issues and not any(v.analysis.conflicts for v in views)
@@ -94,7 +94,7 @@ def test_data_and_form_match_and_no_unwarranted_dates():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="cần Node để chạy tương tác")
 def test_comparison_days_match_solver_and_filters_restore_data():
-    page = (EXAMPLES / "ba-nguon-1288.html").read_text()
+    page = (EXAMPLES / "ba-nguon-1288.html").read_text(encoding="utf-8")
     payload = json.loads(re.search(r'id="data">(.*?)</script>', page, re.DOTALL)[1])
     assert len(payload["items"]) == 16
     assert not set(re.findall(r"\[([A-Z][A-Z0-9]*)\]", page)) - payload["refs"].keys()
@@ -122,7 +122,7 @@ for(const b of $("filters").children){
 }
 console.log(JSON.stringify([all,hidden]));
 """
-    result = subprocess.run(["node", "-e", program], input=json.dumps(payload), text=True, capture_output=True, check=True)
+    result = subprocess.run(["node", "-e", program], input=json.dumps(payload), encoding="utf-8", capture_output=True, check=True)
     main = timeline.build(CASE["dossier"]())[1][-1]
     for actual, trial in zip(json.loads(result.stdout), [main, CASE["held_out"]()[0]], strict=True):
         start = date(1288, 4, 6)

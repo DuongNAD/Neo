@@ -36,7 +36,7 @@ def saved(tmp_path):
     for number, text in enumerate(TRIP, 1):
         (folder / f"{number:02d}.txt").write_text(text, encoding="utf-8")
     (data / "weather").mkdir(parents=True), (data / "roads").mkdir()
-    (data / "weather" / "2026-12-23.json").write_text("{}"), (data / "roads" / "21.000_105.500.json").write_text("{}")
+    (data / "weather" / "2026-12-23.json").write_text("{}", encoding="utf-8"), (data / "roads" / "21.000_105.500.json").write_text("{}", encoding="utf-8")
     return folder, data
 
 

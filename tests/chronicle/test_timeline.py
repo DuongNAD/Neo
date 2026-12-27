@@ -80,9 +80,9 @@ def test_unworkable_branch_is_flagged_and_cannot_change_baseline():
 def test_original_text_mismatch_withdraws_bounds_and_dependent_hypotheses(tmp_path):
     path = tmp_path / "source.txt"
     data = notebook.read(DEMO)
-    path.write_text("08:00 quét xuất K7\n")
+    path.write_text("08:00 quét xuất K7\n", encoding="utf-8")
     assert "08:05" in timeline.report(data, "Nhật ký A", path)
-    path.write_text("08:00 quét xuất K8\n")
+    path.write_text("08:00 quét xuất K8\n", encoding="utf-8")
     out = timeline.report(data, "Nhật ký A", path)
     main, alternatives = out.split("PHƯƠNG ÁN", 1)
     assert "Không khớp 1" in out and "08:05" not in main and "[L1]" not in out
@@ -153,12 +153,12 @@ def test_interval_inference_vs_exhaustive_schedules():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="cần Node để so JS")
 def test_js_dates_bounds_provenance_and_branches():
-    html = (EXAMPLES / "so-khao-cuu.html").read_text()
+    html = (EXAMPLES / "so-khao-cuu.html").read_text(encoding="utf-8")
     embedded = re.search(r'<script type="application/json" id="parcel-sample">(.*?)</script>', html, re.DOTALL)[1]
     assert json.loads(embedded) == notebook.read(DEMO)
     scripts = re.findall(r'<script(?: id="logic")?>(.*?)</script>', html, re.DOTALL)
     assert len(scripts) == 2
-    subprocess.run(["node", "--check"], input="\n".join(scripts), text=True, check=True)
+    subprocess.run(["node", "--check"], input="\n".join(scripts), encoding="utf-8", check=True)
     rng = random.Random(1289)
     cases = [notebook.read(DEMO)]
     for i in range(120):
@@ -185,7 +185,7 @@ console.log(JSON.stringify(cases.map(c=>{
   })];
 })));
 """
-    js = subprocess.run(["node", "-e", script], input=json.dumps(cases), text=True, capture_output=True, check=True)
+    js = subprocess.run(["node", "-e", script], input=json.dumps(cases), encoding="utf-8", capture_output=True, check=True)
     for case, (question, profiles) in zip(cases, json.loads(js.stdout), strict=True):
         header, views, _ = timeline.build(case)
         expected = timeline.distinguish(views)

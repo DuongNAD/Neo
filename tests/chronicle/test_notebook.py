@@ -93,7 +93,7 @@ def test_invalid_data_is_never_silently_repaired(invalid):
 
 def test_duplicate_fields_not_overwritten(tmp_path):
     p = tmp_path / "x.json"
-    p.write_text('{"version":1,"title":"a","title":"b"}')
+    p.write_text('{"version":1,"title":"a","title":"b"}', encoding="utf-8")
     with pytest.raises(ValueError, match="lặp"):
         notebook.read(p)
 
@@ -118,7 +118,7 @@ def test_text_check_is_scoped_to_exact_source_line_and_quote(tmp_path, monkeypat
         {"id": "E", "source": "OTHER", "quote": "紹隆", "locator": "L2"},
     ]}
     path = tmp_path / "draft.json"
-    path.write_text(json.dumps(data))
+    path.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["neo", "chronicle", "check", str(path), "--text", str(text), "--source", "TT"])
     cli.main()
@@ -140,7 +140,7 @@ def test_hidden_years_and_uniform_shift_are_scored_separately():
 
 
 def test_self_contained_form_and_example_match():
-    html = FORM.read_text()
+    html = FORM.read_text(encoding="utf-8")
     example = re.search(r'<script type="application/json" id="sample">(.*?)</script>', html, re.DOTALL)[1]
     assert json.loads(example) == notebook.read(SAMPLE)
     layers = re.search(r'<script type="application/json" id="layers-sample">(.*?)</script>', html, re.DOTALL)[1]
@@ -151,7 +151,7 @@ def test_self_contained_form_and_example_match():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="so chéo mã JS cần Node.js")
 def test_form_logic_agrees_with_python_on_random_networks():
-    html = FORM.read_text()
+    html = FORM.read_text(encoding="utf-8")
     logic = re.search(r'<script id="logic">(.*?)</script>', html, re.DOTALL)[1]
     rng = random.Random(2060893)
     cases = [{"version": 1}, notebook.read(SAMPLE), notebook.read(LAYERS)]
@@ -171,7 +171,7 @@ if(checks[0][1]!=="Khớp"||checks[1][1]!=="Chưa kiểm được")throw Error("
 if(compareText(cases[1].records,"TT5","\n".repeat(14)+"abc")[0][1]!=="Không khớp")throw Error("quote");
 console.log(JSON.stringify(result));
 """
-    result = subprocess.run(["node", "-e", script], input=json.dumps(cases), text=True, capture_output=True, check=True)
+    result = subprocess.run(["node", "-e", script], input=json.dumps(cases), encoding="utf-8", capture_output=True, check=True)
     for i, (case, (bounds, notices)) in enumerate(zip(cases, json.loads(result.stdout), strict=True)):
         _, rows, links = notebook.parse(case)
         analysis, warnings = notebook.analyze(rows, links)
