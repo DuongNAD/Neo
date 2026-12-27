@@ -385,7 +385,7 @@ def test_the_neo_arm_is_the_real_command_in_its_own_folder(tmp_path, data, monke
     found = read(home / "chay.json")
     assert cwd == home.resolve() and (found["trang_thai"], found["luot_ai"], found["usd"], found["ma_nguon"]) == ("xong", 31, 1.87, "m1") and "usd_it_nhat" not in found
     assert read(home / "noi.json") == [{k: v for k, v in row.items() if k != "id"} for row in table] and (home / "bao_cao.md").read_text(encoding="utf-8") == "# Báo cáo\n"
-    assert not list(home.glob("*.log.txt")) and [p.name for p in home.glob("*.txt")] == ["01.txt", "02.txt"]  # nhật ký mà đuôi .txt thì Neo đọc nó như manh mối
+    assert not list(home.glob("*.log.txt")) and sorted(p.name for p in home.glob("*.txt")) == ["01.txt", "02.txt"]  # nhật ký mà đuôi .txt thì Neo đọc nó như manh mối
 
 
 def test_a_crashed_neo_run_keeps_its_log_and_the_money_it_is_known_to_have_spent(tmp_path, data, monkeypatch, capsys):
