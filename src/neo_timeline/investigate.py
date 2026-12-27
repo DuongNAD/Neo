@@ -19,11 +19,11 @@ from datetime import date
 from pathlib import Path
 
 from . import apart, battery, causes, coherence, followup, panel, places, propose, recheck, route, sitemap, sources, story, trip, weigh
-from .ai import NUMBER, TEXT, WHOLE, AIError, Assistant, choice, many, maybe, record
+from .ai import NUMBER, TEXT, WHOLE, AIError, Assistant, choice, guessed_cost, many, maybe, record
 from .places import MOUNTAIN, SEA, TOWN, Place, distance_km
 from .sitemap import Layout
 from .sources import LEVELS, UNJUDGED, Source
-from .webcheck import page_text, plain, quoted
+from .webcheck import page_text, plain, quoted, within
 
 IMAGES = {".jpg", ".jpeg", ".png", ".webp"}  # loại AI xem được; HEIC và video chỉ đọc giờ, vị trí
 MEDIA = {".jpg", ".jpeg", ".heic", ".mp4", ".mov"}
@@ -95,7 +95,7 @@ class Dossier:
     surveyed: set[str] = field(default_factory=set)  # nơi đã có giá vé, tra mới hoặc lấy từ kho
     searched: set[str] = field(default_factory=set)  # nơi vừa tra giá vé mới trong vụ này
     shelf: Callable[[str], dict] = lambda key: sources.EMPTY  # kho nguồn từ các lần chạy trước
-    tours: list[list[str]] = field(default_factory=list)  # lịch trình thường gặp qua nơi dẫn đầu, tra trên web
+    tours: list[story.Tour] = field(default_factory=list)  # lịch trình thường gặp qua nơi dẫn đầu, tra trên web
     toured_rows: tuple[str, str, list[dict]] | None = None  # lịch trình vừa tra mới, để cất vào kho
     wobble: float = 0.0  # ước tính nơi đứng đầu lệch bao nhiêu nếu tra lại từ đầu
     more: list[tuple[str, dict]] = field(default_factory=list)
@@ -905,8 +905,9 @@ def _research(dossier: Dossier, tasks: list[tuple[dict, Lead, list[Place]]], ai:
         prompt = RESEARCH_PROMPT.format(
             question=task["cau_hoi"], lead=lead.fact.text, hint=lead.hint, suspects=_describe(dossier.answer, todo)
         )
-        if lead.bad:
-            prompt += "\nCác trang sau đã xem rồi, hãy tìm trang khác: " + ", ".join(sorted(lead.bad))
+        # Địa chỉ của trang bị cấm mà đem nhắc lại thì chính câu nhắc này làm lộ bài gốc.
+        if seen := sorted(url for url in lead.bad if not within(url, getattr(ai, "blocked", ()))):
+            prompt += "\nCác trang sau đã xem rồi, hãy tìm trang khác: " + ", ".join(seen)
         try:
             return ai.ask(prompt, RESEARCH, web=True)["ket_qua"]
         except AIError as error:
@@ -1210,12 +1211,11 @@ def report(dossier: Dossier, ai: Assistant) -> str:
         for question, ranked in dossier.whys:
             lines += ["", f"**{question}**", ""]
             for cause in ranked:
-                basis = f" [{', '.join(cause.basis)}]" if cause.basis else ""
-                lines.append(f"- {cause.name}: {cause.chance:.0%}{basis}" + (f", {cause.note}" if cause.note else ""))
+                lines.append(f"- {cause.name}: {cause.chance:.0%}{story.cited(dossier, cause.basis)}" + (f", {cause.note}" if cause.note else ""))
     if dossier.chains:
         lines += ["", "## Chuỗi nguyên nhân", ""]
         for chain in dossier.chains:
-            lines.append("- " + " → ".join(s["viec"] + (f" [{', '.join(s['ma'])}]" if s["ma"] else " (suy đoán)") for s in chain))
+            lines.append("- " + " → ".join(s["viec"] + (story.cited(dossier, s["ma"]) or " (suy đoán)") for s in chain))
     lines += ["", "## Mỗi manh mối dùng vào việc gì", ""]
     lines += ["| Manh mối | Bỏ nó đi thì nơi đứng đầu mất | Số bước diễn biến dựa vào nó | Số nguyên nhân dựa vào nó |", "|---|---|---|---|"]
     lines += [f"| {fact.id}: {fact.text[:80]} | {place} | {steps} | {why} |" for fact, place, steps, why in uses(dossier)]
@@ -1228,8 +1228,8 @@ def report(dossier: Dossier, ai: Assistant) -> str:
     lines += ["", "## Căn cứ", ""]
     lines += [f"- {f.id}: {dossier.line(f)}" + (f" ([nguồn]({f.source}))" if f.source else "") for f in dossier.facts]
     lines += [
-        "", "K là lời kể, A là ảnh, T là tra được trên web và đã kiểm câu trích hoặc đọc từ bản đồ, M là máy tính ra, G là suy đoán có xác suất.",
+        "", "K là lời kể, A là ảnh, T là tra được trên web và đã kiểm câu trích hoặc đọc từ bản đồ, M là máy tính ra, G là suy đoán có xác suất. Dòng T ghi \"lịch trình thường gặp\" là chuyện của người khác, chỉ gợi ý chỗ có thể đã ghé.",
         "Kịch bản chỉ xét các nơi có trong danh sách và các nơi AI thêm vào, nên nơi đúng vẫn có thể nằm ngoài.",
-        f"Lượt gọi AI mới: {ai.calls}, khoảng {ai.cost:.2f} USD theo giá API.",
+        f"Lượt gọi AI mới: {ai.calls}, khoảng {ai.cost:.2f} USD theo giá API{guessed_cost(ai)}.",
     ]
     return "\n".join(lines) + "\n"

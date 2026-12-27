@@ -6,10 +6,17 @@ from datetime import date
 from functools import partial
 from pathlib import Path
 
-from . import ai, followup, gemini
+from . import ai, followup, gemini, webcheck
 
 DATA = Path("data")
 PLACES = DATA / "places_vn.txt"
+
+
+def _site(text: str) -> str:
+    try:
+        return webcheck.domain(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
 
 
 def main() -> None:
@@ -27,7 +34,7 @@ def main() -> None:
     hunt.add_argument("--model", default=ai.MODEL, help="model Claude; model Gemini ghi trong .env")
     hunt.add_argument("--nghi", choices=ai.EFFORTS, help=f"mức suy nghĩ của model, mặc định {ai.EFFORT} với Claude và {gemini.EFFORT} với Gemini")
     hunt.add_argument("--tran", type=float, default=ai.TOTAL, help="số USD tối đa cho một lượt điều tra, tính theo giá API")
-    hunt.add_argument("--chan", action="append", default=[], metavar="TÊN_MIỀN", help="không cho mở trang này, dùng khi chấm bằng chuyện đã có trên mạng; ghi được nhiều lần")
+    hunt.add_argument("--chan", action="append", default=[], type=_site, metavar="TÊN_MIỀN", help="không cho mở trang này, dùng khi chấm bằng chuyện đã có trên mạng; ghi được nhiều lần")
     hunt.add_argument("--nhom", type=int, choices=range(6), default=0, help="số agent cùng suy đoán rồi phản biện nhau, 0 là tắt")
     hunt.add_argument("--lan", type=int, default=1, help="điều tra mấy lần để đo độ lệch; ba lần đầu của một vụ mới còn bồi kho nguồn, nên dùng từ 5 trở lên")
     again = commands.add_parser("replay", help="chạy lại từ hồ sơ đã lưu, không hỏi AI và không lên mạng, để kiểm có ra đúng kết quả cũ không")
@@ -35,7 +42,7 @@ def main() -> None:
     reply = commands.add_parser("answer", help="trả lời câu mà báo cáo hỏi lại; câu trả lời thành manh mối tiếp theo")
     reply.add_argument("folder", type=Path)
     reply.add_argument("loi_ke", nargs="?", default="", help="câu trả lời, để trống thì chỉ in câu hỏi")
-    mark = commands.add_parser("grade", help="chấm câu chuyện trong báo cáo với lời kể thật ghi ở dap_an.toml")
+    mark = commands.add_parser("grade", help="chấm câu chuyện trong báo cáo với lời kể thật ghi ở dap_an.toml, và su_that.md nếu có")
     mark.add_argument("folder", type=Path)
     mark.add_argument("--bao-cao", default="ket_qua.md", help="tên file báo cáo trong thư mục, mặc định ket_qua.md")
     stress = commands.add_parser("stress", help="cài thông tin sai vào một vụ đã biết đáp án")
@@ -82,14 +89,17 @@ def _run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     elif args.command == "grade":
         from . import grade
 
+        told, sheet = grade.read_report(args.folder / args.bao_cao), args.folder / f"cham_{Path(args.bao_cao).stem}.md"
         truth = grade.read_truth(args.folder / grade.ANSWER)
         assistant = ai.Assistant(DATA / "ai", grade.MODEL, grade.EFFORT)
-        rows, against = grade.grade((args.folder / args.bao_cao).read_text(encoding="utf-8"), truth, assistant)
-        text, told = grade.report(rows, against), (args.folder / args.bao_cao).read_text(encoding="utf-8")
+        text = grade.report(*grade.grade(told, truth, assistant))
         if known := grade.trust(told, grade.read_answers(args.folder / grade.ANSWER)):
             text += "\n\n" + grade.trust_report(known)
-        (args.folder / f"cham_{Path(args.bao_cao).stem}.md").write_text(text + "\n", encoding="utf-8")
-        print(f"{text}\n\n{assistant.calls} lượt gọi AI mới, khoảng {assistant.cost:.2f} USD theo giá API")
+        sheet.write_text(text + "\n", encoding="utf-8")  # ghi trước, để bước sau có hỏng thì bảng này vẫn còn
+        print(text, flush=True)
+        more = grade.claims_report(grade.claims(told, args.folder, grade.read_clues(args.folder), assistant))
+        sheet.write_text(f"{text}\n\n{more}\n", encoding="utf-8")
+        print(f"\n{more}\n\n{assistant.calls} lượt gọi AI mới, khoảng {assistant.cost:.2f} USD theo giá API")
     elif args.command == "chronicle":
         from .chronicle import db, fetch, years
 
@@ -133,7 +143,7 @@ def _run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
             if question := followup.read(text):
                 print(f"\nCâu đáng hỏi lại nhất: {question}\nTrả lời bằng: neo answer {args.folder} \"...\"\n")
             print(f"Phần suy nghĩ của máy nằm ở {args.folder / journal.FILE}")
-            print(f"Đã ghi {target}, {assistant.calls} lượt gọi AI mới, khoảng {assistant.cost:.2f} USD theo giá API")
+            print(f"Đã ghi {target}, {assistant.calls} lượt gọi AI mới, khoảng {assistant.cost:.2f} USD theo giá API{ai.guessed_cost(assistant)}")
         elif args.command == "stress":
             truth = next((p for p in candidates if p.id == args.dap_an), None)
             if truth is None:

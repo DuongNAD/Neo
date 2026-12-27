@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from neo_timeline import places, recheck, roads, trip, weather
+from neo_timeline import causes, places, recheck, roads, trip, weather
 from neo_timeline.ai import AIError, Assistant
-from neo_timeline.investigate import Dossier, investigate, look_at, read_text, report
+from neo_timeline.investigate import Dossier, _research, investigate, look_at, read_text, report
 from neo_timeline.places import MOUNTAIN, TOWN, Place
-from neo_timeline.story import AFTER, DURING, label
+from neo_timeline.story import AFTER, DURING, GUESS, Tour, label
 from neo_timeline.webcheck import _public, quoted
 
 NEAR = Place("gan", "Núi Gần", 21.1, 105.4, 1000, MOUNTAIN, 1)
@@ -777,3 +777,31 @@ def test_a_day_trip_without_a_return_time_is_still_worked_out_with_wider_hours(t
     (tmp_path / "b").mkdir()
     later, _ = run(tmp_path / "b", [told, "7h tối về tới nhà"])
     assert (later.case.end, later.case.vague) == (19, {})
+
+
+def test_a_banned_address_is_never_read_back_to_the_ai(tmp_path):
+    prompts = []
+
+    class Asked:
+        blocked = ("blog.vn",)
+
+        def ask(self, prompt, schema, **how):
+            prompts.append(prompt)
+            return {"ket_qua": []}
+
+    dossier, _ = run(tmp_path, TRIP)
+    lead = dossier.leads[0]
+    for known in ({"https://m.blog.vn/bai-goc", "https://khac.vn/a"}, {"https://blog.vn/bai-goc"}):
+        lead.bad = known
+        _research(dossier, [({"cau_hoi": "nơi nào có cáp treo"}, lead, [])], Asked(), lambda _: None, lambda url: None)
+    assert "đã xem rồi, hãy tìm trang khác: https://khac.vn/a" in prompts[0] and "bai-goc" not in "".join(prompts) and "đã xem rồi" not in prompts[1]
+
+
+def test_a_reason_that_rests_only_on_other_peoples_itinerary_says_it_is_a_guess(tmp_path):
+    dossier, fake = run(tmp_path, TRIP)
+    dossier.tours = [Tour("T9", dossier.answer.places[0][0].id, ["Cầu", "Chợ"], True)]
+    dossier.whys = [("Sao về muộn?", [causes.Cause("ghé chợ", 0.6, ["T9"]), causes.Cause("tắc đường", 0.4, ["T9", "K1"])])]
+    dossier.chains = [[{"viec": "ghé chợ", "ma": ["T9"]}, {"viec": "về muộn", "ma": ["K1"]}, {"viec": "mệt", "ma": []}]]
+    text = report(dossier, fake)
+    assert f"- ghé chợ: 60% [{GUESS}; T9]" in text and "- tắc đường: 40% [T9, K1]" in text
+    assert f"- ghé chợ [{GUESS}; T9] → về muộn [K1] → mệt (suy đoán)" in text

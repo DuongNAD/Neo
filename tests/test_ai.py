@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from neo_timeline import search_guard
-from neo_timeline.ai import TEXT, AIError, Assistant, record
+from neo_timeline.ai import TEXT, AIError, Assistant, Leaked, record
 
 ASK = record(tra_loi=TEXT)
 
@@ -118,7 +118,58 @@ def test_blocked_sites_are_added_to_every_search_by_a_real_hook_process(tmp_path
     assert json.loads(ran.stdout)["hookSpecificOutput"]["updatedInput"] == {"query": "Điện Biên", "blocked_domains": ["blog.vn"]}, ran.stderr
 
 
+def test_a_web_answer_found_before_a_ban_is_not_reused_under_it(tmp_path):
+    ran = []
+
+    def ask(prompt, *blocked, web=True):
+        ai = Assistant(tmp_path, run=lambda command, **kwargs: ran.append(prompt) or done())
+        ai.blocked = blocked
+        ai.ask(prompt, ASK, web=web)
+        return len(ran)
+
+    assert ask("tra giúp") == 1 and ask("tra giúp") == 1
+    assert ask("tra giúp", "blog.vn") == 2  # câu trả lời cũ có thể lấy từ chính blog.vn
+    assert ask("tra giúp", "blog.vn", "b.com") == 3 and ask("tra giúp", "b.com", "blog.vn", "b.com") == 3  # cùng một danh sách thì dùng lại được
+    assert ask("không tra", web=False) == 4 and ask("không tra", "blog.vn", web=False) == 4
+
+
+def test_a_ban_changes_only_the_keys_of_web_calls(tmp_path):
+    ai, photo = Assistant(tmp_path, "mau", "low"), tmp_path / "a.png"
+    photo.write_bytes(b"x")
+    calls = [(False, []), (True, []), (False, [photo])]
+    known = ["aa844a8be0f9fa90bd9069c2", "c73e178479964c7ddda01785", "090b6908ea4772735a468e2c"]  # khoá trong các hồ sơ đã ghi, đổi là không phát lại được
+    assert [ai.key("tra giúp", ASK, *call) for call in calls] == known
+    ai.blocked = ("blog.vn", "b.com")
+    assert [ai.key("tra giúp", ASK, *call) for call in calls] == [known[0], "63b533d084174cc304730a17", known[2]]
+
+
 def test_the_search_filter_respects_what_the_ai_already_asked_for():
     assert search_guard.guard({"query": "a", "blocked_domains": ["x.com"]}, ["blog.vn"])["blocked_domains"] == ["blog.vn", "x.com"]
     assert search_guard.guard({"query": "a", "allowed_domains": ["m.blog.vn", "y.vn"]}, ["blog.vn"]) == {"query": "a", "allowed_domains": ["y.vn"]}
     assert search_guard.guard({"query": "a", "allowed_domains": ["blog.vn"]}, ["blog.vn"]) == {"query": "a", "blocked_domains": ["blog.vn"]}
+
+
+def test_a_leaked_search_can_be_told_from_other_failures(tmp_path):
+    ai = Assistant(tmp_path, run=lambda command, **kwargs: done(0.02, *search("https://blog.vn/bai-goc")))
+    ai.blocked = ("blog.vn",)
+    with pytest.raises(Leaked):
+        ai.ask("tra giúp", ASK, web=True)
+
+
+def test_what_the_web_tools_showed_is_kept_beside_the_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr("neo_timeline.ai.SEEN", 40)
+    opened = (
+        {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t2", "name": "WebFetch", "input": {"url": "https://b.com/x", "prompt": "đọc"}}]}},
+        {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t2", "content": [{"type": "text", "text": "y" * 99}]}]}},
+        {"type": "user", "message": {"content": "chữ thường, không phải kết quả của công cụ nào"}},
+    )
+    ran = []
+    ai = Assistant(tmp_path, run=lambda command, **kwargs: ran.append(1) or done(0.02, *search("https://khac.vn/x"), *opened))
+    ai.ask("tra giúp", ASK, web=True), ai.ask("nghĩ thôi", ASK)
+    [kept] = tmp_path.glob("*.web.json")  # lượt không lên mạng thì không có gì để giữ
+    looked, read = json.loads(kept.read_text(encoding="utf-8"))
+    assert (looked["cong_cu"], looked["hoi"]) == ("WebSearch", "blog.vn") and "khac.vn" in looked["ra"]
+    assert (read["cong_cu"], read["hoi"]) == ("WebFetch", "https://b.com/x") and len(read["ra"]) == 40
+    assert "thay" not in ai.journal[0]
+    ai.ask("tra giúp", ASK, web=True)
+    assert len(ran) == 2  # file giữ thêm không làm hỏng bộ nhớ đệm

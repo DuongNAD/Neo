@@ -20,7 +20,7 @@ import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 
-from .ai import AIError, Assistant
+from .ai import TALK_COST, AIError, Assistant
 
 EFFORT = "low"
 MODEL = "gemini-helium"  # bản nhanh và rẻ của Gemini 4, vẫn có mức suy nghĩ thấp
@@ -167,10 +167,17 @@ class Gemini(Assistant):
         usage = answer.get("usage") or {}
         if self.router:
             text = ((answer.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-            read, written = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
+            read, written = usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0
         else:
             parts = [c for step in answer.get("steps", []) if step.get("type") == "model_output" for c in step.get("content", [])]
             text = "".join(c.get("text", "") for c in parts if c.get("type") == "text")
-            read, written = usage.get("total_input_tokens", 0), usage.get("total_output_tokens", 0) + usage.get("total_thought_tokens", 0)
-        price_in, price_out = PRICES.get(self.model, (0, 0))
-        return text, (read * price_in + written * price_out) / 1e6
+            read, written = usage.get("total_input_tokens") or 0, (usage.get("total_output_tokens") or 0) + (usage.get("total_thought_tokens") or 0)
+        # Không biết giá thì thà tính dư. Tính 0 đồng là báo miễn phí, và trần chi tiêu không bao giờ chặn lại.
+        price_in, price_out = PRICES.get(self.model) or map(max, zip(*PRICES.values()))
+        cost = (read * price_in + written * price_out) / 1e6
+        if not read + written:
+            cost = TALK_COST
+            self.guess(cost, f"máy chủ không báo số token nên tính {TALK_COST:g} USD mỗi lượt")
+        elif self.model not in PRICES:
+            self.guess(cost, f"chưa biết giá của {self.model} nên tính theo giá cao nhất trong bảng giá")
+        return text, cost

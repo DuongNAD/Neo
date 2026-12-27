@@ -29,6 +29,15 @@ def within(url: str, sites: Sequence[str]) -> bool:
     return any(host == s or host.endswith("." + s) for s in sites)
 
 
+def domain(text: str) -> str:
+    """Tên miền trần của thứ người dùng gõ, "https://www.Blog.vn/bai-1" thành "blog.vn". Để nguyên thì `within` không bao giờ khớp mà cũng không báo gì."""
+    text = text.strip().lower()
+    host = (urllib.parse.urlsplit(text if "//" in text else f"//{text}").hostname or "").removeprefix("www.")
+    if not re.fullmatch(r"[\w-]+(\.[\w-]+)+", host):
+        raise ValueError(f"\"{text}\" không phải tên miền, hãy ghi như blog.vn")
+    return host
+
+
 def _public(url: str) -> bool:
     """Chỉ mở trang công khai, không mở địa chỉ trong mạng nội bộ."""
     parts = urllib.parse.urlsplit(url)

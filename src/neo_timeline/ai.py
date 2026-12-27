@@ -28,6 +28,7 @@ SHARE = 0.2  # một lượt gọi không được tốn quá chừng này của
 TIMEOUT = 900  # giây
 TALK_COST = 0.1  # USD, như dòng dưới nhưng cho một lượt không lên mạng
 WEB_COST = 0.2  # USD, đoán ban đầu cho một lượt tra mạng, để tính cả các lượt đang chạy dở; gặp lượt đắt hơn thì lấy theo lượt đó
+SEEN = 60_000  # ký tự, phần giữ lại của mỗi kết quả tìm hay trang đã mở
 
 
 # Các mảnh để ghép khuôn JSON mà AI phải trả lời đúng.
@@ -54,6 +55,16 @@ class AIError(RuntimeError):
     pass
 
 
+class Leaked(AIError):
+    """Kết quả tìm có trang bị cấm nên câu trả lời bị bỏ. Lỗi do công cụ chứ không do câu hỏi, nên hỏi lại thì có thể dùng được."""
+
+
+def guessed_cost(ai) -> str:
+    """Phần nào của chi phí chỉ là ước tính và vì sao, viết tiếp được vào sau số USD. Biết giá của mọi lượt thì để trống."""
+    parts = [f"{usd:.2f} USD là ước tính vì {why}" for why, usd in getattr(ai, "guessed", {}).items()]
+    return f", trong đó {' và '.join(parts)}" if parts else ""
+
+
 class Assistant:
     def __init__(
         self, cache: Path, model: str = MODEL, effort: str = EFFORT, total: float = TOTAL, run=subprocess.run,
@@ -63,7 +74,7 @@ class Assistant:
         self.journal: list[dict] = []  # việc đã giao, phần suy nghĩ và câu trả lời, theo thứ tự
         self._lock = threading.Condition()
         self.blocked: tuple[str, ...] = ()  # tên miền không được mở, để vụ thử không tra ra bài kể gốc
-        self._spent = {"cost": 0.0, "calls": 0, "searching": 0, "held": 0.0, "talk": TALK_COST, "web": WEB_COST}  # dùng chung giữa các agent của một vụ
+        self._spent = {"cost": 0.0, "calls": 0, "searching": 0, "held": 0.0, "talk": TALK_COST, "web": WEB_COST, "guessed": {}}  # dùng chung giữa các agent của một vụ
         self.used: dict[str, dict] = {}  # mọi câu trả lời đã dùng trong vụ này, để ghi vào hồ sơ
 
     @property
@@ -82,6 +93,16 @@ class Assistant:
     def calls(self, value: int) -> None:
         self._spent["calls"] = value
 
+    @property
+    def guessed(self) -> dict[str, float]:
+        """Phần của `cost` không biết giá thật nên chỉ ước tính: lý do -> số USD."""
+        return self._spent["guessed"]
+
+    def guess(self, cost: float, why: str) -> None:
+        """Đánh dấu một khoản chỉ là ước tính. Nơi gọi vẫn cộng nó vào `cost`, để trần chặn được như với tiền thật."""
+        with self._lock:
+            self.guessed[why] = self.guessed.get(why, 0.0) + cost
+
     def agent(self, number: int) -> "Assistant":
         """Agent thứ `number` trong nhóm. Claude dùng chung một đăng nhập nên mọi agent là một."""
         return self
@@ -89,6 +110,8 @@ class Assistant:
     def key(self, prompt: str, schema: dict, web: bool, images: Sequence[Path]) -> str:
         parts = [self.model, self.effort, prompt, json.dumps(schema, sort_keys=True), str(web)]
         parts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in images]
+        if web and self.blocked:  # câu trả lời tra được lúc chưa cấm có thể lấy từ chính trang đang bị cấm
+            parts.append("chan " + " ".join(sorted(set(self.blocked))))
         return hashlib.sha256(chr(0).join(parts).encode()).hexdigest()[:24]
 
     def ask(self, prompt: str, schema: dict, *, web: bool = False, images: Sequence[Path] = ()) -> dict:
@@ -121,7 +144,7 @@ class Assistant:
             while self._spent["held"] > 1e-9 and self.cost + self._spent["held"] + self._spent[kind] > self.total:
                 self._lock.wait()
             if self.cost >= self.total:
-                raise AIError(f"đã dùng hết {self.total:g} USD cho vụ này; chạy lại sẽ tiếp từ chỗ dừng")
+                raise AIError(f"đã dùng hết {self.total:g} USD{' (có phần chỉ là ước tính)' if self.guessed else ''} cho vụ này; chạy lại sẽ tiếp từ chỗ dừng")
             held = self._spent[kind]
             self._spent["held"] += held
             self._spent["searching"] += web
@@ -136,6 +159,8 @@ class Assistant:
                 self._spent["searching"] -= web
                 self._spent["held"] -= held
                 self._lock.notify_all()
+        if seen := notes.pop("thay", None):
+            keep.save(saved.with_suffix(".web.json"), seen, indent=1)  # để về sau soát được AI có vớ phải bài kể gốc hay bản chép lại của nó không
         entry |= notes | {"usd": cost}
         if notes:
             keep.save(thoughts, notes, indent=1)
@@ -179,7 +204,9 @@ class Assistant:
             raise AIError(f"AI dừng giữa chừng ({answer.get('subtype')}): {str(answer.get('result'))[:300]}")
         if web and self.blocked and _shown(done.stdout, self.blocked):
             self.cost += answer.get("total_cost_usd") or 0
-            raise AIError("kết quả tìm có trang bị cấm, nên bỏ câu trả lời này")
+            raise Leaked("kết quả tìm có trang bị cấm, nên bỏ câu trả lời này")
+        if web and (seen := _seen(done.stdout)):
+            notes["thay"] = seen
         return data, answer.get("total_cost_usd") or 0, notes
 
 
@@ -190,20 +217,37 @@ def _filter(sites: Sequence[str]) -> str:
     return json.dumps({"hooks": {"PreToolUse": [{"matcher": "WebSearch", "hooks": [{"type": "command", "command": line}]}]}})
 
 
-def _shown(text: str, sites: Sequence[str]) -> bool:
-    """Kết quả tìm có địa chỉ thuộc tên miền bị cấm không. Để chắc bộ lọc có chạy thật."""
-    searches, address = set(), re.compile(r"https?://(?:[\w-]+\.)*(?:" + "|".join(map(re.escape, sites)) + r")(?![\w.-])", re.IGNORECASE)
+def _blocks(text: str):
+    """Từng khối nội dung trong chuỗi sự kiện mà `claude` in ra."""
     for line in text.splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
         blocks = (event.get("message") or {}).get("content") if event.get("type") in ("assistant", "user") else None
-        for block in blocks if isinstance(blocks, list) else []:
-            if block.get("type") == "tool_use" and block.get("name") == "WebSearch":
-                searches.add(block["id"])
-            elif block.get("tool_use_id") in searches and address.search(json.dumps(block.get("content"), ensure_ascii=False)):
-                return True
+        yield from (b for b in (blocks if isinstance(blocks, list) else []) if isinstance(b, dict))
+
+
+def _seen(text: str) -> list[dict]:
+    """Mọi lượt tìm và mở trang, kèm đúng thứ mà công cụ trả về cho AI."""
+    asked, found = {}, []
+    for block in _blocks(text):
+        if block.get("type") == "tool_use" and block.get("name") in ("WebSearch", "WebFetch"):
+            asked[block["id"]] = {"cong_cu": block["name"], "hoi": block["input"].get("query") or block["input"].get("url") or ""}
+        elif block.get("tool_use_id") in asked:
+            shown = block.get("content")
+            found.append(asked[block["tool_use_id"]] | {"ra": (shown if isinstance(shown, str) else json.dumps(shown, ensure_ascii=False))[:SEEN]})
+    return found
+
+
+def _shown(text: str, sites: Sequence[str]) -> bool:
+    """Kết quả tìm có địa chỉ thuộc tên miền bị cấm không. Để chắc bộ lọc có chạy thật."""
+    searches, address = set(), re.compile(r"https?://(?:[\w-]+\.)*(?:" + "|".join(map(re.escape, sites)) + r")(?![\w.-])", re.IGNORECASE)
+    for block in _blocks(text):
+        if block.get("type") == "tool_use" and block.get("name") == "WebSearch":
+            searches.add(block["id"])
+        elif block.get("tool_use_id") in searches and address.search(json.dumps(block.get("content"), ensure_ascii=False)):
+            return True
     return False
 
 
