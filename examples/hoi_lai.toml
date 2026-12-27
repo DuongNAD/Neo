@@ -1,0 +1,14 @@
+# Tình huống giả định để thử neo solve --hoi. Không ấn định đáp án thật.
+cau_hoi = "Tôi đã đi đâu trong ngày?"
+ngay = 2026-01-15
+tu = 8
+den = 18
+
+[do_cao]
+met = 300
+cau = "Tôi nhớ nơi đó cao khoảng 300 mét."
+
+[xuat_phat]
+cau = "Đi từ Hà Nội, chiều đi mất khoảng hai tiếng."
+gio_di = [1.75, 2.25]
+noi = [{ten = "Hà Nội", lat = 21.03, lon = 105.85}]

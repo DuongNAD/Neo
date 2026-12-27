@@ -149,19 +149,20 @@ def live_through(
     days = []
     wide = [error / CLOCK_ERROR if error else 1.0 for error in vague]
     draws = _draws(tuple(sorted(paces.items())))
+    slower, stops, wait = conditions.slower, conditions.stops, conditions.wait
     for (early, late, pace, mishap, delay, on_the_way_out, meet, gather, breaks), dally in zip(draws, _dallies()):
-        one_way = hours * pace * conditions.slower
+        one_way = hours * pace * slower
         out = one_way + (delay if on_the_way_out else 0)
         back = one_way + (0 if on_the_way_out else delay)
-        for (chance, mean), (roll, length, going) in zip(conditions.stops, breaks):
+        for (chance, mean), (roll, length, going) in zip(stops, breaks):
             if roll < chance:
                 out, back = (out + mean * length, back) if going else (out, back + mean * length)
-        depart, home = begin + early * wide[0] + meet * conditions.wait, end + late * wide[1]
+        depart, home = begin + early * wide[0] + meet * wait, end + late * wide[1]
         # Lúc về thường gọn hơn lúc đi, nên chỉ tính một nửa thời gian chờ.
-        arrive, leave = depart + out, home - back - gather * conditions.wait / 2
+        arrive, leave = depart + out, home - back - gather * wait / 2
         if open_end:
             leave = turn + late
-            home = leave + back + gather * conditions.wait / 2
+            home = leave + back + gather * wait / 2
         weight = 1.0
         for hour, since_start, sure in still:
             if (gap := hour + depart * since_start - arrive) > 0:  # phải la cà lâu hơn chừng này thì mới khớp lời kể

@@ -175,11 +175,14 @@ class Assistant:
                 name = f"anh_{number}{image.suffix.lower()}"
                 shutil.copy(image, Path(folder) / name)
                 prompt += f"\nẢnh {number}: ./{name}"
+            budget = min(SHARE * self.total, self.total - self.cost)
+            if budget <= 0:
+                raise AIError("đã dùng hết ngân sách cho vụ này")
             command = [
                 "claude", "-p", "--model", self.model, "--effort", self.effort, "--json-schema", json.dumps(schema),
                 "--output-format", "stream-json", "--verbose", "--thinking-display", "summarized",
                 "--restricted", "--strict-mcp-config", "--no-session-persistence", "--permission-prompts", "none",
-                "--max-budget-usd", f"{SHARE * self.total:g}", "--tools", ",".join(tools),
+                "--max-budget-usd", f"{budget:g}", "--tools", ",".join(tools),
             ]
             if tools:
                 command += ["--allowedTools", ",".join(tools)]
@@ -200,10 +203,12 @@ class Assistant:
             raise AIError(f"AI trả lời không đọc được: {(done.stderr or done.stdout)[-300:]}")
         data = answer.get("structured_output")
         if answer.get("is_error") or not isinstance(data, dict):
-            self.cost += answer.get("total_cost_usd") or 0  # lượt hỏng vẫn tốn tiền
+            with self._lock:
+                self.cost += answer.get("total_cost_usd") or 0  # lượt hỏng vẫn tốn tiền
             raise AIError(f"AI dừng giữa chừng ({answer.get('subtype')}): {str(answer.get('result'))[:300]}")
         if web and self.blocked and _shown(done.stdout, self.blocked):
-            self.cost += answer.get("total_cost_usd") or 0
+            with self._lock:
+                self.cost += answer.get("total_cost_usd") or 0
             raise Leaked("kết quả tìm có trang bị cấm, nên bỏ câu trả lời này")
         if web and (seen := _seen(done.stdout)):
             notes["thay"] = seen
@@ -217,13 +222,18 @@ def _filter(sites: Sequence[str]) -> str:
     return json.dumps({"hooks": {"PreToolUse": [{"matcher": "WebSearch", "hooks": [{"type": "command", "command": line}]}]}})
 
 
-def _blocks(text: str):
-    """Từng khối nội dung trong chuỗi sự kiện mà `claude` in ra."""
+def _events(text: str):
+    """Từng sự kiện mà `claude` in ra, mỗi dòng một cái."""
     for line in text.splitlines():
         try:
-            event = json.loads(line)
+            yield json.loads(line)
         except json.JSONDecodeError:
             continue
+
+
+def _blocks(text: str):
+    """Từng khối nội dung trong chuỗi sự kiện đó."""
+    for event in _events(text):
         blocks = (event.get("message") or {}).get("content") if event.get("type") in ("assistant", "user") else None
         yield from (b for b in (blocks if isinstance(blocks, list) else []) if isinstance(b, dict))
 
@@ -241,12 +251,16 @@ def _seen(text: str) -> list[dict]:
 
 
 def _shown(text: str, sites: Sequence[str]) -> bool:
-    """Kết quả tìm có địa chỉ thuộc tên miền bị cấm không. Để chắc bộ lọc có chạy thật."""
-    searches, address = set(), re.compile(r"https?://(?:[\w-]+\.)*(?:" + "|".join(map(re.escape, sites)) + r")(?![\w.-])", re.IGNORECASE)
+    """Có địa chỉ thuộc tên miền bị cấm trong thứ công cụ trả về, trang AI định mở hay câu trả lời không. Để chắc bộ lọc có chạy thật."""
+    looked, address = set(), re.compile(r"https?://(?:[\w-]+\.)*(?:" + "|".join(map(re.escape, sites)) + r")\.?(?![\w.-])", re.IGNORECASE)
+    if any(e.get("type") == "result" and address.search(json.dumps(e.get("structured_output"), ensure_ascii=False)) for e in _events(text)):
+        return True
     for block in _blocks(text):
-        if block.get("type") == "tool_use" and block.get("name") == "WebSearch":
-            searches.add(block["id"])
-        elif block.get("tool_use_id") in searches and address.search(json.dumps(block.get("content"), ensure_ascii=False)):
+        if block.get("type") == "tool_use" and block.get("name") in ("WebSearch", "WebFetch"):
+            if block["name"] == "WebFetch" and address.search(block.get("input", {}).get("url", "")):
+                return True
+            looked.add(block["id"])
+        elif block.get("tool_use_id") in looked and address.search(json.dumps(block.get("content"), ensure_ascii=False)):
             return True
     return False
 

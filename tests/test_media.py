@@ -1,8 +1,11 @@
 import struct
+import sys
 from datetime import datetime
 
 import pytest
 
+from neo_timeline import cli
+from neo_timeline.chronicle import captures, notebook, timeline
 from neo_timeline.media import read
 
 
@@ -70,3 +73,108 @@ def test_other_files_are_refused(tmp_path):
     path.write_text("không phải ảnh", encoding="utf-8")
     with pytest.raises(ValueError, match="JPEG"):
         read(path)
+
+
+def clock_photo(offset=None, modified=False):
+    stamp = b"2026:12:23 23:59:09\0"
+    main = b"II*\0" + struct.pack("<IH", 8, 1)
+    if modified:
+        return jpeg(main + struct.pack("<HHIII", 0x0132, 2, len(stamp), 26, 0) + stamp)
+    detail = main + struct.pack("<HHIIIH", 0x8769, 4, 1, 26, 0, 1 if offset is None else 2)
+    start = 44 if offset is None else 56
+    detail += struct.pack("<HHII", 0x9003, 2, len(stamp), start)
+    zone = b""
+    if offset is not None:
+        zone = offset.encode("ascii") + b"\0"
+        detail += struct.pack("<HHII", 0x9011, 2, len(zone), start + len(stamp))
+    return jpeg(detail + b"\0" * 4 + stamp + zone)
+
+
+def test_zone_and_photo_clock_handling(tmp_path):
+    photo = tmp_path / "ngoai-troi.jpg"
+    photo.write_bytes(clock_photo())
+    row = captures.read([photo])["records"][0]
+    assert "23:59:09" in row["quote"] and "low" not in row and "Thiếu múi" in row["note"]
+    row = captures.read([photo], "+07:00")["records"][0]
+    assert (row["low"], row["high"]) == ("2026-12-23 23:59", "2026-12-24 00:00")
+    photo.write_bytes(clock_photo("+04:30"))
+    row = captures.read([photo], "+07:00")["records"][0]
+    assert "photoOffset" not in row and "+04:30" in row["quote"]
+    assert (row["low"], row["high"]) == ("2026-12-24 02:29", "2026-12-24 02:30")
+    photo.write_bytes(clock_photo("+04:77"))
+    row = captures.read([photo], "+07:00")["records"][0]
+    assert "low" not in row and "không hợp lệ" in row["note"]
+    photo.write_bytes(clock_photo(modified=True))
+    row = captures.read([photo], "+07:00")["records"][0]
+    assert row["locator"] == "ModifyDate" and "low" not in row
+
+
+def test_unusable_and_duplicate_sources(tmp_path):
+    a, b = tmp_path / "a.jpg", tmp_path / "b.jpg"
+    a.write_bytes(jpeg(b""))
+    b.write_bytes(a.read_bytes())
+    assert not timeline.build(captures.read([a]))[1][0].rows
+    with pytest.raises(ValueError, match="tên nguồn"):
+        captures.read([a, a])
+    with pytest.raises(ValueError, match="trùng nội dung"):
+        captures.read([a, b])
+    with pytest.raises(ValueError, match="múi giờ"):
+        captures.read([a], "+14:01")
+    with pytest.raises(ValueError, match="200"):
+        captures.read([a] * 201)
+
+
+def test_cli_photo_export_recheck_and_no_overwrite(tmp_path, monkeypatch, capsys):
+    photo = tmp_path / "mau.jpg"
+    target = tmp_path / "phieu.json"
+    photo.write_bytes(jpeg(tiff()))
+    monkeypatch.setattr(sys, "argv", ["neo", "timeline", "--media", str(photo), "--mui-gio-anh=+07:00",
+                                      "--xuat-phieu", str(target)])
+    cli.main()
+    assert "14:05 – 2026-12-23 14:06" in capsys.readouterr().out
+    data = notebook.read(target)
+    row = data["records"][0]
+    assert "radius" not in row and "routeRole" not in row and row["source"] == photo.name
+    assert str(tmp_path) not in target.read_text(encoding="utf-8")
+    initial = target.read_bytes()
+    with pytest.raises(SystemExit):
+        cli.main()
+    assert target.read_bytes() == initial
+    monkeypatch.setattr(sys, "argv", ["neo", "timeline", str(target), "--doi-chieu", photo.name, str(photo)])
+    cli.main()
+    assert "Khớp 1" in capsys.readouterr().out
+    photo.write_bytes(photo.read_bytes() + b"changed")
+    cli.main()
+    text = capsys.readouterr().out
+    assert "Không khớp 1" in text and "Chưa có mốc" in text
+
+
+@pytest.mark.parametrize("key,value", [("lat", 0), ("lon", None), ("quote", "thay thế"), ("locator", "L1"),
+                                       ("photoOffset", "-03:00"), ("verification", "đã đọc"),
+                                       ("low", "2026-12-23 14:04"), ("high", "2026-12-23 14:07")])
+def test_rechecking_changed_media_excludes_dependent_branch(tmp_path, key, value):
+    file = tmp_path / "thu.heic"
+    file.write_bytes(b"\0\0\0\x18ftypheic" + b"Exif\0\0" + tiff(">"))
+    data = captures.read([file], "+07:00")
+    data["records"].append({"id": "S", "scenario": "Có mặt tại A", "basis": "M1"})
+    before = timeline.report(data, documents=[(file.name, file)])
+    assert "PHƯƠNG ÁN · Có mặt tại A" in before
+    data["records"][0][key] = value
+    after = timeline.report(data, documents=[(file.name, file)])
+    assert "PHƯƠNG ÁN · Có mặt tại A" not in after and "Không khớp 1" in after
+
+
+@pytest.mark.parametrize("version", [0, 1])
+def test_video_container_clock_and_invalid_headers(tmp_path, version):
+    path = tmp_path / "phim.mov"
+    prefix = b"\0\0\0\x18ftypmp42" + b"\0" * 12 + b"moov" + b"\0\0\0\x6cmvhd" + bytes([version, 0, 0, 0])
+    seconds = int((datetime(2026, 12, 23, 7, 0) - datetime(1904, 1, 1)).total_seconds())
+    path.write_bytes(prefix + struct.pack(">Q" if version else ">I", seconds))
+    row = captures.read([path], "-05:00")["records"][0]
+    assert row["locator"] == "mvhd" and "giờ quay" in row["note"]
+    assert row["low"] == row["high"] == "2026-12-23 14:00"
+    path.write_bytes(prefix + b"\xff\xff")
+    assert not read(path).taken
+    if version:
+        path.write_bytes(prefix + b"\xff" * 8)
+        assert not read(path).taken

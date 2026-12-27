@@ -113,7 +113,7 @@ def test_blocked_sites_are_added_to_every_search_by_a_real_hook_process(tmp_path
     assert rule["matcher"] == "WebSearch" and "--settings" not in commands[1]
     ran = subprocess.run(  # bảng mã mặc định của Windows không đọc được chữ "Đ"
         [sys.executable, search_guard.__file__, "blog.vn"], input=json.dumps({"tool_input": {"query": "Điện Biên"}}, ensure_ascii=False),
-        capture_output=True, text=True, encoding="utf-8", env=os.environ | {"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+        capture_output=True, text=True, encoding="utf-8", check=True, env=os.environ | {"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
     )
     assert json.loads(ran.stdout)["hookSpecificOutput"]["updatedInput"] == {"query": "Điện Biên", "blocked_domains": ["blog.vn"]}, ran.stderr
 
@@ -173,3 +173,28 @@ def test_what_the_web_tools_showed_is_kept_beside_the_answer(tmp_path, monkeypat
     assert "thay" not in ai.journal[0]
     ai.ask("tra giúp", ASK, web=True)
     assert len(ran) == 2  # file giữ thêm không làm hỏng bộ nhớ đệm
+
+
+def test_budget_flag_never_exceeds_the_remaining_balance(tmp_path):
+    sent = []
+    ai = Assistant(tmp_path, total=5.0, run=lambda command, **kwargs: sent.append(command) or done())
+    ai.cost = 4.9
+    ai.ask("tiếp", ASK)
+    assert float(sent[0][sent[0].index("--max-budget-usd") + 1]) == pytest.approx(.1)
+
+
+def test_filter_catches_blocked_addresses_in_output_and_fetch(tmp_path):
+    block = {"type": "tool_use", "id": "f", "name": "WebFetch", "input": {"url": "https://m.blog.vn./nguon"}}
+    events = [
+        {"type": "assistant", "message": {"content": [block]}},
+        {"type": "result", "structured_output": {"url": "https://blog.vn/nguon"}},
+    ]
+    for number, event in enumerate(events):
+        def fake_run(command, reply=event, **kwargs):
+            return done(.01, reply)
+
+        ai = Assistant(tmp_path, run=fake_run)
+        ai.blocked = ("blog.vn",)
+        with pytest.raises(AIError, match="trang bị cấm"):
+            ai.ask(str(number), ASK, web=True)
+    assert not list(tmp_path.glob("*.json"))

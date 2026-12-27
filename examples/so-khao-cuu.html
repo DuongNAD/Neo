@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Neo · Dựng lại dòng thời gian</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193c38;--pine:#164841;--rust:#974020;--muted:#566965;--line:#d6dcd5;--sand:#f5f3ed;--paper:#fffefa}
+body{margin:0;color:var(--ink);background:var(--sand);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,textarea,select{color:inherit;font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid #cdd4ce;color:var(--pine);background:var(--paper);font-size:14px;font-weight:600;padding:10px 16px;border-radius:8px;min-height:43px;line-height:1.35}
+button:hover{background:#e9f0e9}button.primary{color:white;border-color:var(--pine);background:var(--pine)}
+button.primary:hover{background:#246357}button.danger{color:var(--rust)}
+button:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #ce885a;outline-offset:2px}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.shell{max-width:1230px;margin:auto;padding:0 40px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .shell,.tools,.bar,.actions,.switcher,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .shell,.bar,.actions{justify-content:space-between}
+header .shell{padding-block:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand b{font:700 32px/1 Georgia,serif;letter-spacing:-1.5px}
+.brand small{border-left:1px solid #cfd8d2;padding:4px 0 4px 16px;font-weight:600;color:#536862}
+#state{font-size:13px;color:var(--muted);margin-right:8px}
+#state.dirty{color:var(--rust)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:52px;padding-block:40px}
+aside{position:sticky;top:24px}
+@media(max-height:1020px){aside{position:static}}
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--rust);font-weight:700}
+nav{display:grid;gap:6px;margin-top:14px}
+nav button{background:none;justify-content:flex-start;gap:14px;text-align:left;border:none;padding:14px 12px;font-weight:500;font-size:15px}
+nav button[aria-current=step]{background:var(--pine);color:white}
+nav button span{font:13px/1.5 ui-monospace,monospace;opacity:.8}
+nav button small{margin-left:auto;border-radius:6px;padding:2px 7px;background:#738c7e20}
+nav button[aria-current=step] small{background:#ffffff22}
+.inset{position:relative;margin-top:35px;padding:21px 19px 102px;background:#e4e9df;overflow:hidden;border-radius:12px}
+.inset svg{position:absolute;bottom:0;left:0;width:100%;height:94px}
+.inset b{font:600 20px Georgia,serif}.inset p,aside>p{font-size:14px;color:#415c54;line-height:1.6}
+.inset button{border-color:#bacabe;background:#ffffff66}
+.inset button:hover{background:white}
+.inset button.primary{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+.inset button.primary:hover{background:#246357}
+aside>p{font-size:13px}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(31px,4vw,44px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-1px;margin:9px 0 10px}
+h2{font:normal 24px/1.3 Georgia,serif;margin:8px 0 12px}
+p{margin:8px 0 14px}
+.lead,.hint{color:var(--muted);margin-bottom:24px}
+.hint{font-size:14px;margin:0 0 14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:26px 30px;box-shadow:0 3px 10px #183b3505;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.field{display:flex;flex-direction:column;min-width:0;gap:7px;font-size:15px;font-weight:600}
+.wide{grid-column:1/-1}
+.field small{font-weight:400;color:var(--muted);font-size:13px}
+input,textarea,select{border:1px solid #cbd4cd;background:white;border-radius:7px;padding:11px 13px;min-width:0;width:100%;line-height:1.5;font-size:16px;font-weight:400}
+textarea{resize:vertical;min-height:84px}
+input::placeholder,textarea::placeholder{color:#737f7d;opacity:1}
+.sub{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--rust);font-weight:700;margin-top:5px;padding-top:17px;border-top:1px solid var(--line)}
+.actions{margin:23px 0;padding-bottom:25px}
+.switcher{gap:6px;margin:0 0 18px}
+.switcher button{padding:8px 12px;min-height:39px;max-width:100%}
+.switcher button[aria-pressed=true]{background:#d9e8dd;border-color:#84a795}
+.switcher .add{border:1px dashed #879f93;background:transparent}
+.bar{margin-bottom:18px}
+.bar b{font-size:17px}.bar .danger{padding:6px 10px;font-size:13px;min-height:37px}
+.note,.warn,.item{border-radius:8px;padding:13px 16px;background:#edf2eb;margin:10px 0;overflow-wrap:anywhere}
+.warn{background:#fff0de;color:#813813;border-left:3px solid #bd693c}
+.item{background:#faf9f5;border:1px solid #e2e4dd}
+.item b,.item small{display:block}
+.focus-box{margin:18px 0 22px;border:1px solid #cbd8cb;background:#f3f6f1;padding:18px;border-radius:12px;overflow-wrap:anywhere}
+.focus-box h2{font-size:21px}
+.focus-row{padding:10px 0;border-top:1px solid #d8e2d7;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:4px 16px}
+.focus-row small{display:block;color:var(--muted)}
+.focus-result{color:var(--pine);font-weight:600;border-top:1px solid #a9c5b7;padding-top:12px}
+.focus-box .hint{margin-bottom:0}
+.source-test button{display:flex;width:100%;text-align:left;justify-content:space-between;margin:6px 0;overflow-wrap:anywhere}
+.source-test button[aria-pressed=true]{background:#fff0de;border-color:#bd693c;color:#813813}
+.source-test button small{flex-shrink:0;color:inherit}
+.track{display:grid;gap:18px;margin:20px 0;padding-left:16px;border-left:2px solid #bdd0c8}
+.tick{position:relative;overflow-wrap:anywhere}
+.tick::before{position:absolute;content:"";left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--pine)}
+.tick.possible::before{background:var(--paper);box-shadow:inset 0 0 0 3px var(--rust)}
+.tick b,.tick small{display:block}.tick b{font-variant-numeric:tabular-nums}.tick small{color:var(--muted)}
+.rangebar{height:6px;background:#e5ebe7;border-radius:3px;margin:9px 0;position:relative}
+.rangebar span{position:absolute;height:100%;border-radius:3px;background:var(--pine)}
+.possible .rangebar span{background:var(--rust)}
+.timeline-preview{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:#faf9f5;overflow-wrap:anywhere}
+.timeline-preview .switcher{margin:12px 0}
+.timeline-preview .possible b{color:var(--rust)}
+.timeline-preview .track{margin-bottom:8px}
+.timeline-preview details{margin:10px 0 0}
+.timeline-preview summary{cursor:pointer}
+.route-panel{border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+.route-panel h2{margin-top:0}
+.route-panel .field{display:grid;grid-template-columns:1fr minmax(95px,125px);align-items:center;margin:12px 0}
+.route-case{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.route-case small{display:block;color:var(--muted);margin-top:4px}
+.route-case strong{font-size:14px;font-weight:600;color:var(--rust)}
+.route-case.possible strong{color:var(--pine)}
+.route-case .rangebar{height:9px;overflow:hidden}
+.route-case.ruled_out .rangebar span{background:var(--rust)}
+.route-case.possible .rangebar span{background:var(--pine)}
+.route-case .bar{margin:0 0 5px;flex-wrap:wrap}
+.switcher button{overflow-wrap:anywhere}
+.item small{font-size:14px;color:var(--muted);margin:6px 0}
+.item p{white-space:pre-wrap;margin:6px 0}
+.item button{font-weight:500;font-size:13px;min-height:32px;padding:6px 10px}
+#feedback:empty,[hidden]{display:none!important}
+#feedback{margin:0 0 15px;white-space:pre-wrap}
+#view:focus{outline:none}
+.blank{padding:26px 0;text-align:center}
+footer{font-size:13px;margin-top:16px;color:var(--muted)}
+@media(max-width:900px){
+.shell{padding-inline:22px}.layout{gap:24px;grid-template-columns:214px minmax(0,1fr)}
+.card{padding:22px}.brand small{display:none}
+}
+@media(max-width:740px){
+.layout{display:flex;flex-direction:column;gap:20px;padding-block:20px}
+.shell{padding-inline:16px}aside,main{width:100%;position:static}
+aside>.eyebrow,aside>p,.inset svg,.inset p,.inset b{display:none}
+nav{grid-template-columns:1fr 1fr;margin:0;gap:3px}
+nav button{font-size:14px;padding:10px;gap:9px}
+header .shell{padding-block:12px}.brand b{font-size:27px}
+.tools{gap:6px}.tools button{padding:9px 11px}#state{display:none}
+.inset{margin-top:6px;display:flex;flex-wrap:wrap;background:none;padding:0}.inset button{min-height:36px;border:none;padding:6px 9px;font-size:13px;text-decoration:underline;margin:0!important}
+.grid{grid-template-columns:minmax(0,1fr);gap:16px}.card{padding:18px 15px;border-radius:11px}
+h1{letter-spacing:-.7px}.lead{font-size:15px;margin-bottom:18px}footer{font-size:12px}
+}
+@media print{
+header,aside,.tools,.actions,.item button,footer,#feedback{display:none!important}
+.layout,.shell{display:block;padding:0}body{font-size:11pt;background:white;color:black}.item{break-inside:avoid}
+.card{padding:0;box-shadow:none;border:none}h1{font-size:22pt}
+}
+</style>
+<header><div class="shell">
+<div class="brand"><b>Neo</b><small>Sổ khảo cứu</small></div>
+<div class="tools"><span id="state">Phiếu trống</span>
+<button id="load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Mở phiếu</button>
+<input hidden id="file" type="file" accept="application/json,.json" aria-label="Chọn phiếu JSON">
+<button id="save" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Lưu JSON</button></div></div></header>
+<div class="shell layout">
+<aside><div class="eyebrow">Phiếu nghiên cứu</div>
+<nav aria-label="Các phần trong phiếu" id="nav"></nav>
+<div class="inset">
+<b>Hồ sơ mẫu</b><p>Thử dựng đoạn bị thiếu hoặc đối chiếu các phương án từ tư liệu.</p>
+<button id="river" class="primary" style="margin-bottom:8px">Bạch Đằng 1288 ↗</button>
+<button id="history" style="margin-bottom:8px">Điện Biên Phủ 1954 ↗</button>
+<button id="movement" style="margin-bottom:8px">Có kịp ghé không? ↗</button>
+<button id="warehouse" style="margin-bottom:8px">Dựng đoạn còn thiếu ↗</button>
+<button id="parcel" style="margin-bottom:8px">Thử hai hành trình ↗</button>
+<button id="example">Mở ví dụ Toàn thư ↗</button>
+<button id="layers" style="margin-top:8px">Thử lớp đất giả lập ↗</button>
+<svg viewBox="0 0 260 94" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#cad6c1" d="M0 36Q35 4 79 17T169 24T260 4V94H0"/>
+<path fill="#91ac98" d="M0 51Q30 54 66 38T157 37T260 16V94H0"/>
+<path fill="#5b8272" d="M0 60Q56 31 110 54T205 45T260 37V94H0"/>
+<path fill="#af7854" d="M0 58Q58 77 103 71T205 55T260 50V94H0"/>
+<path fill="#2f5b50" d="M0 70Q30 64 72 80T177 72T260 65V94H0"/>
+<g fill="none" stroke="#f8f5e7" stroke-width=".9"><path d="M0 81Q30 74 72 86T177 80T260 71M0 41Q35 12 79 24T169 31T260 10"/><path d="M34 4v84m-5-74h10m-10 15h10m-10 15h10m-10 15h10m-10 15h10"/></g>
+</svg></div>
+<div class="inset" style="padding:0;background:none;margin-top:9px"><button id="clear">＋ Tạo phiếu trống</button></div>
+<p>Hoạt động ngoại tuyến. Hãy lưu phiếu ra máy trước khi đóng trang. Không nhập vị trí nhạy cảm nếu định chia sẻ.</p>
+</aside>
+<main><div id="feedback" class="note" role="status"></div><div id="view" tabindex="-1"></div></main></div>
+<noscript>Mở tệp này trong trình duyệt có JavaScript để nhập và lưu phiếu.</noscript>
+<script type="application/json" id="sample">{
+  "version": 1,
+  "title": "Đối chiếu niên đại của Nhật Hiệu",
+  "question": "Tuổi ghi trong hai đoạn và niên hiệu dẫn tới năm nào? Can chi trong bản gõ có phù hợp không?",
+  "hypothesis": "Hai đoạn đều chỉ cùng một người và dùng cùng quy ước tính tuổi theo năm.",
+  "limits": "Nếu nhận diện nhân vật hoặc quy ước tuổi khác nhau, bỏ L2 rồi kiểm lại. Đối chiếu ảnh bản khắc trước khi xác định lỗi thuộc phiên bản nào.",
+  "notes": "Đại Việt sử ký toàn thư, Bản kỷ quyển 5. Bản chép Wikisource 2060893. L là dòng trong tệp quyen5.wikitext. Năm 1226 và 1258 là hai mốc quy đổi đang dùng của dự án.",
+  "records": [
+    {"id":"M1","title":"Kiến Trung năm thứ hai","kind":"Văn bản","low":"1226","high":"1226","cycle":"丙戌","source":"TT5","locator":"L15","quote":"丙戌建中二年","method":"Quy đổi niên hiệu theo bảng của dự án."},
+    {"id":"M2","title":"Phong Khâm Thiên Đại vương","kind":"Sự kiện","source":"TT5","locator":"L21","quote":"封弟日皎為欽天大王{{annotate|時甫二歲}}","note":"Chú ghi hai tuổi."},
+    {"id":"M3","title":"Nhật Hiệu mất","kind":"Sự kiện","source":"TT5","locator":"L442","quote":"相國太尉日皎卒，年四十四","note":"Đoạn ghi 44 tuổi."},
+    {"id":"M4","title":"Tiêu đề năm thứ mười một","kind":"Văn bản","cycle":"壬辰","source":"TT5","locator":"L436","quote":"壬辰十一年","note":"Giữ nguyên chữ trong bản chép, chờ đối chiếu."},
+    {"id":"M5","title":"Đổi niên hiệu Thiệu Long","kind":"Sự kiện","low":"1258","high":"1258","source":"TT5","locator":"L334","quote":"改元紹隆元年","method":"Quy đổi niên hiệu theo bảng của dự án."}
+  ],
+  "links": [
+    {"id":"L1","from":"M1","to":"M2","kind":"same","source":"TT5","locator":"L21","quote":"夏五月","note":"Đoạn nằm dưới tiêu đề của M1."},
+    {"id":"L2","from":"M2","to":"M3","kind":"gap","gap":"42","source":"TT5","locator":"L442","quote":"年四十四","note":"Suy ra từ 44 − 2, có điều kiện theo giả thuyết."},
+    {"id":"L3","from":"M3","to":"M4","kind":"same","source":"TT5","locator":"L442","quote":"相國太尉日皎卒","note":"Đoạn nằm dưới tiêu đề của M4."},
+    {"id":"L4","from":"M5","to":"M4","kind":"gap","gap":"10","source":"TT5","locator":"L436","quote":"十一年","note":"Giả định tiêu đề tiếp tục dùng niên hiệu Thiệu Long. Năm thứ 11 cách năm thứ 1 mười năm."}
+  ]
+}</script>
+<script type="application/json" id="layers-sample">{
+  "version": 1,
+  "title": "Lớp đất A · tình huống khảo cổ giả lập",
+  "question": "Nếu đồng tiền nằm nguyên vị và lớp A được phủ kín khi dựng nền B, lớp A có thể hình thành trong khoảng nào?",
+  "hypothesis": "Tiền thuộc lần lắng đọng này. Nền B phủ kín lớp A. Hai sự kiện khác nhau vẫn có thể xảy ra cùng năm.",
+  "limits": "Nếu có hố đào muộn xuyên xuống, hãy bỏ L1. Nếu nền B bị xáo trộn, bỏ L2. Quan sát khoảng năm thay đổi.",
+  "notes": "Dữ liệu minh họa do dự án tạo, không mô tả địa điểm hay phát hiện có thật. Cả ba mốc được ghi riêng.",
+  "records": [
+    {"id":"M1","kind":"Hiện vật","title":"Đúc đồng tiền","low":"-65","high":"-65","source":"Phiếu mẫu","locator":"Đồng 01","quote":"Năm đúc giả định là 65 TCN.","context":"Ghi năm chế tác, không gán năm chôn lấp."},
+    {"id":"M2","kind":"Lớp đất","title":"Hình thành lớp A","source":"Nhật ký mẫu","locator":"Hố H1 · A","quote":"Có đồng 01 trong lớp A.","context":"Đơn vị địa tầng A, chưa xác định năm."},
+    {"id":"M3","kind":"Di tích","title":"Dựng nền B","low":"-30","high":"-30","source":"Phiếu mẫu","locator":"Nền B","quote":"Năm dựng giả định là 30 TCN."}
+  ],
+  "links": [
+    {"id":"L1","from":"M1","to":"M2","kind":"not_after","source":"Nhật ký mẫu","locator":"Hố H1 · A","quote":"Có đồng 01 trong lớp A.","note":"Giả thiết đồng tiền không xâm nhập muộn."},
+    {"id":"L2","from":"M2","to":"M3","kind":"not_after","source":"Nhật ký mẫu","locator":"Mặt cắt 01","quote":"Nền B phủ kín lớp A.","note":"Giả thiết tiếp xúc nguyên vẹn."},
+    {"id":"L3","from":"M3","to":"M2","kind":"above","source":"Nhật ký mẫu","locator":"Mặt cắt 01","quote":"Nền B phủ kín lớp A.","note":"Chỉ ghi quan sát vị trí. Ràng buộc năm nằm ở L2."}
+  ]
+}</script>
+<script type="application/json" id="parcel-sample">{
+  "version": 1,
+  "title": "Hành trình của kiện K7 · dữ liệu mô phỏng",
+  "question": "Kiện K7 rời kho A và tới kho B lúc nào? Có thể đã qua trạm C không?",
+  "unit": "minute",
+  "start": "2026-10-14 08:00",
+  "end": "2026-10-14 09:00",
+  "notes": "Ví dụ giả lập. Các đồng hồ cùng múi giờ. Mỗi lần quét và ký nhận chỉ là một mốc. Hai cách hiểu dưới đây không bao quát hết các khả năng.",
+  "records": [
+    {"id":"M1","title":"Quét mã xuất kho","person":"Kiện K7","place":"Kho A","low":"2026-10-14 08:00","high":"2026-10-14 08:00","source":"Nhật ký A","locator":"L1","quote":"08:00 quét xuất K7","verification":"Mô phỏng đối chiếu mã kiện và giờ máy quét."},
+    {"id":"M2","title":"Ra khỏi cổng","person":"Kiện K7","place":"Kho A","source":"Camera A","locator":"Đoạn 2","quote":"Thấy K7 qua cổng, đồng hồ bị che.","verification":"Mô phỏng nhận diện tem K7 trên hình."},
+    {"id":"M3","title":"Ký nhận","person":"Kiện K7","place":"Kho B","low":"2026-10-14 09:00","high":"2026-10-14 09:00","source":"Sổ B","locator":"Phiếu 23","quote":"Ký nhận K7 lúc 09:00","verification":"Mô phỏng đối chiếu bản lưu có chữ ký."},
+    {"id":"M4","title":"Một kiện cùng màu đi qua","place":"Trạm C","low":"2026-10-14 08:35","high":"2026-10-14 08:35","source":"Camera C","locator":"Khung 17","quote":"08:35 kiện màu xanh, tem mờ","verification":"Mô phỏng kiểm tra giờ. Chưa đọc được mã kiện."},
+    {"id":"M5","title":"Đến kho","person":"Kiện K7","place":"Kho B","source":"Camera B","locator":"Đoạn 4","quote":"K7 vào kho trước khi ký.","verification":"Mô phỏng đối chiếu mã kiện, chưa rõ giờ đến."},
+    {"id":"M6","title":"Đi qua trạm C","person":"Kiện K7","place":"Trạm C","scenario":"Qua trạm C","basis":"M2, M4, M5","note":"Thử giả định kiện xanh chính là K7."},
+    {"id":"M7","title":"Nghe kể K7 đã tới B","low":"2026-10-14 08:10","high":"2026-10-14 08:10","source":"Lời kể chưa kiểm tra"}
+  ],
+  "links": [
+    {"id":"L1","from":"M1","to":"M2","kind":"range","minimum":5,"maximum":15,"source":"Đồng hồ cổng A","locator":"Bộ đếm 4","quote":"Sau quét từ 5 đến 15 phút","verification":"Mô phỏng đối chiếu bộ đếm với khung hình K7."},
+    {"id":"L2","from":"M5","to":"M3","kind":"range","minimum":5,"maximum":20,"source":"Sổ B","locator":"Phiếu 23","quote":"Đợi ký từ 5 đến 20 phút","verification":"Mô phỏng so nhật ký tiếp nhận và phiếu."},
+    {"id":"L3","from":"M4","to":"M6","kind":"same","scenario":"Qua trạm C","basis":"M4","note":"Gán lần ghi hình cho K7."},
+    {"id":"L4","from":"M2","to":"M6","kind":"range","minimum":25,"maximum":30,"scenario":"Qua trạm C","basis":"M2 M4","note":"Giả định từ A tới C cần 25–30 phút."},
+    {"id":"L5","from":"M6","to":"M5","kind":"range","minimum":15,"maximum":20,"scenario":"Qua trạm C","basis":"M4 M5","note":"Giả định từ C tới B cần 15–20 phút."},
+    {"id":"L6","from":"M2","to":"M5","kind":"range","minimum":25,"maximum":30,"scenario":"Đi thẳng","basis":"M2 M5","note":"Thử đi thẳng A tới B trong 25–30 phút, chưa xác nhận tuyến."}
+  ]
+}</script>
+<script type="application/json" id="warehouse-sample">{
+  "version": 1,
+  "title": "Dựng lại quá trình nhập kho hiện vật · mô phỏng",
+  "question": "Giữa lần tiếp nhận và nhập kho H03, còn bước nào có thể đã diễn ra?",
+  "unit": "minute",
+  "target": "H03",
+  "start": "2026-09-12 10:00",
+  "end": "2026-09-12 11:30",
+  "notes": "Hai hồ sơ trước có trình tự khác nhau. Đây là nhật ký giả lập, giờ địa phương. Không có ghi nhận trực tiếp cho đoạn giữa của H03.",
+  "records": [
+    {"id":"M1","title":"Tiếp nhận","format":"log","track":"H01","stage":"Tiếp nhận","person":"Hồ sơ H01","low":"2026-09-10 08:00","high":"2026-09-10 08:00","source":"H01","locator":"L1","quote":"2026-09-10 08:00 | H01 | Tiếp nhận","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M2","title":"Chụp ảnh","format":"log","track":"H01","stage":"Chụp ảnh","person":"Hồ sơ H01","low":"2026-09-10 08:20","high":"2026-09-10 08:20","source":"H01","locator":"L2","quote":"2026-09-10 08:20 | H01 | Chụp ảnh","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M3","title":"Đóng hộp","format":"log","track":"H01","stage":"Đóng hộp","person":"Hồ sơ H01","low":"2026-09-10 08:40","high":"2026-09-10 08:40","source":"H01","locator":"L3","quote":"2026-09-10 08:40 | H01 | Đóng hộp","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M4","title":"Nhập kho","format":"log","track":"H01","stage":"Nhập kho","person":"Hồ sơ H01","low":"2026-09-10 09:00","high":"2026-09-10 09:00","source":"H01","locator":"L4","quote":"2026-09-10 09:00 | H01 | Nhập kho","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M5","title":"Tiếp nhận","format":"log","track":"H02","stage":"Tiếp nhận","person":"Hồ sơ H02","low":"2026-09-11 08:00","high":"2026-09-11 08:00","source":"H02","locator":"L1","quote":"2026-09-11 08:00 | H02 | Tiếp nhận","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M6","title":"Đối chiếu biên bản","format":"log","track":"H02","stage":"Đối chiếu biên bản","person":"Hồ sơ H02","low":"2026-09-11 08:45","high":"2026-09-11 08:45","source":"H02","locator":"L2","quote":"2026-09-11 08:45 | H02 | Đối chiếu biên bản","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M7","title":"Nhập kho","format":"log","track":"H02","stage":"Nhập kho","person":"Hồ sơ H02","low":"2026-09-11 09:00","high":"2026-09-11 09:00","source":"H02","locator":"L3","quote":"2026-09-11 09:00 | H02 | Nhập kho","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M8","title":"Tiếp nhận","format":"log","track":"H03","stage":"Tiếp nhận","person":"Hồ sơ H03","low":"2026-09-12 10:00","high":"2026-09-12 10:00","source":"H03","locator":"L1","quote":"2026-09-12 10:00 | H03 | Tiếp nhận","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M9","title":"Nhập kho","format":"log","track":"H03","stage":"Nhập kho","person":"Hồ sơ H03","low":"2026-09-12 11:30","high":"2026-09-12 11:30","source":"H03","locator":"L2","quote":"2026-09-12 11:30 | H03 | Nhập kho","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."}
+  ],
+  "links": []
+}</script>
+<script type="application/json" id="movement-sample">{
+  "version": 1,
+  "title": "Từ trạm A tới trạm B · mô phỏng",
+  "question": "Trong một giờ, xe có kịp ghé từng điểm được nhắc tới không?",
+  "unit": "minute",
+  "start": "2026-12-10 08:00",
+  "end": "2026-12-10 09:00",
+  "speed": 30,
+  "notes": "Dữ liệu giả lập. Hai lần quét cùng mã xe theo một đồng hồ. Mỗi điểm giữa là một giả thuyết riêng. Dấu vết tại đó chưa xác nhận xe này đã ghé.",
+  "records": [
+    {"id":"M1","title":"Quét mã lúc rời trạm","place":"Trạm A","routeRole":"depart","lat":21,"lon":105.8,"radius":20,"low":"2026-12-10 08:00","high":"2026-12-10 08:00","quote":"08:00 · xe X7 ra cổng A","source":"SoTram","locator":"L1","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M2","title":"Quét mã lúc đến trạm","place":"Trạm B","routeRole":"arrive","lat":21,"lon":105.98,"radius":20,"low":"2026-12-10 09:00","high":"2026-12-10 09:00","quote":"09:00 · xe X7 vào cổng B","source":"SoTram","locator":"L2","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M3","title":"Camera ghi một xe cùng loại","place":"Sân C","routeRole":"via","lat":21.04,"lon":105.89,"radius":50,"stay":10,"low":"2026-12-10 08:15","high":"2026-12-10 08:50","quote":"08:15–08:50 · xe cùng loại ở sân C, biển số bị che","note":"Thử giả định xe dừng ít nhất 10 phút.","source":"SoTram","locator":"L3","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M4","title":"Có lượt cân hàng chưa rõ xe","place":"Cân D","routeRole":"via","lat":21.16,"lon":105.89,"radius":50,"stay":0,"low":"2026-12-10 08:10","high":"2026-12-10 08:55","quote":"08:10–08:55 · lượt cân D, thiếu mã xe","source":"SoTram","locator":"L4","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M5","title":"Biên nhận không ghi mã xe","place":"Bãi E","routeRole":"via","lat":20.99,"lon":105.88,"low":"2026-12-10 08:30","high":"2026-12-10 08:30","quote":"08:30 · có biên nhận tại bãi E, chưa biết sai số vị trí","source":"SoTram","locator":"L5","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."}
+  ],
+  "links": []
+}</script>
+<script type="application/json" id="history-sample">{
+  "version": 1,
+  "title": "Điện Biên Phủ · Chiều 07/05/1954",
+  "question": "Nếu tách giờ bắt và giờ báo cáo, có thể khoanh thời điểm bắt tướng De Castries đến đâu?",
+  "unit": "minute",
+  "focus": "M0",
+  "start": "1954-05-07 15:00",
+  "end": "1954-05-07 17:30",
+  "notes": "M1–M7 ghi điều từng bản thuật lại. Thử coi giờ cùng hệ và đúng đến phút theo cách ghi. Chưa xác minh đồng hồ, độ làm tròn hay tính độc lập của các nguồn. Phạm vi xem không giới hạn kết quả.",
+  "records": [
+    {"id":"M0","title":"Thời điểm bắt tướng De Castries cần xác định","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Nội dung báo cáo của Đại đoàn 312","quote":"đã bị bắt","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Bài thuật lại sự việc. Để trống giờ bắt, dùng L0 để suy cận muộn theo báo cáo."},
+    {"id":"M1","title":"Lệnh tổng công kích theo bài của bảo tàng","low":"1954-05-07 15:00","high":"1954-05-07 15:00","source":"Bảo tàng Lịch sử Quốc gia · Đợt tiến công thứ 3","locator":"Đoạn sau ảnh vượt sông Nậm Rốm","quote":"15 giờ ngày 7 tháng 5","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotanglichsu.vn/vi/Articles/3097/16295/ky-niem-60-nam-chien-thang-djien-bien-phu-djot-tien-cong-thu-3-1-5-7-5-1954.html","note":"Giờ ra lệnh được ghi riêng."},
+    {"id":"M2","title":"Đánh vào khu trung tâm theo Báo Tin tức","low":"1954-05-07 16:00","high":"1954-05-07 16:00","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Mục tiến công từ ba phía","quote":"16 giờ","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Không suy thời lượng đi từ cầu chỉ từ tiêu đề giờ."},
+    {"id":"M3","title":"Giờ bắt ghi trong thông báo","low":"1954-05-07 16:20","high":"1954-05-07 16:20","source":"Nhân Dân · Thông báo của Bộ Tổng Tư lệnh đề ngày 08/05/1954","locator":"Đoạn ngay sau phần vượt sông","quote":"Đúng 16 giờ 20 phút ngày 7 tháng 5","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://special.nhandan.vn/thong-bao-dac-biet-ngay-7-5-1954/index.html","note":"Đây là giờ ghi trong văn bản đề ngày 08/05. Không gán cho M0 trước khi thử giả thuyết."},
+    {"id":"M4","title":"Tiến sát sở chỉ huy theo Báo Tin tức","low":"1954-05-07 16:30","high":"1954-05-07 16:30","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Mục tiến sát sở chỉ huy","quote":"16 giờ 30 phút","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Dùng làm cận sớm nếu chấp nhận thứ tự trong bài và đúng nhóm tiếp cận."},
+    {"id":"M5","title":"Lệnh chiếm đóng khu Mường Thanh theo thông báo","low":"1954-05-07 17:00","high":"1954-05-07 17:00","source":"Nhân Dân · Thông báo của Bộ Tổng Tư lệnh đề ngày 08/05/1954","locator":"Cuối đoạn nói về cơ quan tư lệnh","quote":"17 giờ ngày mồng 7 tháng 5","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://special.nhandan.vn/thong-bao-dac-biet-ngay-7-5-1954/index.html","note":"Thời điểm có lệnh cần phân biệt với lúc bắt."},
+    {"id":"M6","title":"Đại đoàn 312 báo cáo theo Báo Tin tức","low":"1954-05-07 17:30","high":"1954-05-07 17:30","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Mục báo cáo lên Bộ chỉ huy mặt trận","quote":"17 giờ 30 phút: Đại đoàn 312 báo cáo","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Giờ gửi báo cáo có thể muộn hơn sự kiện được báo."},
+    {"id":"M7","title":"Giờ đánh chiếm sở chỉ huy và bắt theo bài của bảo tàng","low":"1954-05-07 17:30","high":"1954-05-07 17:30","source":"Bảo tàng Lịch sử Quốc gia · Đợt tiến công thứ 3","locator":"Đoạn tiếp sau lệnh tổng công kích","quote":"17 giờ 30 phút, quân ta đánh chiếm Sở chỉ huy","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotanglichsu.vn/vi/Articles/3097/16295/ky-niem-60-nam-chien-thang-djien-bien-phu-djot-tien-cong-thu-3-1-5-7-5-1954.html","note":"Cần kiểm tra mức độ làm tròn khi bài viết ghi chung nhiều hành động."}
+  ],
+  "links": [
+    {"id":"L0","from":"M0","to":"M6","kind":"not_after","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Nội dung báo cáo của Đại đoàn 312","quote":"đã bị bắt","verification":"Đọc động từ ở thể đã hoàn tất. Giả định báo cáo đúng nội dung và dùng cùng hệ giờ."},
+    {"id":"L1","from":"M0","to":"M3","kind":"same","scenario":"Theo thông báo","basis":"M0 M3"},
+    {"id":"L2","from":"M0","to":"M7","kind":"same","scenario":"Theo bảo tàng","basis":"M0 M7"},
+    {"id":"L3","from":"M4","to":"M0","kind":"not_after","scenario":"Theo thứ tự tiếp cận","basis":"M4 M0"},
+    {"id":"L4","from":"M0","to":"M3","kind":"same","scenario":"Ép hai giờ bắt cùng đúng","basis":"M0 M3"},
+    {"id":"L5","from":"M0","to":"M7","kind":"same","scenario":"Ép hai giờ bắt cùng đúng","basis":"M0 M7"}
+  ]
+}</script>
+<script type="application/json" id="river-sample">{"version": 1, "unit": "day", "title": "Bạch Đằng 1288 · Dựng lại cuộc rút quân", "focus": "B0", "start": "1288-04-06", "end": "1288-05-05", "question": "Che Toàn thư, còn có thể dựng lại những sự việc nào?", "notes": "Ngày trên trục là lịch Gregorius kéo ngược. 16/04 tương ứng 09/04 Julius và 8 tháng ba. Mỗi mốc ghi điều một nguồn thuật lại. Các liên kết cùng ngày là điều kiện đang thử. Đối chiếu quốc tế W1, W2 không được dùng để tính ngày.", "records": [{"id": "Y1", "title": "Đoàn lương tới Đồn Sơn vào tháng Chạp, sau đó gặp thuyền đối phương", "source": "Y209", "family": "Nguyên sử", "locator": "Chí Nguyên 24, đoạn hồi thuật", "quote": "去年十二月次屯山", "method": "https://zh.wikisource.org/wiki/元史/卷209", "stage": "convoy", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 12/1287.", "low": "1288-01-12", "high": "1288-02-09"},
+{"id": "Y2", "title": "Lệnh cho Ô Mã Nhi đi đón thuyền lương", "source": "Y209", "family": "Nguyên sử", "locator": "Chí Nguyên 25, tháng Giêng", "quote": "迓張文虎", "method": "https://zh.wikisource.org/wiki/元史/卷209", "stage": "search", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 1/1288.", "low": "1288-02-10", "high": "1288-03-10"},
+{"id": "A1", "title": "Ô Mã Nhi ra đón tiếp tế bằng đường biển", "source": "AN4", "family": "AN4", "locator": "Tháng Giêng năm Mậu Tý", "quote": "四日己丑", "method": "https://zh.wikisource.org/zh-hans/安南志略/卷四", "stage": "search", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 1/1288 · 4 己丑.", "low": "1288-02-13", "high": "1288-02-13"},
+{"id": "A2", "title": "Giao tranh ở Đa Ngư, nước xuống thì tản", "source": "AN4", "family": "AN4", "locator": "Tháng Giêng năm Mậu Tý", "quote": "十一日丙申", "method": "https://zh.wikisource.org/zh-hans/安南志略/卷四", "stage": "dayu", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 1/1288 · 11 丙申.", "low": "1288-02-20", "high": "1288-02-20"},
+{"id": "Y3", "title": "Mục chép trở về Vạn Kiếp và chấp thuận đề nghị rút", "source": "Y15", "family": "Nguyên sử", "locator": "Chí Nguyên 25, tháng hai", "quote": "二月丁巳", "method": "https://zh.wikisource.org/wiki/元史/卷015", "stage": "decision", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 2/1288 · 丁巳.", "low": "1288-03-12", "high": "1288-03-12"},
+{"id": "Y4", "title": "Lệnh cho Ô Mã Nhi và Phàn Tiếp dẫn thủy binh về trước", "source": "Y15", "family": "Nguyên sử", "locator": "Chí Nguyên 25, tháng hai", "quote": "壬午", "method": "https://zh.wikisource.org/wiki/元史/卷015", "stage": "order", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 2/1288 · 壬午.", "low": "1288-04-06", "high": "1288-04-06"},
+{"id": "A3", "title": "Kỵ binh hộ tống gặp trở ngại đường thủy, phải đổi đường", "source": "AN4", "family": "AN4", "locator": "Tháng ba năm Mậu Tý", "quote": "三日丁亥", "method": "https://zh.wikisource.org/zh-hans/安南志略/卷四", "stage": "escort", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 3 丁亥.", "low": "1288-04-11", "high": "1288-04-11"},
+{"id": "A4", "title": "Thủy quân tới Trúc Động, Lưu Khuê giao chiến", "source": "AN4", "family": "AN4", "locator": "Tháng ba năm Mậu Tý", "quote": "七日辛卯", "method": "https://zh.wikisource.org/zh-hans/安南志略/卷四", "stage": "truc", "track": "Đạo thủy quân Nguyên", "place": "Trúc Động", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 7 辛卯.", "low": "1288-04-15", "high": "1288-04-15"},
+{"id": "Y5", "title": "Mục ghi Thoát Hoan đưa quân về", "source": "Y15", "family": "Nguyên sử", "locator": "Chí Nguyên 25, tháng ba", "quote": "辛卯", "method": "https://zh.wikisource.org/wiki/元史/卷015", "stage": "land", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 辛卯.", "low": "1288-04-15", "high": "1288-04-15"},
+{"id": "Y6", "title": "Thoát Hoan tới ải Nội Bàng, gặp chặn đánh", "source": "Y15", "family": "Nguyên sử", "locator": "Chí Nguyên 25, tháng ba", "quote": "甲午", "method": "https://zh.wikisource.org/wiki/元史/卷015", "stage": "inland", "track": "Đoàn Thoát Hoan", "place": "Nội Bàng", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 甲午.", "low": "1288-04-18", "high": "1288-04-18"},
+{"id": "Y7", "title": "Mục tới Tư Minh, lệnh cho Áo Lỗ Xích dẫn quân về bắc", "source": "Y15", "family": "Nguyên sử", "locator": "Chí Nguyên 25, tháng ba", "quote": "壬寅", "method": "https://zh.wikisource.org/wiki/元史/卷015", "stage": "siming", "track": "Đoàn Thoát Hoan", "place": "Tư Minh", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 壬寅.", "low": "1288-04-26", "high": "1288-04-26"},
+{"id": "B0", "title": "Thủy quân bị đánh chặn tại Bạch Đằng, cần xác định ngày", "source": "Y166", "family": "Nguyên sử", "locator": "Truyện Phàn Tiếp", "quote": "邀遮白藤江", "method": "https://zh.wikisource.org/wiki/元史/卷166", "stage": "battle", "track": "Đạo thủy quân Nguyên", "place": "Bạch Đằng", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "B1", "title": "Nước triều xuống trong trận", "source": "Y166", "family": "Nguyên sử", "locator": "Truyện Phàn Tiếp", "quote": "潮下", "method": "https://zh.wikisource.org/wiki/元史/卷166", "stage": "tide", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "B2", "title": "Thuyền của Phàn Tiếp mắc cạn", "source": "Y166", "family": "Nguyên sử", "locator": "Truyện Phàn Tiếp", "quote": "楫舟膠", "method": "https://zh.wikisource.org/wiki/元史/卷166", "stage": "stuck", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "B3", "title": "Phàn Tiếp bị thương rồi bị bắt", "source": "Y166", "family": "Nguyên sử", "locator": "Truyện Phàn Tiếp", "quote": "鈎執", "method": "https://zh.wikisource.org/wiki/元史/卷166", "stage": "fan", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "F1", "title": "Đến Bạch Đằng và giao chiến vào ngày Nhâm Thìn", "source": "F9", "family": "F9", "locator": "Hành trạng Phàn Tiếp", "quote": "三月壬辰至白藤江", "method": "https://zh.wikisource.org/wiki/傅與礪詩文集_(四庫全書本)/文集卷09", "stage": "battle", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 壬辰.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "F2", "title": "Mô tả triều xuống nhanh", "source": "F9", "family": "F9", "locator": "Hành trạng Phàn Tiếp", "quote": "潮水遽落", "method": "https://zh.wikisource.org/wiki/傅與礪詩文集_(四庫全書本)/文集卷09", "stage": "tide", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "F3", "title": "Thuyền bị kẹt, không tiến lui được", "source": "F9", "family": "F9", "locator": "Hành trạng Phàn Tiếp", "quote": "舟不得進退", "method": "https://zh.wikisource.org/wiki/傅與礪詩文集_(四庫全書本)/文集卷09", "stage": "stuck", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "T1", "title": "Quân Nguyên hội ở Bạch Đằng và bị đánh bại", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "三月八日", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "battle", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T2", "title": "Bố trí cọc trước đó, chưa rõ ngày", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "先是", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "stakes", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "T3", "title": "Khiêu chiến rồi giả lui", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "佯北", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "feint", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T4", "title": "Nước rút trong trận", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "水落", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "tide", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T5", "title": "Thuyền đối phương bị kẹt", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "船盡膠", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "stuck", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T6", "title": "Bắt Ô Mã Nhi", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "獲烏馬兒", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "omar", "track": "Ô Mã Nhi", "place": "Bạch Đằng", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T7", "title": "Ghi bắt Áo Lỗ Xích, còn tranh luận", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "擒平章", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "aolu", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T8", "title": "Ghi Văn Hổ đến, chưa đủ căn cứ đồng nhất đoàn thuyền", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "及文虎至", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "zhang", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 8.", "low": "1288-04-16", "high": "1288-04-16"},
+{"id": "T9", "title": "Thoát Hoan và A Thai rút, đoạn này không ghi riêng ngày khởi hành", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "領眾遁", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "land", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "T10", "title": "Hai vua trở về Long Hưng", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "駕回龍興", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "return", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "T11", "title": "Dâng tù binh tại Chiêu Lăng", "source": "TT5", "family": "TT5", "locator": "L700", "quote": "十七日", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "presentation", "track": "Ô Mã Nhi", "place": "Chiêu Lăng", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 17.", "low": "1288-04-25", "high": "1288-04-25"},
+{"id": "T12", "title": "Hai vua về kinh", "source": "TT5", "family": "TT5", "locator": "L702", "quote": "二十七日", "method": "https://zh.wikisource.org/w/index.php?oldid=2060893", "stage": "capital", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Tháng 3/1288 · 27.", "low": "1288-05-05", "high": "1288-05-05"},
+{"id": "W1", "title": "Vũ Hồng Liên thuật lại việc bắt Ô Mã Nhi từ sử liệu", "source": "ISEAS", "family": "ISEAS", "locator": "NSC Working Paper 25, tr. 46–47", "quote": "Omar Batur was captured", "method": "https://www.iseas.edu.sg/wp-content/uploads/pdfs/nscwps25.pdf#page=48", "stage": "omar", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "W2", "title": "Đồng Má Ngựa, mẫu gỗ có khoảng hiệu chỉnh 1300–1420. Không dùng định ngày trận đánh.", "source": "INA", "family": "INA", "locator": "INA Annual 2010, tr. 48, bảng 3", "quote": "09.DMN-06", "method": "https://nauticalarch.org/wp-content/uploads/2016/02/INA-Annual-2010-1.pdf#page=50", "stage": "wood", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."},
+{"id": "W3", "title": "Sử Ba Tư kể quân Thoát Hoan bị phục kích. Đoạn dẫn không đủ nhận diện lần xuất quân.", "source": "BA", "family": "BA", "locator": "Baldanza, tr. 27, dẫn Rashid al-Din", "quote": "Toghan’s army", "method": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/CD6E5A787696821ABFAFED6C47BC49A1/9781316440551c1_p15-48_CBO.pdf/brief_history_of_annan.pdf#page=13", "stage": "ambush", "track": "", "place": "", "verification": "Đã đọc đoạn nguồn, đối chiếu thủ công. Không gán ngày từ trích đoạn."}], "links": [{"id": "L1", "from": "Y4", "to": "B0", "kind": "not_after", "source": "Y15", "locator": "Chí Nguyên 25, tháng hai", "quote": "壬午", "verification": "Lệnh rút có trước hoặc cùng ngày với trận khi rút"},
+{"id": "L2", "from": "A4", "to": "B0", "kind": "not_after", "source": "AN4", "locator": "Tháng ba năm Mậu Tý", "quote": "七日辛卯", "verification": "Theo thứ tự Trúc Động rồi Bạch Đằng trong AN4"},
+{"id": "L3", "from": "B0", "to": "B1", "kind": "same", "source": "Y166", "locator": "Truyện Phàn Tiếp", "quote": "邀遮白藤江", "verification": "Giả định con triều trong cùng ngày giao chiến"},
+{"id": "L4", "from": "B1", "to": "B2", "kind": "same", "source": "Y166", "locator": "Truyện Phàn Tiếp", "quote": "潮下", "verification": "Thuyền kẹt trong lần nước xuống ấy"},
+{"id": "L5", "from": "B2", "to": "B3", "kind": "same", "source": "Y166", "locator": "Truyện Phàn Tiếp", "quote": "楫舟膠", "verification": "Thử việc bị bắt trong cùng ngày giao chiến"},
+{"id": "L6", "from": "F1", "to": "F2", "kind": "same", "source": "F9", "locator": "Hành trạng Phàn Tiếp", "quote": "三月壬辰至白藤江", "verification": "Cùng ngày theo đoạn hành trạng"},
+{"id": "L7", "from": "F1", "to": "F3", "kind": "same", "source": "F9", "locator": "Hành trạng Phàn Tiếp", "quote": "三月壬辰至白藤江", "verification": "Cùng ngày theo đoạn hành trạng"},
+{"id": "L8", "from": "T2", "to": "T1", "kind": "not_after", "source": "TT5", "locator": "L700", "quote": "先是", "verification": "Cọc có trước khi giao chiến, có thể cùng ngày"},
+{"id": "L9", "from": "T1", "to": "T10", "kind": "not_after", "source": "TT5", "locator": "L700", "quote": "三月八日", "verification": "Theo thứ tự ghi trong đoạn Toàn thư"},
+{"id": "L10", "from": "T10", "to": "T11", "kind": "not_after", "source": "TT5", "locator": "L700", "quote": "駕回龍興", "verification": "Theo thứ tự ghi trong đoạn Toàn thư"},
+{"id": "L11", "from": "T11", "to": "T12", "kind": "not_after", "source": "TT5", "locator": "L700", "quote": "十七日", "verification": "Lễ dâng tù binh trước khi về kinh"},
+{"id": "L12", "from": "T1", "to": "T11", "kind": "not_after", "source": "TT5", "locator": "L700", "quote": "三月八日", "verification": "Bị đánh bại trước lễ dâng tù binh"},
+{"id": "S0_F1", "from": "B0", "to": "F1", "kind": "same", "scenario": "Theo hành trạng", "basis": "B0 F1"},
+{"id": "S1_T1", "from": "B0", "to": "T1", "kind": "same", "scenario": "Theo Toàn thư", "basis": "B0 T1"},
+{"id": "S2_T1", "from": "B0", "to": "T1", "kind": "same", "scenario": "Kiểm tra đồng thời", "basis": "B0 T1"},
+{"id": "S2_F1", "from": "B0", "to": "F1", "kind": "same", "scenario": "Kiểm tra đồng thời", "basis": "B0 F1"}]}</script>
+<script id="logic">
+"use strict";
+const kinds = {before:"Có năm sớm hơn",not_after:"Không muộn hơn",same:"Cùng năm với",gap:"Sớm hơn đúng số năm",related:"Có liên hệ với",supports:"Ủng hộ",challenges:"Phản bác",copy:"Chép từ",above:"Nằm ở lớp trên"};
+kinds.range="Sớm hơn trong một khoảng";
+const units={year:"năm",day:"ngày",minute:"phút"};
+const unitOf=d=>d.unit||"year";
+const formatOf=u=>({year:"Năm, ví dụ -200 hoặc 1268",day:"YYYY-MM-DD",minute:"YYYY-MM-DD HH:MM"})[u];
+function relationNames(unit){
+  if(unit==="year")return kinds;
+  return {...kinds,before:"Sớm hơn ít nhất 1 "+units[unit],same:"Cùng "+units[unit],gap:"Sớm hơn đúng số "+units[unit]};
+}
+const stems="甲乙丙丁戊己庚辛壬癸", branches="子丑寅卯辰巳午未申酉戌亥";
+const cycleOf=y=>stems[(y+6)%10]+branches[(y+8)%12];
+const cycles=new Set(Array.from({length:60},(_,i)=>cycleOf(i+1)));
+const sets=["records","links"], topKeys=["title","question","hypothesis","limits","notes"];
+const commonKeys=["id","kind","source","locator","quote","note","verification","scenario","basis"];
+const keys={records:[...commonKeys,"title","place","person","context","method","family","low","high","cycle","track","stage","format","routeRole","lat","lon","radius","stay","photoOffset"],links:[...commonKeys,"from","to","gap","minimum","maximum"]};
+const routeRoles={depart:"Mốc đi",arrive:"Mốc đến",via:"Điểm ghé cần thử"};
+const empty=()=>({version:1,records:[],links:[]});
+const clean=v=>String(v??"").trim();
+const yr=n=>n<0?(-n)+" TCN":String(n);
+const titleOf=m=>m.id+" · "+(clean(m.title)||"Chưa đặt tên");
+function validate(data){
+  if(data?.version!==1||Object.keys(data).some(k=>!["version","unit","start","end","target","speed","focus",...topKeys,...sets].includes(k))) throw Error("Chọn phiếu JSON của Neo phiên bản 1.");
+  if(data.focus!=null&&typeof data.focus!=="string")throw Error("Mã mốc cần dựng phải là văn bản.");
+  if(data.speed!=null&&typeof data.speed!=="string"&&!Number.isFinite(data.speed))throw Error("Tốc độ sai kiểu.");
+  if(data.target!=null&&typeof data.target!=="string")throw Error("Mã lượt cần là văn bản.");
+  if(!Object.hasOwn(units,unitOf(data)))throw Error("Đơn vị thời gian chưa hỗ trợ.");
+  for(const k of ["start","end"])if(data[k]!=null&&typeof data[k]!=="string"&&!Number.isInteger(data[k]))throw Error("Phạm vi xem sai kiểu.");
+  for(const k of topKeys) if(data[k]!=null&&typeof data[k]!=="string") throw Error("Mục không đúng định dạng: "+k);
+  const used=new Set();
+  for(const key of sets){
+    if(!(key in data)) data[key]=[];
+    if(!Array.isArray(data[key])||data[key].length>(key==="records"?200:600))throw Error("Vượt giới hạn 200 tư liệu hoặc 600 liên kết.");
+    for(const row of data[key]){
+      if(!row||typeof row.id!=="string"||!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(row.id)||used.has(row.id))throw Error("Có mã bị lặp hoặc không hợp lệ.");
+      used.add(row.id);
+      if(row.format&&!["log","media"].includes(row.format))throw Error("Định dạng nguồn lạ ở "+row.id);
+      if(row.format==="media"&&unitOf(data)!=="minute")throw Error("Mốc ảnh hoặc video cần phiếu theo phút.");
+      if(row.routeRole&&!Object.hasOwn(routeRoles,row.routeRole))throw Error("Vai trò di chuyển lạ ở "+row.id);
+      for(const [k,v] of Object.entries(row)){
+        if(key==="records"&&["lat","lon","radius","stay"].includes(k)&&Number.isFinite(v))continue;
+        if(!keys[key].includes(k)||(v!=null&&typeof v!=="string"&&!(["low","high","gap","minimum","maximum"].includes(k)&&Number.isInteger(v))))throw Error("Trường lạ hoặc sai định dạng ở "+row.id);
+      }
+      if(key==="links"&&row.kind&&!Object.hasOwn(kinds,row.kind))throw Error("Loại liên kết chưa hỗ trợ ở "+row.id);
+    }
+  }
+  return data;
+}
+const ordinal=n=>n<0?n+1:n, civil=n=>n<=0?n-1:n;
+function point(value,unit){
+  const s=clean(value);
+  if(!s)return null;
+  if(unit==="year")return /^-?[0-9]{1,7}$/.test(s)&&Number(s)!==0?Number(s):NaN;
+  const raw=s.replace("T"," ");
+  if(!(unit==="day"?/^\d{4}-\d{2}-\d{2}$/:/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/).test(raw)||raw.startsWith("0000"))return NaN;
+  const date=raw.slice(0,10), ms=Date.parse(date+"T00:00:00Z");
+  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date)return NaN;
+  const days=ms/86400000+719162;
+  if(unit==="day")return days+1;
+  const h=Number(raw.slice(11,13)),m=Number(raw.slice(14));
+  return h>23||m>59?NaN:days*1440+h*60+m+1;
+}
+function stamp(t,unit){
+  if(unit==="year")return yr(t);
+  const days=(ordinal(t)-1)/(unit==="day"?1:1440);
+  if(days<0||days>=3652059)return "Ngoài lịch 0001–9999";
+  return new Date(Math.round((days-719162)*86400000)).toISOString().slice(0,unit==="day"?10:16).replace("T"," ");
+}
+// Kiểm tra trực tiếp trên máy. Tách từng nhóm liên thông trước khi thêm gốc thời gian.
+function inspect(data,extra=[]){
+  const unit=unitOf(data), proof=new Map(),conflicts=new Map();
+  const adj=new Map(), bounds=new Map(), arcs=[], notices=[], invalid=new Set();
+  const distance=v=>{
+    if(!clean(v))return null;
+    return /^-?[0-9]{1,7}$/.test(clean(v))&&Number(v)>=0?Number(v):NaN;
+  };
+  const date=x=>Number.isFinite(x)?(x<=0?x-1:x):null;
+  for(const r of data.records){
+    const lo=point(r.low,unit),hi=point(r.high,unit);
+    adj.set(r.id,[]);
+    if(Number.isNaN(lo)||Number.isNaN(hi)){notices.push(r.id+" · Kiểm tra mốc. "+formatOf(unit));invalid.add(r.id)}
+    if(lo!=null)arcs.push([r.id,"",-ordinal(lo),r.id]);
+    if(hi!=null)arcs.push(["",r.id,ordinal(hi),r.id]);
+  }
+  for(const l of data.links){
+    const {from:a,to:b,kind:k}=l, gap=distance(l.gap);
+    const min=distance(l.minimum),max=distance(l.maximum);
+    if(!k||!adj.has(a)||!adj.has(b)||a===b||(k==="gap"&&(gap==null||Number.isNaN(gap)))||
+       (k==="range"&&((min==null&&max==null)||Number.isNaN(min)||Number.isNaN(max)||(max!=null&&min>max)))){
+      notices.push(l.id+" · Liên kết nháp. Chọn hai mục khác nhau, quan hệ và khoảng cách nếu cần.");continue;
+    }
+    if(!["before","not_after","gap","same","range"].includes(k))continue;
+    adj.get(a).push(b);adj.get(b).push(a);
+    if(k==="range"){
+      arcs.push([b,a,-(min??0),l.id]);
+      if(max!=null)arcs.push([a,b,max,l.id]);
+      continue;
+    }
+    const n=k==="gap"?gap:k==="before"?1:0;
+    arcs.push([b,a,-n,l.id]);
+    if(k==="same"||k==="gap")arcs.push([a,b,n,l.id]);
+  }
+  for(const [id,a,b,min] of extra){
+    adj.get(a).push(b);adj.get(b).push(a);
+    arcs.push([b,a,-min,id]);
+  }
+  const visited=new Set();
+  for(const key of adj.keys()){
+    if(visited.has(key))continue;
+    const part=new Set([key]);
+    for(const j of part){visited.add(j);for(const t of adj.get(j))part.add(t)}
+    if([...part].some(t=>invalid.has(t))){notices.push("Tạm dừng nhóm có mốc sai định dạng · "+[...part].join(", "));continue}
+    const nodes=["",...[...part].sort()], edges=arcs.filter(([a,b])=>part.has(a||b));
+    function run(reverse,all){
+      const d=new Map(nodes.map(id=>[id,!id||all?0:Infinity])), parent=new Map();
+      let last;
+      for(let i=0;i<nodes.length;i++){
+        last=null;
+        for(const [a,b,w,id] of edges){
+          const x=reverse?b:a,y=reverse?a:b;
+          if(d.get(y)>d.get(x)+w){d.set(y,d.get(x)+w);parent.set(y,[x,id]);last=y}
+        }
+        if(last===null){
+          if(!all)for(const id of part){
+            if(!proof.has(id))proof.set(id,new Set([id]));
+            let v=id;
+            while(parent.has(v)){const [prev,ref]=parent.get(v);proof.get(id).add(ref);v=prev}
+          }
+          return d;
+        }
+      }
+      for(const node of nodes)last=parent.get(last)[0];
+      const first=last,refs=new Set();
+      do{const [prev,id]=parent.get(last);refs.add(id);last=prev}while(first!==last);
+      for(const id of part)conflicts.set(id,refs);
+      notices.push("Mâu thuẫn niên đại · Đối chiếu "+[...refs].join(", ")+". Tạm dừng nhóm "+nodes.slice(1).join(", ")+".");
+      return null;
+    }
+    if(!run(false,true))continue;
+    const low=run(true,false), high=run(false,false);
+    for(const id of part)bounds.set(id,[date(-low.get(id)),date(high.get(id))]);
+  }
+  const feasible=notices.length===0;
+  for(const r of data.records){
+    const c=clean(r.cycle), w=bounds.get(r.id);
+    if(!c||unit!=="year")continue;
+    if(!cycles.has(c))notices.push(r.id+" · Cần một cặp can chi chữ Hán hợp lệ.");
+    else if(!w||w[0]!==w[1]||!(w[0]>0))notices.push(r.id+" · Chưa có một năm CN xác định để so can chi.");
+    else if(cycleOf(w[0])!==c)notices.push(r.id+" · Ghi "+c+", trong khi năm "+w[0]+" ứng với "+cycleOf(w[0])+". Cần xem lại nguồn.");
+  }
+  return {bounds,notices,feasible,proof,conflicts};
+}
+function routeNumber(raw,label,limit){
+  const s=clean(raw);
+  if(!s)throw Error("thiếu "+label);
+  if(typeof raw!=="number"&&!/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(s))throw Error(label+" không hợp lệ");
+  const n=Number(s);
+  if(!Number.isFinite(n)||(limit?Math.abs(n)>limit:n<0))throw Error(label+" không hợp lệ");
+  return n;
+}
+const geo=r=>[routeNumber(r.lat,"vĩ độ",90),routeNumber(r.lon,"kinh độ",180),routeNumber(r.radius,"bán kính sai số")];
+function minKm(a,b){
+  const rad=Math.PI/180;
+  const h=Math.sin((a[0]-b[0])*rad/2)**2+Math.cos(rad*a[0])*Math.cos(rad*b[0])*Math.sin((a[1]-b[1])*rad/2)**2;
+  return Math.max(0,12742*Math.asin(Math.sqrt(Math.min(h,1)))-(a[2]+b[2])/1000);
+}
+function journey(data,view,cap=data.speed){
+  const roles={depart:[],arrive:[],via:[]};
+  for(const r of data.records){
+    if(r.routeRole&&(!clean(r.scenario)||clean(r.scenario)===view.name))roles[r.routeRole].push(r.id);
+  }
+  if(!Object.values(roles).some(x=>x.length))return null;
+  if(unitOf(data)!=="minute")return {issue:"cần phiếu theo phút"};
+  if(roles.depart.length!==1||roles.arrive.length!==1)return {issue:"chọn đúng một mốc đi và một mốc đến"};
+  const depart=roles.depart[0],arrive=roles.arrive[0];
+  const rows=new Map(view.records.map(r=>[r.id,r])),{bounds}=inspect(view);
+  for(const k of [depart,arrive])if(!bounds.has(k))return {issue:k+" chưa được đối chiếu hoặc có mâu thuẫn"};
+  const start=bounds.get(depart)[0],end=bounds.get(arrive)[1];
+  if(start==null||end==null)return {issue:"cần giờ đi sớm nhất và giờ đến muộn nhất"};
+  let speed;
+  try{speed=routeNumber(cap,"tốc độ tối đa")}catch(e){return {issue:e.message}}
+  if(!speed)return {issue:"tốc độ tối đa phải lớn hơn 0"};
+  const points=[];
+  for(const k of [depart,arrive]){
+    try{points.push(geo(rows.get(k)))}catch(e){return {issue:k+" · "+e.message}}
+  }
+  const [a,b]=points,direct=minKm(a,b);
+  function minutes(km){
+    const n=km*60/speed;
+    if(!Number.isFinite(n)||n>Number.MAX_SAFE_INTEGER)throw Error("thời lượng ngoài phạm vi tính");
+    return Math.ceil(n-1e-9);
+  }
+  function test(via){
+    const keys=via?[depart,via,arrive]:[depart,arrive];
+    const result={via,status:"unknown",reason:"",refs:keys,minimum:null,low:null,high:null,legs:[]};
+    if(via&&!bounds.has(via))return {...result,reason:"mốc chưa được đối chiếu hoặc có mâu thuẫn"};
+    const extra=[];
+    let minimum,legs;
+    try{
+      if(via){
+        const row=rows.get(via),x=geo(row),stay=routeNumber(clean(row.stay)?row.stay:0,"số phút dừng");
+        if(!Number.isInteger(stay)||stay>9999999)throw Error("số phút dừng phải là số nguyên tối đa 7 chữ số");
+        const d1=minKm(a,x),d2=minKm(x,b);
+        legs=[minutes(d1),minutes(d2)];minimum=minutes(Math.max(direct,d1+d2))+stay;
+        extra.push(["@đến",depart,via,legs[0]],["@rời",via,arrive,legs[1]]);
+      }else{minimum=minutes(direct);legs=[minimum]}
+    }catch(e){return {...result,reason:e.message}}
+    extra.push(["@tổng",depart,arrive,minimum]);
+    const trial=inspect(view,extra),conflict=trial.conflicts.get(depart);
+    const proof=conflict?[...conflict]:keys.flatMap(k=>[...(trial.proof.get(k)||[])]);
+    const refs=[...new Set([...keys,...proof.filter(k=>!k.startsWith("@"))])];
+    if(conflict)return {...result,refs,minimum,legs,status:"ruled_out",reason:"không thỏa đồng thời thời gian và giới hạn di chuyển"};
+    const [low,high]=via?trial.bounds.get(via):[null,null];
+    return {...result,refs,minimum,legs,status:"possible",low,high};
+  }
+  return {depart,arrive,speed,available:end-start,tests:[null,...roles.via].map(test)};
+}
+function period(w,unit="year"){
+  if(!w)return "Tạm dừng suy thời điểm";
+  const [lo,hi]=w;
+  if(lo===null&&hi===null)return "Chưa xác định thời điểm";
+  if(lo===null)return "Muộn nhất "+stamp(hi,unit);
+  if(hi===null)return "Sớm nhất "+stamp(lo,unit);
+  return lo===hi?stamp(lo,unit):stamp(lo,unit)+" – "+stamp(hi,unit);
+}
+function logLine(line){
+  const values=line.split("|").map(clean);
+  if(values.length!==3||!values.every(Boolean))throw Error("Cần đủ thời điểm | mã lượt | tên bước");
+  const [stamp,track,stage]=values;
+  const unit=/^-?[0-9]{1,7}$/.test(stamp)?"year":stamp.length===10?"day":"minute";
+  const value=point(stamp,unit);
+  if(!Number.isFinite(value))throw Error("Thời điểm không hợp lệ.");
+  return {unit,value,stamp,track,stage};
+}
+function fromLogs(files){
+  const next=empty(), seen=new Set(), winners=new Set();
+  let last=-Infinity;
+  for(const file of files){
+    const source=clean(file.name);
+    if(!source||seen.has(source))throw Error("Cần tên riêng cho từng tệp · "+source);
+    seen.add(source);
+    const count=next.records.length;
+    file.text.replace(/^\uFEFF/,"").split(/\r\n?|\n/).forEach((line,i)=>{
+      const quote=clean(line),locator="L"+(i+1);
+      if(!quote)return;
+      if(next.records.length>=200)throw Error("Vượt giới hạn 200 mốc trên một phiếu.");
+      let row;
+      try{row=logLine(quote)}catch(e){throw Error(source+" "+locator+" · "+e.message)}
+      const {unit,value,stamp,track,stage}=row;
+      if(next.unit&&next.unit!==unit)throw Error(source+" "+locator+" · Cần dùng cùng đơn vị thời gian.");
+      next.unit=unit;
+      if(value>last){last=value;winners.clear()}
+      if(value===last)winners.add(track);
+      next.records.push({id:"M"+(next.records.length+1),format:"log",track,title:stage,stage,low:stamp,high:stamp,
+        source,locator,quote,verification:"Đã đọc ba cột từ dòng gốc. Chưa xác minh sự việc."});
+    });
+    if(next.records.length===count)throw Error(source+" không có mốc nào.");
+  }
+  next.target=winners.size===1?[...winners][0]:"";
+  next.title="Dựng lại từ nhật ký";
+  next.notes="Các mốc phản ánh nội dung tệp. Cần kiểm tra nguồn và đồng hồ trước khi kết luận.";
+  return next;
+}
+function matchesLog(r,unit){
+  if(r.format!=="log")return true;
+  try{
+    const s=logLine(clean(r.quote));
+    return unit===s.unit&&point(r.low,unit)===s.value&&point(r.high,unit)===s.value&&
+      clean(r.track)===s.track&&clean(r.stage)===s.stage&&clean(r.title)===s.stage;
+  }catch{return false}
+}
+function scenarios(data,excluded=new Set()){
+  const all=[...data.records,...data.links], unit=unitOf(data);
+  const changed=data.records.filter(x=>!matchesLog(x,unit)).map(x=>x.id);
+  excluded=new Set([...excluded,...changed]);
+  const checked=x=>!excluded.has(x.id)&&!clean(x.scenario)&&["source","locator","quote","verification"].every(k=>clean(x[k]));
+  function complete(l,ids){
+    return !!l.kind&&ids.has(l.from)&&ids.has(l.to)&&l.from!==l.to&&
+      (l.kind!=="gap"||!!clean(l.gap))&&(l.kind!=="range"||!!(clean(l.minimum)||clean(l.maximum)));
+  }
+  const records=data.records.filter(checked), ids=new Set(records.map(x=>x.id));
+  const links=data.links.filter(l=>checked(l)&&complete(l,ids));
+  const refs=new Set([...records,...links].map(x=>x.id));
+  const drafts=all.filter(x=>!clean(x.scenario)&&!refs.has(x.id)).map(x=>x.id);
+  const issues=[], views=[{unit,records,links,name:""}];
+  if(changed.length)issues.push("Dữ kiện khác dòng nhật ký đã nhập · "+changed.join(", "));
+  for(const name of new Set(all.map(x=>clean(x.scenario)).filter(Boolean))){
+    const group=all.filter(x=>clean(x.scenario)===name);
+    const nodes=records.concat(data.records.filter(x=>clean(x.scenario)===name));
+    const allowed=new Set(nodes.map(x=>x.id));
+    const bad=group.filter(x=>{
+      const basis=clean(x.basis).split(/[,\s]+/).filter(Boolean);
+      return excluded.has(x.id)||!basis.length||basis.some(k=>!refs.has(k))||
+        (data.links.includes(x)&&!complete(x,allowed));
+    });
+    if(bad.length){issues.push("Chưa dựng "+name+" · Kiểm tra mã căn cứ và liên kết "+bad.map(x=>x.id).join(", "));continue}
+    views.push({unit,name,records:nodes,links:links.concat(data.links.filter(x=>clean(x.scenario)===name))});
+  }
+  return {views,issues,drafts};
+}
+// Ghép các mốc đã biết theo cả hai chiều. Không tự chọn một vị trí khi tên bước lặp.
+function positions(pattern,sequence){
+  if(sequence.length<pattern.length||sequence[0]!==pattern[0]||sequence.at(-1)!==pattern.at(-1))return null;
+  const indices=[0];
+  for(const label of pattern.slice(1,-1)){
+    const index=sequence.indexOf(label,indices.at(-1)+1);
+    if(index<0||index>=sequence.length-1)return null;
+    indices.push(index);
+  }
+  return [...indices,sequence.length-1];
+}
+function projectTimes(old,current,dates){
+  const empty=Array(old.length-2).fill(null);
+  if([...old,...current].some(k=>dates.get(k)[0]!==dates.get(k)[1]))return empty;
+  const time=k=>BigInt(ordinal(dates.get(k)[0]));
+  const [a,b]=current.map(time),times=old.map(time),span=times.at(-1)-times[0];
+  const values=times.map(t=>Number(a+(2n*(t-times[0])*(b-a)+span)/(2n*span)));
+  if(values.some((v,i)=>i&&v<=values[i-1]))return empty;
+  return values.slice(1,-1).map(civil);
+}
+function byAnalogy(data,base){
+  const target=clean(data.target), proposals=[], issues=[], current=[];
+  if(!target)return {proposals,issues,current};
+  const {bounds:dates,proof}=inspect(base),tracks=new Map();
+  const rows=new Map(base.records.map(r=>[r.id,r]));
+  for(const r of data.records){
+    const key=clean(r.track);
+    if(!key||clean(r.scenario))continue;
+    if(!tracks.has(key))tracks.set(key,[]);
+    tracks.get(key).push(r.id);
+  }
+  const stage=k=>clean(rows.get(k)?.stage);
+  function prepare(ids){
+    if(ids.length<2)return "cần ít nhất hai mốc";
+    for(const k of ids){
+      if(!dates.has(k)||!stage(k))return k+" chưa kiểm được, thiếu tên bước hoặc có mâu thuẫn";
+      if(dates.get(k).includes(null))return k+" chưa đủ hai cận";
+    }
+    ids.sort((a,b)=>dates.get(a)[0]-dates.get(b)[0]);
+    if(ids.some((k,i)=>i&&dates.get(ids[i-1])[1]>=dates.get(k)[0]))return "mốc trùng hoặc chồng lấn, chưa rõ thứ tự";
+    return "";
+  }
+  const now=tracks.get(target)||[], problem=prepare(now);
+  if(problem)return {proposals,issues:[target+" · "+problem],current};
+  current.push(...now);tracks.delete(target);
+  function match(past,steps){
+    if(dates.get(past.at(-1))[1]>=dates.get(now[0])[0])return "lượt tham chiếu chưa kết thúc trước lượt cần dựng";
+    const pattern=now.map(stage),sequence=past.map(stage),pos=positions(pattern,sequence);
+    if(!pos)return "khác đầu mút hoặc thứ tự các mốc";
+    const reverse=positions(pattern.reverse(),sequence.reverse()).reverse();
+    if(pos.some((p,i)=>p!==past.length-1-reverse[i]))return "có nhiều cách ghép mốc trùng tên";
+    for(let i=0;i<pos.length-1;i++){
+      const first=pos[i],last=pos[i+1],a=now[i],b=now[i+1];
+      if(last===first+1)continue;
+      const left=dates.get(a),right=dates.get(b);
+      if(ordinal(right[0])-ordinal(left[1])<last-first)return "khoảng giữa các mốc chưa đủ để giữ thứ tự riêng biệt";
+      const old=past.slice(first,last+1), estimates=projectTimes(old,[a,b],dates);
+      const refs=[...new Set([a,b,...old].flatMap(k=>[k,...proof.get(k)]))];
+      for(let j=1;j<old.length-1;j++){
+        steps.push({stage:stage(old[j]),source:old[j],left:a,right:b,estimate:estimates[j-1],refs,
+          low:civil(ordinal(left[0])+j),high:civil(ordinal(right[1])-(last-first-j))});
+      }
+    }
+    return steps.length?"":"không có thêm mốc đã ghi";
+  }
+  for(const [track,ids] of tracks){
+    const steps=[];
+    let reason=prepare(ids);
+    if(!reason&&ids.some(k=>[...proof.get(k)].some(ref=>current.includes(ref))))reason="thời điểm tham chiếu phụ thuộc vào lượt cần dựng";
+    if(!reason)reason=match(ids,steps);
+    if(reason)issues.push(track+" · "+reason);
+    else proposals.push({track,steps});
+  }
+  return {proposals,issues,current};
+}
+function unionWindows(windows){
+  const out=[];
+  for(const [a,b] of [...windows].sort((x,y)=>(x[0]??-Infinity)-(y[0]??-Infinity))){
+    const last=out.at(-1);
+    if(last&&last[1]==null)break;
+    if(!last||(a!=null&&ordinal(a)>ordinal(last[1])+1))out.push([a,b]);
+    else last[1]=b==null?null:Math.max(last[1],b);
+  }
+  return out;
+}
+function focusProfile(views,code){
+  const base=inspect(views[0]).bounds.get(code);
+  if(!base)return null;
+  const trials=views.slice(1).filter(v=>!v.legacy).map(v=>{
+    const trial=inspect(v);
+    return {name:v.name,window:trial.feasible?trial.bounds.get(code):null,refs:[...(trial.proof.get(code)||[])]};
+  });
+  return {base,trials,periods:unionWindows(trials.filter(t=>t.window).map(t=>t.window))};
+}
+function distinguish(views){
+  if(views.length<3)return null;
+  const trials=views.slice(1).map(v=>[v.name,inspect(v)]).filter(([,r])=>r.feasible);
+  for(const x of views[0].records){
+    let first=null,last=null;
+    for(const [name,r] of trials){
+      const w=r.bounds.get(x.id);
+      if(!w)continue;
+      if(w[1]!=null&&(!first||w[1]<first.w[1]))first={name,w};
+      if(w[0]!=null&&(!last||w[0]>last.w[0]))last={name,w};
+    }
+    if(first&&last&&first.w[1]<last.w[0])return {x,first,last};
+  }
+  return null;
+}
+function holes(bounds,start,end){
+  const exact=[...bounds.values()].filter(([a,b])=>a!=null&&a===b).map(w=>ordinal(w[0])).sort((a,b)=>a-b);
+  let n=start==null?exact[0]:ordinal(start);
+  const last=end==null?exact.at(-1):ordinal(end), result=[];
+  if(n==null||last==null||n>last)return result;
+  for(const t of exact){
+    if(t<n||t>last)continue;
+    if(n<t)result.push([civil(n),civil(t-1)]);
+    n=t+1;
+  }
+  if(n<=last)result.push([civil(n),civil(last)]);
+  return result;
+}
+function compareText(rows,source,text){
+  const lines=text.replace(/^\uFEFF/,"").split(/\r\n?|\n/);
+  if(lines.at(-1)==="")lines.pop();
+  return rows.filter(x=>x.format!=="media"&&clean(x.source)===source).map(x=>{
+    const match=/^L([1-9][0-9]{0,8})$/.exec(clean(x.locator)), q=clean(x.quote);
+    const line=match?lines[Number(match[1])-1]:undefined;
+    const mark=!q||line===undefined?"Chưa kiểm được":(x.format==="log"?clean(line)===q:line.includes(q))?"Khớp":"Không khớp";
+    return [x.id,mark];
+  });
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let book=empty(), page=0, active={records:0,links:0}, dirty=false;
+const checkedFiles=new Map();
+const omittedSources=new Set();
+const names=["Đề tài","Tư liệu","Liên kết","Dòng thời gian"];
+const heads=["Bạn muốn dựng lại khoảng nào?","Tư liệu và sự kiện","Nối các dữ kiện","Dòng thời gian"];
+const intros=[
+  "Mọi câu đều có thể để trống. Ghi điều bạn nhớ hoặc bắt đầu ngay từ một mẩu tư liệu.",
+  "Mỗi mục ứng với một mốc. Với cùng hiện vật, tách năm chế tác, chôn lấp và phát hiện thành các mục riêng.",
+  "Chọn hai mục và ghi rõ vì sao bạn nối chúng. Một mối liên hệ chưa đủ để kết luận về nguyên nhân.",
+  "Xem những gì có căn cứ trước, rồi so từng diễn biến khả dĩ. Một khoảng cho biết mốc có thể rơi vào lúc nào, chưa cho biết sự kiện kéo dài bao lâu."
+];
+const el=(parent,tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if(text!=null)node.textContent=text;
+  if(cls)node.className=cls;
+  parent.append(node);return node;
+};
+function btn(parent,label,fn,cls){
+  const b=el(parent,"button",label,cls);b.type="button";b.onclick=fn;return b;
+}
+function message(text,warning=false){
+  $("feedback").textContent=text;$("feedback").className=warning?"warn":"note";
+}
+function change(on=true){
+  dirty=on;$("state").textContent=on?"Có thay đổi chưa lưu":"Phiếu đang mở";
+  $("state").classList.toggle("dirty",on);message("");
+}
+function field(grid,obj,key,label,placeholder="",opts={}){
+  const box=el(grid,"label",null,"field"+(opts.wide?" wide":""));
+  el(box,"span",label);
+  const control=el(box,opts.options?"select":opts.rows?"textarea":"input");
+  if(opts.rows)control.rows=opts.rows;
+  if(opts.options){
+    const items=opts.options;
+    control.add(new Option(placeholder||"Để trống",""));
+    for(const [v,name] of Object.entries(items))control.add(new Option(name,v));
+    if(obj[key]&&!Object.hasOwn(items,obj[key]))control.add(new Option(obj[key],obj[key]));
+  }else control.placeholder=placeholder;
+  control.value=obj[key]??"";
+  control.name=key;
+  if(obj.format==="media"&&["source","locator","quote","verification","low","high","lat","lon"].includes(key))control.readOnly=true;
+  control.autocomplete="off";
+  control.oninput=()=>{
+    change();
+    if(control.value.trim())obj[key]=control.value;else delete obj[key];
+    if(opts.update)opts.update(control.value);
+  };
+  if(opts.help)el(box,"small",opts.help);
+  return box;
+}
+function jump(n,scroll=true){
+  page=n;message("");render();
+  if(scroll){$("view").focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function idx(key){
+  const existing=new Set([...book.records,...book.links].map(x=>x.id));
+  let i=1,prefix=key==="records"?"M":"L";
+  while(existing.has(prefix+i))i++;
+  return prefix+i;
+}
+function add(key){
+  if(book[key].length>=(key==="records"?200:600)){message("Phiếu đã đạt giới hạn 200 tư liệu hoặc 600 liên kết.",true);return}
+  book[key].push({id:idx(key)});active[key]=book[key].length-1;change();jump(key==="records"?1:2);
+}
+function drop(key,r){
+  if((key==="records"&&book.links.some(l=>l.from===r.id||l.to===r.id))||
+     [...book.records,...book.links].some(x=>x!==r&&clean(x.basis).split(/[,\s]+/).includes(r.id))){
+    message("Mục này đang có liên kết. Hãy sửa hoặc bỏ các liên kết liên quan trước.",true);return;
+  }
+  if(!confirm("Xoá "+r.id+" khỏi phiếu đang mở?"))return;
+  if(key==="records"&&clean(book.focus)===r.id)delete book.focus;
+  book[key].splice(active[key],1);active[key]=Math.max(0,active[key]-1);change();jump(page);
+}
+function init(view){
+  const panel=el(view,"details",null,"item");
+  el(panel,"summary","Nhập một hoặc nhiều nhật ký từ máy");
+  el(panel,"p","Tệp UTF-8, mỗi dòng ghi thời điểm | mã lượt | tên bước. Ví dụ 2026-09-12 10:00 | H03 | Tiếp nhận. Dùng cùng đơn vị, lịch và múi giờ. Tệp sẽ mở thành phiếu mới.");
+  const input=el(panel,"input");input.type="file";input.accept=".txt,.log,text/plain";input.multiple=true;input.hidden=true;
+  btn(panel,"Chọn nhật ký",()=>input.click());
+  input.onchange=async()=>{
+    const files=[...input.files];input.value="";
+    if(!files.length)return;
+    try{
+      if(files.reduce((n,f)=>n+f.size,0)>1000000)throw Error("Tổng nhật ký vượt 1 MB.");
+      const docs=[];
+      for(const f of files)docs.push({name:f.name.trim(),text:new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer())});
+      const next=fromLogs(docs);
+      if(!panel.isConnected)return;
+      const label="Đã đọc "+next.records.length+" mốc. "+(next.target?"Đang dựng "+next.target+".":"Chọn mã lượt trong Đề tài để so sánh.");
+      if(replaceBook(next,3,label)){
+        for(const file of docs)checkedFiles.set(file.name,file);
+        change();render();message(label);
+      }
+    }catch(e){message("Chưa nhập nhật ký. "+e.message,true)}
+  };
+  const grid=el(el(view,"div",null,"card"),"div",null,"grid");
+  field(grid,book,"title","Bạn đặt tên hồ sơ này là gì?","Tên ngắn để dễ tìm lại",{wide:true});
+  const u=unitOf(book);
+  const choice=field(grid,book,"unit","Bạn cần độ chi tiết nào?","Mặc định theo năm",{options:{year:"Năm",day:"Ngày",minute:"Phút"},wide:true,update:()=>render(),help:"Dùng cùng một lịch và múi giờ. Đổi đơn vị không quy đổi dữ liệu đã nhập."});
+  const fixed=book.start||book.end||book.records.some(x=>x.format==="media"||clean(x.low)||clean(x.high))||book.links.some(x=>x.kind);
+  if(fixed){
+    choice.querySelector("select").disabled=true;
+    el(choice,"small","Đơn vị đã khóa theo các mốc hoặc quan hệ đã nhập. Xóa các giá trị thời gian và loại liên kết trước khi đổi.");
+  }
+  field(grid,book,"start","Tìm đoạn trống từ khi nào?",formatOf(u));
+  field(grid,book,"end","Đến khi nào?",formatOf(u));
+  field(grid,book,"focus","Cần dựng lại thời điểm nào?","Chưa chọn mốc",{wide:true,options:Object.fromEntries(book.records.filter(r=>!clean(r.scenario)).map(r=>[r.id,titleOf(r)])),help:"Chọn một mốc chung sau khi thêm tư liệu. Neo sẽ so các khoảng còn phù hợp giữa những phương án."});
+  if(u==="minute")field(grid,book,"speed","Tốc độ tối đa muốn thử là bao nhiêu km/h?","Ví dụ, 30",{wide:true,help:"Giả định cho cả đoạn. Trong Tư liệu, chọn vai trò mốc đi, mốc đến và các điểm ghé cần thử."});
+  field(grid,book,"target","Muốn so lượt nào với những lượt đã xảy ra trước đó?","Ví dụ, H03",{wide:true,help:"Để trống nếu không cần gợi ý. Tại Tư liệu, ghi mã lượt và tên bước cho các mốc có thể so sánh."});
+  field(grid,book,"question","Câu hỏi chính cần kiểm tra là gì?","Một mốc năm, quan hệ giữa hai ghi chép hay nguồn gốc của hiện vật…",{wide:true,rows:2});
+  field(grid,book,"hypothesis","Bạn đang có giả thuyết nào?","Ghi cả các cách giải thích khác nếu có.",{rows:3});
+  field(grid,book,"limits","Điều gì có thể bác bỏ giả thuyết?","Bằng chứng nào sẽ khiến bạn đổi ý?",{rows:3});
+  field(grid,book,"notes","Còn điều gì bạn muốn ghi lại?","Phạm vi thời gian, địa bàn, tư liệu còn thiếu hoặc chuyện bạn nhớ…",{wide:true,rows:2});
+}
+function provenance(grid,r,isRecord){
+  el(grid,"div","Nguồn và căn cứ","sub wide");
+  field(grid,r,"source","Nguồn nào ghi nhận điều này?","Tên sách, mã hồ sơ hoặc người ghi nhận");
+  field(grid,r,"locator","Có thể tra lại ở đâu?","Trang, tờ, hố khai quật, mã ảnh hoặc L21");
+  if(isRecord)field(grid,r,"family","Nguồn này có chung bản gốc với nguồn nào?","Cùng nhóm thì dùng cùng một ký hiệu.",{wide:true});
+  field(grid,r,"quote","Nguyên văn hoặc quan sát trực tiếp là gì?","Tách lời nguồn ghi khỏi diễn giải của bạn.",{wide:true,rows:3});
+  field(grid,r,"verification","Bạn đã kiểm tra bằng chứng này thế nào?","Ví dụ, đã so giờ trên ảnh gốc với sổ giao nhận.",{wide:true,help:"Chỉ ghi khi đã kiểm tra. Khung chính dùng mục có đủ nguồn, vị trí, trích dẫn và cách kiểm tra."});
+  el(grid,"div","Nếu đây là một giả thuyết","sub wide");
+  field(grid,r,"scenario","Thuộc phương án nào?","Ví dụ, qua trạm C",{help:"Cùng tên sẽ được thử cùng nhau. Để trống nếu là bằng chứng."});
+  field(grid,r,"basis","Giả định này dựa vào mã nào?","Ví dụ, M2, M4",{help:"Chỉ dùng mã trong khung đã đối chiếu."});
+  field(grid,r,"note","Bạn diễn giải thế nào, còn nghi ngờ gì?","Ví dụ, đoạn này có thể đang kể ngược thời gian.",{wide:true,rows:2});
+}
+function recordFields(grid,r){
+  if(r.format==="media")el(grid,"p","Giờ, tọa độ và trích dẫn lấy từ tệp gốc. Để hiệu chỉnh, hãy thêm một mốc giả thuyết ghi rõ căn cứ hoặc nhập lại tệp với múi giờ phù hợp.","wide hint");
+  const options=["Sự kiện","Văn bản","Hiện vật","Di tích","Lớp đất","Mẫu đo","Nhân vật","Lời kể","Chuyến đi","Khác"];
+  field(grid,r,"title","Bạn đang ghi lại điều gì?","Tên sự kiện hoặc mã hiện vật");
+  field(grid,r,"person","Ai hoặc đối tượng nào liên quan?","Người, nhóm, hiện vật, mã nhận diện");
+  field(grid,r,"kind","Đây là loại tư liệu nào?","Chưa phân loại",{options:Object.fromEntries(options.map(x=>[x,x]))});
+  field(grid,r,"place","Địa điểm nào được nhắc tới?","Địa danh cũ, tên hiện nay hoặc khu vực");
+  if(unitOf(book)==="minute"){
+    const area=el(grid,"details",null,"wide item");
+    const summary=el(area,"summary","Vị trí và khả năng di chuyển · tùy chọn");
+    summary.style.cursor="pointer";area.open=!!r.routeRole;
+    const fields=el(area,"div",null,"grid");
+    field(fields,r,"routeRole","Vai trò của mốc này?","Không thử di chuyển",{options:routeRoles,wide:true,help:"Một mốc đi và một mốc đến cho cùng đối tượng. Mỗi điểm ghé là một giả thuyết riêng."});
+    field(fields,r,"lat","Vĩ độ","Ví dụ, 21.04");
+    field(fields,r,"lon","Kinh độ","Ví dụ, 105.89");
+    field(fields,r,"radius","Bán kính sai số vị trí (m)","Để trống nếu chưa biết",{help:"Chỉ nhập 0 khi muốn thử coi tọa độ là chính xác."});
+    field(fields,r,"stay","Dừng ít nhất bao nhiêu phút?","Chỉ dùng tại điểm ghé",{help:"Bỏ trống nếu chỉ thử đi qua. Mốc có thể nằm ở bất kỳ lúc nào trong lần dừng."});
+    el(fields,"p","Tọa độ sẽ lưu trong JSON. Nên lược bỏ dữ liệu nhạy cảm trước khi chia sẻ.","wide hint");
+  }
+  field(grid,r,"context","Bối cảnh ghi nhận là gì?","Hố, lớp, đơn vị địa tầng hoặc hoàn cảnh");
+  el(grid,"div","So với những lượt trước · tùy chọn","sub wide");
+  field(grid,r,"track","Mốc thuộc lượt nào?","Ví dụ, H03",{help:"Mỗi hành trình hoặc lần thực hiện dùng một mã riêng."});
+  field(grid,r,"stage","Tên bước dùng chung là gì?","Ví dụ, Tiếp nhận",{help:"Chỉ dùng cùng tên khi hai bước có cùng ý nghĩa."});
+  const u=unitOf(book);
+  el(grid,"div","Thời điểm · "+units[u],"sub wide");
+  el(grid,"div","Nếu biết chính xác, ghi cùng mốc ở cả hai ô. Bỏ trống phía chưa biết."+(u==="year"?" Dùng -200 cho năm 200 TCN. Không dùng năm 0.":""),"wide hint");
+  field(grid,r,"low","Sớm nhất khi nào?",formatOf(u));
+  field(grid,r,"high","Muộn nhất khi nào?",formatOf(u));
+  if(u==="year")field(grid,r,"cycle","Nguồn ghi can chi năm nào?","Hai chữ Hán, ví dụ 戊辰");
+  field(grid,r,"method","Thời điểm được xác định thế nào?","Đồng hồ, niên hiệu, báo cáo phân tích…");
+  if(u==="year")el(grid,"div","Với C14, ghi kết quả gốc, mã mẫu, đơn vị và các khoảng xác suất ở phần quan sát. Hai ô năm chỉ dùng cho giới hạn năm lịch bạn chủ động chọn để thử.","wide hint");
+  provenance(grid,r,true);
+}
+function linkFields(grid,r){
+  const opts=Object.fromEntries(book.records.map(m=>[m.id,titleOf(m)]));
+  field(grid,r,"from","Mục A là gì?","Chọn mục A",{options:opts});
+  field(grid,r,"to","Mục B là gì?","Chọn mục B",{options:opts});
+  const u=unitOf(book), label=units[u];
+  field(grid,r,"kind","A liên hệ với B như thế nào?","Chọn quan hệ",{options:relationNames(u),update:v=>{
+    if(v!=="gap")delete r.gap;
+    if(v!=="range"){delete r.minimum;delete r.maximum}
+    render();
+  }});
+  if(r.kind==="gap")field(grid,r,"gap","A sớm hơn B bao nhiêu "+label+"?","Số nguyên từ 0 trở lên");
+  if(r.kind==="range"){
+    field(grid,r,"minimum","Ít nhất bao nhiêu "+label+"?","Từ 0 trở lên");
+    field(grid,r,"maximum","Nhiều nhất bao nhiêu "+label+"?","Bỏ trống nếu chưa có cận trên");
+  }
+  el(grid,"div","“Không muộn hơn” cho phép cùng mốc. Khoảng cách tính từ A tới B. Chỉ nhập cận trên thì thời gian tối thiểu là 0. Bỏ cả hai cận thì liên kết còn là nháp.","wide hint");
+  provenance(grid,r,false);
+}
+function section(view,key){
+  const isRecord=key==="records",items=book[key], what=isRecord?"tư liệu":"liên kết";
+  if(!isRecord&&book.records.length<2) {
+    const info=el(view,"div",null,"note");
+    el(info,"p","Cần hai tư liệu để nối với nhau. Bạn cũng có thể bỏ qua phần này.");
+    btn(info,"＋ Thêm tư liệu",()=>add("records"));
+  }
+  const choices=el(view,"div",null,"switcher");
+  items.forEach((x,i)=>{
+    const b=btn(choices,x.id+" · "+(clean(isRecord?x.title:x.kind?kinds[x.kind]:"").slice(0,24)||"Nháp"),()=>{active[key]=i;jump(page)});
+    b.setAttribute("aria-pressed",String(active[key]===i));
+  });
+  if(isRecord||book.records.length>=2)btn(choices,"＋ Thêm "+what,()=>add(key),"add");
+  if(!items.length)return;
+  const r=items[active[key]], card=el(view,"section",null,"card"),bar=el(card,"div",null,"bar");
+  el(bar,"b",(isRecord?"Tư liệu ":"Liên kết ")+r.id);btn(bar,"Xoá mục",()=>drop(key,r),"danger");
+  const grid=el(card,"div",null,"grid");
+  if(isRecord)recordFields(grid,r);else linkFields(grid,r);
+  btn(el(card,"div",null,"row"),"＋ Thêm "+what,()=>add(key)).style.marginTop="18px";
+}
+function checkSource(card,all){
+  if(all.some(x=>x.format==="media"))el(card,"p","Phiếu chỉ lưu siêu dữ liệu. Dùng neo timeline với --doi-chieu và tệp gốc trên máy để kiểm tra lại giờ, tọa độ và mã SHA-256.","hint");
+  const sources=[...new Set(all.filter(x=>x.format!=="media").map(x=>clean(x.source)).filter(Boolean))];
+  if(!sources.length)return;
+  const panel=el(card,"details",null,"item");
+  el(panel,"summary","So nguyên văn với tệp gốc trên máy").style.cursor="pointer";
+  el(panel,"p","Chỉ áp dụng với vị trí dạng L21 (dòng 21). Chọn đúng bản văn UTF-8. Tệp gốc không được đưa vào phiếu.","hint");
+  const label=el(panel,"label","Tên nguồn muốn so","field");
+  const sel=el(label,"select");
+  for(const src of sources)sel.add(new Option(src,src));
+  const file=el(panel,"input");file.type="file";file.accept=".txt,.wikitext,.md,text/plain";file.hidden=true;
+  const result=el(panel,"div");result.setAttribute("role","status");
+  sel.onchange=()=>result.replaceChildren();
+  btn(panel,"Chọn tệp văn bản",()=>file.click()).style.marginTop="14px";
+  file.onchange=async()=>{
+    const chosen=file.files[0],src=sel.value;file.value="";
+    if(!chosen)return;
+    try{
+      if(chosen.size>16000000)throw Error("Tệp vượt 16 MB.");
+      const text=new TextDecoder("utf-8",{fatal:true}).decode(await chosen.arrayBuffer());
+      if(src!==sel.value||!panel.isConnected)return;
+      checkedFiles.set(src,{name:chosen.name,text});
+      render();
+    }catch(e){result.textContent="Không đọc được bản văn. "+e.message}
+  };
+}
+function drawJourney(card,data){
+  const initial=journey(book,data);
+  if(!initial)return;
+  const panel=el(card,"section",null,"route-panel");
+  el(panel,"h2","Kiểm tra khả năng di chuyển");
+  const settings=el(panel,"div"),results=el(panel,"div");
+  results.setAttribute("aria-live","polite");
+  if(unitOf(book)==="minute"){
+    field(settings,book,"speed","Tốc độ tối đa (km/h)","Bỏ trống",{update:()=>show(journey(book,data))});
+  }
+  function show(plan){
+    results.replaceChildren();
+    if(plan.issue){el(results,"div","Chưa đủ dữ kiện · "+plan.issue,"warn");return}
+    el(results,"p",plan.depart+" → "+plan.arrive+" · Chênh lệch hai cận ngoài "+plan.available+" phút. Thử riêng từng điểm.","hint");
+    const labels={possible:"Chưa bị loại",ruled_out:"Không kịp theo giả định",unknown:"Chưa đủ dữ kiện"};
+    for(const test of plan.tests){
+      const row=data.records.find(x=>x.id===test.via);
+      const item=el(results,"div",null,"route-case "+test.status);
+      const bar=el(item,"div",null,"bar");
+      el(bar,"b",test.via?"Qua "+test.via+" · "+(row?.place||row?.title||"Chưa rõ địa điểm"):"Chỉ hai đầu");
+      el(bar,"strong",labels[test.status]);
+      if(test.minimum!=null){
+        el(item,"div","Cần ít nhất "+test.minimum+" phút"+(row?" · gồm "+(clean(row.stay)||"0")+" phút dừng":""));
+        if(plan.available>0){
+          const track=el(item,"div",null,"rangebar");
+          track.setAttribute("aria-hidden","true");
+          el(track,"span").style.width=Math.min(100,test.minimum*100/plan.available)+"%";
+        }
+      }
+      if(test.low!=null)el(item,"b","Có thể có mặt · "+period([test.low,test.high],"minute"));
+      if(test.reason)el(item,"div",test.reason);
+      el(item,"small","Căn cứ · "+test.refs.join(", "));
+    }
+    el(results,"p","Mỗi thanh so thời gian tối thiểu với chênh lệch hai cận ngoài. Khoảng cách tính trên mặt cầu, đã trừ sai số. Chưa kiểm đường thực hoặc xác nhận đã ghé.","hint");
+  }
+  show(initial);
+}
+function drawTimeline(card,data){
+  const {bounds,notices,proof}=inspect(data), unit=unitOf(data);
+  for(const n of notices)el(card,"div",n,"warn");
+  if(!data.records.length){
+    el(card,"p","Chưa có mốc đủ căn cứ. Bổ sung nguồn, vị trí, trích dẫn và cách kiểm tra cho từng mốc.","note");
+    return;
+  }
+  const start=point(book.start,unit),end=point(book.end,unit);
+  const valid=![start,end].some(Number.isNaN)&&!(start!=null&&end!=null&&start>end);
+  if(!valid)el(card,"div","Phạm vi tìm đoạn trống chưa hợp lệ. "+formatOf(unit),"warn");
+  const order=r=>{const w=bounds.get(r.id);return w?.[0]??w?.[1]??Infinity};
+  const list=[...data.records].sort((a,b)=>order(a)-order(b)||a.id.localeCompare(b.id));
+  const finite=[...bounds.values()].flat().filter(t=>t!=null).map(ordinal);
+  const left=Math.min(...finite),right=Math.max(...finite);
+  const track=el(card,"div",null,"track");
+  for(const x of list){
+    const w=bounds.get(x.id);
+    const changed=w&&(w[0]!==point(x.low,unit)||w[1]!==point(x.high,unit));
+    const badge=!w?"Cần duyệt":data.legacy?"Thử giả định":x.scenario?"Giả thuyết":changed?(data.name?"Suy ra trong phương án":"Suy từ ràng buộc"):x.format==="log"?"Theo nhật ký":x.format==="media"?"Theo siêu dữ liệu":"Mốc đã đối chiếu";
+    const tick=el(track,"div",null,"tick"+(data.legacy||!w||x.scenario||changed?" possible":""));
+    el(tick,"b",period(w,unit));
+    el(tick,"div",[x.id,x.track,x.person,x.title||"Chưa đặt tên",x.place].filter(Boolean).join(" · "));
+    if(w&&w.every(t=>t!=null)&&right>left){
+      const bar=el(tick,"div",null,"rangebar"),fill=el(bar,"span");
+      fill.style.left="calc("+((ordinal(w[0])-left)/(right-left)*100)+"% - 3px)";
+      fill.style.width="calc("+((ordinal(w[1])-ordinal(w[0]))/(right-left)*100)+"% + 6px)";
+    }
+    el(tick,"small",badge+" · "+[...(proof.get(x.id)||[x.id])].join(", ")+(x.basis?" · dựa trên "+x.basis:""));
+  }
+  const bounded=list.filter(x=>bounds.get(x.id)?.every(t=>t!=null));
+  if(bounded.some(x=>{const w=bounds.get(x.id);return w[0]!==w[1]})){
+    const box=el(card,"details",null,"item");
+    el(box,"summary","Hai cách xếp các mốc đã có đủ hai cận");
+    for(const side of [0,1]){
+      el(box,"b",side?"Xếp muộn nhất":"Xếp sớm nhất");
+      const points=bounded.map(x=>[bounds.get(x.id)[side],x.id]).sort((a,b)=>a[0]-b[0]);
+      el(box,"p",points.map(([t,id])=>id+" "+stamp(t,unit)).join(" → "));
+    }
+    el(box,"small","Hai ví dụ cùng thỏa các giới hạn trong nhóm không mâu thuẫn. Chưa xếp hạng xác suất.");
+  }
+  const gaps=valid?holes(bounds,start,end):[];
+  if(gaps.length)el(card,"h2","Đoạn chưa có mốc chính xác");
+  for(const [a,b] of gaps){
+    const maybe=[...bounds].filter(([,w])=>w.some(t=>t!=null)&&(w[0]==null||w[0]<=b)&&(w[1]==null||w[1]>=a));
+    el(card,"div",period([a,b],unit)+(maybe.length?" · có thể có "+maybe.map(([k])=>k).join(", "):""),"item");
+  }
+  if(data.name)for(const x of [...data.records,...data.links].filter(x=>clean(x.scenario))){
+    el(card,"div",x.id+" · "+(x.note||x.title||"Giả định")+" · dựa trên "+x.basis,"note");
+  }
+}
+function suggest(card,base){
+  const target=clean(book.target);
+  if(!target)return;
+  const {proposals,issues,current}=byAnalogy(book,base);
+  const box=el(card,"section",null,"timeline-preview");
+  el(box,"h2",target+" · Đoạn cần dựng");
+  if(!proposals.length)el(box,"p","Chưa có chuỗi phù hợp để đề xuất thêm sự kiện.","note");
+  else el(box,"p","Các lượt chưa được xếp hạng. Mốc ước tính giả sử các bước giữ cùng tỷ lệ thời gian như trong lượt bạn chọn.","hint");
+  const choices=el(box,"div",null,"switcher"),output=el(box,"div");
+  output.setAttribute("aria-live","polite");
+  const anchors=new Map(base.records.map(x=>[x.id,x])), dates=inspect(base).bounds;
+  const buttons=[null,...proposals].map((p,i)=>btn(choices,p?"Theo "+p.track:"Mốc gốc",()=>show(i)));
+  function show(i){
+    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    output.replaceChildren();
+    const selected=proposals[i-1],track=el(output,"div",null,"track");
+    for(const id of current){
+      const x=anchors.get(id),point=el(track,"div",null,"tick");
+      el(point,"b",period(dates.get(id),base.unit));
+      el(point,"div",x.stage+" · "+id);
+      el(point,"small",[x.source,x.locator].filter(Boolean).join(" · "));
+      for(const step of selected?.steps||[]){
+        if(step.left!==id)continue;
+        const guess=el(track,"div",null,"tick possible");
+        el(guess,"b","Có thể có bước “"+step.stage+"”");
+        el(guess,"div","Nếu đúng trình tự · "+period([step.low,step.high],base.unit));
+        if(step.estimate!==null)el(guess,"div","Ước tính theo tỷ lệ · "+stamp(step.estimate,base.unit));
+        const detail=el(guess,"details");
+        el(detail,"summary","Xem căn cứ · "+step.refs.join(", "));
+        for(const code of step.refs){
+          const r=anchors.get(code)||base.links.find(l=>l.id===code);
+          if(r)el(detail,"small",[code,r.source,r.locator,r.quote].join(" · "));
+        }
+      }
+    }
+    if(selected)el(output,"small","Các bước gợi ý chỉ thuộc giả thuyết này. Chưa có bằng chứng trực tiếp cho thấy chúng xảy ra trong "+target+".");
+  }
+  show(proposals.length?1:0);
+  if(issues.length){
+    const detail=el(box,"details");detail.open=!proposals.length;
+    el(detail,"summary","Vì sao không ghép được một số lượt?");
+    for(const issue of issues)el(detail,"p",issue);
+  }
+}
+function drawFocus(card,views,code,unit){
+  const profile=focusProfile(views,code);
+  if(!profile){
+    el(card,"p","Mốc cần dựng · "+code+" chưa có trong khung gốc hoặc thuộc nhóm mâu thuẫn.","warn");
+    return;
+  }
+  const box=el(card,"section",null,"focus-box");
+  el(box,"div","Mốc cần dựng","eyebrow");
+  el(box,"h2",titleOf(views[0].records.find(r=>r.id===code)));
+  function line(name,w,refs){
+    const row=el(box,"div",null,"focus-row");
+    el(row,"b",name);
+    const detail=el(row,"div",w?period(w,unit):"Tạm bỏ · xem mâu thuẫn hoặc dữ liệu cần duyệt");
+    if(w&&refs?.length)el(detail,"small","Căn cứ · "+refs.join(", "));
+  }
+  line("Khung gốc",profile.base);
+  for(const t of profile.trials)line(t.name,t.window,t.refs);
+  if(profile.periods.length){
+    el(box,"div","Nếu một trong các phương án nhất quán đúng","focus-result");
+    el(box,"p",profile.periods.map(w=>period(w,unit)).join(" hoặc "));
+    el(box,"p","Chỉ xét quan hệ thời gian của các phương án đã dựng. Có thể còn cách giải thích khác.","hint");
+  }
+}
+function sourceTrial(card,all){
+  const groups=new Map();
+  for(const row of all){
+    const name=clean(row.source);
+    if(!name)continue;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(row.id);
+  }
+  for(const name of omittedSources)if(!groups.has(name))omittedSources.delete(name);
+  if(groups.size<2&&!omittedSources.size)return;
+  const box=el(card,"details",null,"item source-test");
+  box.open=omittedSources.size>0;
+  el(box,"summary","Thử tạm bỏ nguồn"+(omittedSources.size?" · đang bỏ "+omittedSources.size:"")).style.cursor="pointer";
+  el(box,"p","Chọn một nguồn để tính lại. Chỉ các mục trùng tên nguồn và giả thuyết phụ thuộc bị rút. Lưu JSON vẫn giữ toàn bộ tư liệu.","hint");
+  for(const [name,ids] of groups){
+    const removed=omittedSources.has(name);
+    const button=btn(box,"",()=>{
+      if(removed)omittedSources.delete(name);else omittedSources.add(name);
+      render();
+    });
+    button.setAttribute("aria-pressed",String(removed));
+    el(button,"span",name+" · "+ids.join(", "));
+    el(button,"small",removed?"Khôi phục":"Tạm bỏ");
+  }
+  if(omittedSources.size)btn(box,"Khôi phục tất cả",()=>{omittedSources.clear();render()});
+}
+function review(view){
+  const all=[...book.records,...book.links];
+  const excluded=new Set();
+  for(const [src,file] of checkedFiles){
+    file.checks=compareText(all,src,file.text);
+    for(const [id,status] of file.checks)if(status!=="Khớp")excluded.add(id);
+  }
+  const card=el(view,"section",null,"card");
+  el(card,"h2",clean(book.title)||"Phiếu chưa đặt tên");
+  for(const k of topKeys.slice(1))if(clean(book[k])){
+    const line=el(card,"div",null,"item");
+    el(line,"b",({question:"Câu hỏi",hypothesis:"Giả thuyết",limits:"Điều có thể bác bỏ",notes:"Ghi chú"})[k]);el(line,"p",book[k]);
+  }
+  if(!book.records.length)el(card,"p","Chưa có tư liệu. Bạn vẫn có thể lưu phiếu trống.","note");
+  sourceTrial(card,all);
+  const withdrawn=all.filter(x=>omittedSources.has(clean(x.source))).map(x=>x.id);
+  const blocked=new Set([...excluded,...withdrawn]);
+  const {views,issues,drafts}=scenarios(book,blocked),u=unitOf(book);
+  if(withdrawn.length)el(card,"p","Đang tạm bỏ · "+withdrawn.join(", ")+". Phiếu gốc vẫn được giữ nguyên.","warn");
+  suggest(card,views[0]);
+  const legacy=u==="year"&&all.length&&!all.some(x=>clean(x.scenario)||clean(x.verification));
+  if(legacy){
+    const records=book.records.filter(r=>!blocked.has(r.id));
+    const ids=new Set(records.map(r=>r.id));
+    const links=book.links.filter(l=>!blocked.has(l.id)&&ids.has(l.from)&&ids.has(l.to));
+    views.push({...book,records,links,name:"Thử mọi giả định",legacy:true});
+  }
+  if(clean(book.focus))drawFocus(card,views,clean(book.focus),u);
+  const hint=distinguish(views);
+  if(hint&&hint.x.id!==clean(book.focus)){
+    const box=el(card,"div",null,"note");
+    el(box,"b","Mốc giúp phân biệt · "+titleOf(hint.x)+" xảy ra khi nào?");
+    for(const s of [hint.first,hint.last])el(box,"div",s.name+" · "+period(s.w,u));
+  }
+  if(excluded.size)el(card,"div","Đã loại khỏi khung đã kiểm tra vì chưa khớp bản văn · "+[...excluded].join(", "),"warn");
+  const choices=el(card,"div",null,"switcher"),output=el(card,"div");
+  output.setAttribute("aria-live","polite");
+  const baseLabel=book.records.some(x=>x.format)?"Mốc theo nguồn":"Bằng chứng đã kiểm tra";
+  const buttons=views.map((data,i)=>btn(choices,data.name||baseLabel,()=>choose(i)));
+  function choose(i){
+    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    output.replaceChildren();
+    const data=views[i];
+    if(data.legacy)el(output,"p","Phiếu chưa có cách kiểm tra. Các mốc dưới đây chỉ dùng để thử giả định.","warn");
+    else if(data.name)el(output,"p","Nếu đúng theo giả định “"+data.name+"”","note");
+    if(!data.legacy)drawJourney(output,data);
+    drawTimeline(output,data);
+  }
+  choose(legacy&&!excluded.size?1:0);
+  const pending=drafts.filter(k=>!blocked.has(k));
+  if(pending.length)el(card,"p","Chưa dùng trong khung đã kiểm tra · "+pending.join(", ")+". Cần nguồn, vị trí, trích dẫn, cách kiểm tra và đủ hai đầu liên kết.","warn");
+  for(const issue of issues)el(card,"p",issue,"warn");
+  const groups=new Map();
+  for(const x of all){
+    const key=(clean(x.family)||clean(x.source)).toLowerCase();
+    if(!key)continue;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(x.id);
+  }
+  for(const codes of groups.values())if(codes.length>1)el(card,"div","Chung nguồn hoặc nhóm gốc · "+codes.join(", ")+". Chưa coi là độc lập.","note");
+  for(const l of book.links)if(l.kind==="copy"&&l.from&&l.to)el(card,"div",l.id+" · "+l.from+" chép từ "+l.to+". Kiểm tra sự phụ thuộc trước khi dùng hai bản làm căn cứ.","note");
+  checkSource(card,all);
+  for(const [src,{name,checks}] of checkedFiles){
+    const box=el(card,"div",null,"item");
+    el(box,"b",src+" · "+name+" · Khớp "+checks.filter(x=>x[1]==="Khớp").length+"/"+checks.length);
+    for(const [id,mark] of checks)el(box,"div",id+" · "+mark,mark==="Khớp"?"":"warn");
+    el(box,"small","Tệp chỉ nằm trong bộ nhớ của trang. Neo so lại khi bạn sửa phiếu. Mở lại JSON cần chọn lại tệp.");
+    btn(box,"Bỏ đối chiếu tệp",()=>{checkedFiles.delete(src);render()});
+  }
+  if(book.records.length)el(card,"h2","Tất cả tư liệu và bản nháp");
+  const names=new Map(book.records.map(m=>[m.id,titleOf(m)]));
+  for(const key of sets){
+    if(key==="links"&&book.links.length)el(card,"h2","Các mối liên hệ");
+    book[key].forEach((x,i)=>{
+      const item=el(card,"div",null,"item");
+      if(key==="records"){
+        el(item,"b",titleOf(x));
+        el(item,"small",[x.track,x.stage,x.person,x.kind,x.place,x.context,x.method,x.cycle,x.low||x.high?"Mốc đã nhập "+(x.low||"?")+" – "+(x.high||"?"):""].filter(Boolean).join(" · "));
+      }else{
+        const k=x.kind==="gap"&&clean(x.gap)?"Sớm hơn "+x.gap+" "+units[u]:
+          x.kind==="range"?"Sớm hơn "+(clean(x.minimum)||"0")+" – "+(clean(x.maximum)||"?")+" "+units[u]:relationNames(u)[x.kind]||"Chưa chọn";
+        el(item,"b",x.id+" · "+(names.get(x.from)||"?")+" → "+k+" → "+(names.get(x.to)||"?"));
+      }
+      if(x.quote)el(item,"p",x.quote);
+      el(item,"small",[x.source,x.locator,x.family].filter(Boolean).join(" · "));
+      if(x.verification)el(item,"small","Cách kiểm tra · "+x.verification);
+      if(x.scenario)el(item,"small","Phương án · "+x.scenario+" · căn cứ "+(x.basis||"?"));
+      if(x.note)el(item,"p",x.note);
+      btn(item,"Xem / sửa "+x.id,()=>{active[key]=i;jump(key==="records"?1:2)});
+    });
+  }
+  el(card,"p","Cách kiểm tra do người nhập ghi. Neo chưa tự xác thực nguồn. Đoạn trống vẫn có thể có sự kiện.","hint");
+  btn(card,"In / lưu PDF",()=>window.print());
+}
+function render(){
+  const nav=$("nav"), view=$("view");nav.replaceChildren();view.replaceChildren();
+  names.forEach((n,i)=>{
+    const b=btn(nav,"",()=>jump(i));
+    el(b,"span","0"+(i+1));el(b,"div",n);
+    if(i===1||i===2)el(b,"small",book[sets[i-1]].length);
+    if(page===i)b.setAttribute("aria-current","step");
+  });
+  el(view,"div","Phần 0"+(page+1)+" / 04   ·   "+names[page],"eyebrow");
+  el(view,"h1",heads[page]);el(view,"p",intros[page],"lead");
+  if(page===0)init(view);else if(page===3)review(view);else section(view,sets[page-1]);
+  const moves=el(view,"div",null,"actions");
+  if(page>0)btn(moves,"← Quay lại",()=>jump(page-1));
+  else btn(moves,"Xem dòng thời gian",()=>jump(3));
+  if(page<3)btn(moves,names[page+1]+" →",()=>jump(page+1),"primary");
+  else btn(moves,"Lưu phiếu JSON",save,"primary");
+  el(view,"footer","Không bắt buộc điền đủ. Phiếu chỉ nằm trong trang đang mở cho tới khi bạn lưu tệp JSON. Có thể mở lại tệp để bổ sung.");
+}
+function replaceBook(next,step,label){
+  validate(next);
+  if(dirty&&!confirm("Thay phiếu chưa lưu bằng phiếu khác?"))return;
+  checkedFiles.clear();omittedSources.clear();book=next;active={records:0,links:0};change(false);jump(step);message(label);
+  return true;
+}
+function save(){
+  const file=new Blob([JSON.stringify(book,null,2)+"\n"],{type:"application/json"});
+  const url=URL.createObjectURL(file);
+  const a=document.createElement("a");a.href=url;a.download="phieu-neo.json";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  change(false);$("state").textContent="Đã yêu cầu lưu";
+  message("Đã yêu cầu tải phieu-neo.json. Kiểm tra tệp đã tải trước khi đóng phiếu.");
+}
+$("save").onclick=save;
+$("river").onclick=()=>replaceBook(JSON.parse($("river-sample").textContent),3,"Chọn Theo hành trạng, Theo Toàn thư hoặc Kiểm tra đồng thời. Ngày 16/4 trên phiếu là 9/4 theo lịch Julius.");
+$("history").onclick=()=>replaceBook(JSON.parse($("history-sample").textContent),3,"Ba cách đọc nguồn và một phép thử mâu thuẫn. Chọn từng phương án để xem các mốc và căn cứ.");
+$("movement").onclick=()=>replaceBook(JSON.parse($("movement-sample").textContent),3,"Mẫu mô phỏng. Đổi tốc độ 30 thành 20 hoặc 45 km/h để kiểm tra từng điểm.");
+$("warehouse").onclick=()=>replaceBook(JSON.parse($("warehouse-sample").textContent),3,"Mẫu giả lập. Chuyển giữa Mốc gốc, Theo H01 và Theo H02 để xem hai cách dựng H03.");
+$("parcel").onclick=()=>replaceBook(JSON.parse($("parcel-sample").textContent),3,"Dữ liệu mô phỏng. Chọn từng phương án để xem thời điểm rời A và đến B thay đổi.");
+$("example").onclick=()=>replaceBook(JSON.parse($("sample").textContent),3,"Đang xem hồ sơ ví dụ. Có thể sửa từng mục để thử giả thuyết khác.");
+$("layers").onclick=()=>replaceBook(JSON.parse($("layers-sample").textContent),3,"Ví dụ khảo cổ giả lập. Thử đổi L1 thành “Có liên hệ với” và kiểm tra cận sớm nhất của M2.");
+$("clear").onclick=()=>replaceBook(empty(),0,"Phiếu mới. Bạn có thể bắt đầu ở bất kỳ phần nào.");
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  try{
+    if(file.size>8000000)throw Error("Tệp quá lớn để mở trong trang này.");
+    replaceBook(JSON.parse(await file.text()),0,"Đã mở "+file.name+".");
+  }catch(error){message("Không mở được phiếu. "+error.message,true)}
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+render();
+</script>
+</html>

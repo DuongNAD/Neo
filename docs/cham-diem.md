@@ -1,12 +1,16 @@
 # Cách chấm điểm
 
+**Chấm nhận định khi chưa có đáp án.** Dùng [hai thang 100](thang-diem-100.md) và [đề chấm độc lập](de-bai-ai-neo.md). Xem [lượt mẫu Bạch Đằng](ket-qua-cham-1288.md). Phần dưới đánh giá kết quả bằng đáp án có sẵn.
+
+**Cập nhật ngày 26/12/2026.** [Thử hỏi một câu](hoi-mot-cau.md) đo thay đổi thứ hạng và các lần đoán sai dù đạt 80% trên hai đợt giả lập, mỗi đợt 800 chuyến. [Đợt trước](kiem-dinh-2026-12-26.md) đo độ tin ở từng ngưỡng và đối chiếu 100 sự việc từ sáu chuyến đã có bảng điểm. [Đợt đầu](kiem-dinh.md) ghi riêng bốn hồ sơ mù đầu tiên. Các bảng dưới đây giữ theo phiên bản khi đo. Xem [quy trình thử mù](thu-mu.md) để chấm chuyến mới.
+
 Một câu trả lời nghe hợp lý chưa chắc đúng. Neo được chấm trên những vụ đã biết đáp án, theo ba bậc từ dễ làm đến khó làm nhất.
 
 | Bậc | Đáp án từ đâu | Cho biết gì | Tình trạng |
 |---|---|---|---|
 | 1. Chuyến đi giả lập | Máy tạo ra | Phép tính có chạy đúng, xác suất có đáng tin không | Đã chạy 400 chuyến mỗi kiểu |
-| 2. Chuyến đi thật | Người đi xác nhận | Máy có dùng được ngoài đời không | 2 chuyến do người đi xác nhận, 9 chuyến và 8 chuyện ngắn lấy từ blog. Chưa đủ để kết luận |
-| 3. [Bộ thử Toàn thư](toan-thu.md) | Sử liệu | Lõi suy luận có dùng được cho câu hỏi khác không | Chưa chạy |
+| 2. Chuyến đi thật | Người đi xác nhận | Máy có dùng được ngoài đời không | 2 chuyến do người đi xác nhận, đều đã dùng để chỉnh; 9 chuyến và 8 chuyện ngắn lấy từ blog. Chưa đủ để kết luận, chưa có tập chấm riêng |
+| 3. [Bộ thử Toàn thư](toan-thu.md) | Sử liệu | Dữ kiện có đủ để suy năm và có mâu thuẫn không? | Đã kiểm tra tách dữ kiện và [thử che năm trên tiêu đề](toan-thu.md#thử-trên-tiêu-đề-ngày-26122026), chưa chấm mù trên quan hệ do người đọc gán |
 
 ## Bậc 1: chuyến đi giả lập
 
@@ -80,14 +84,14 @@ Khi chỉ có ít manh mối, một câu sai làm hại rất nhiều. Ngưỡng
 
 ## Bậc 2: chuyến đi thật
 
-Đây là phép thử quyết định, và cần người dùng làm:
+Phép thử quyết định cần người đi xác nhận. [Quy trình thử mù](thu-mu.md) mô tả cách tách đầu vào, đáp án và kho nguồn.
 
 1. Ghi 20 chuyến đi đã biết chắc nơi đến, càng nhiều kiểu càng tốt: núi, biển, thị trấn, gần, xa.
 2. Với mỗi chuyến, viết lời kể **trước khi** xem lại ảnh hay bản đồ, để giữ nguyên chỗ nhớ sai.
-3. Viết đáp án cùng diễn biến thật vào một file để **ngoài** thư mục vụ việc. Chỉ khi máy đã trả lời mới tách nó thành từng sự việc trong `dap_an.toml` để `neo grade` chấm.
+3. Tách diễn biến thật thành từng sự việc trong [mẫu đáp án](../examples/dap_an_mau.toml) và giữ **ngoài** thư mục vụ việc. Sau khi lưu dự đoán, chép bản đã khoá vào `dap_an.toml` ở thư mục để chấm.
 4. Dùng 10 chuyến để chỉnh các con số, 10 chuyến còn lại chỉ để chấm, và chỉ chấm một lần.
 
-Chấm bốn thứ: nơi đến, các mốc giờ, nguyên nhân, và những chỗ máy khẳng định sai.
+Chấm riêng nơi đến, các mốc giờ, nguyên nhân và những chỗ máy khẳng định sai.
 
 ### Vụ đầu tiên: Ba Vì
 
@@ -153,7 +157,7 @@ Khi đọc các con số này:
 | không nhắc | 0 | |
 | nói trái | 0 | Khẳng định điều ngược lại |
 
-Mỗi mức phải kèm một câu có thật trong báo cáo, mã nguồn kiểm câu đó. Bộ chấm cũng đếm riêng số câu trái sự thật.
+Các mức có nêu hoặc nói trái phải kèm đoạn trích có thật trong báo cáo. Mã nguồn chuyển phiếu thiếu căn cứ sang “không nhắc”. Bộ chấm cũng đếm riêng số câu trái sự thật.
 
 Vụ Ba Vì có 16 sự việc. Máy không được xem lời kể thật ở lượt nào trong bảng. Các bản cũ đã được chấm lại bằng chín người, nên số có khác lần công bố trước (44%, 62%, 66%, 75%, 59%):
 
@@ -366,13 +370,13 @@ Phép so này có lợi cho phần tính toán, vì chuyến giả lập đượ
 
 ### Cài câu bịa vào vụ này
 
-Cài 11 câu bịa vào vụ này bằng `neo stress`, Ba Vì vẫn đứng đầu cả 11 lần và máy chỉ ra được 7 câu. Lần nào máy cũng nghi oan câu "nhiều sương mù", vì số liệu thời tiết hôm đó không có sương.
+Kết quả lịch sử của ví dụ Ba Vì với `neo stress` là giữ đúng 11/11 và bắt 7/11 câu bịa. [Đo lại ở bản `4657ff7`](kiem-dinh.md#khi-manh-mối-sai) vẫn giữ đúng 11/11 nhưng bắt 5/11. Cả hai lần đo đều nghi câu “nhiều sương mù” trong mọi biến thể.
 
 ## Mốc kiểm tra
 
 | Mốc | Điều kiện |
 |---|---|
-| 1 | Trên 10 chuyến thật để chấm: ít nhất 5 chuyến có nơi đúng trong 3 kịch bản đầu, và ít nhất 7 chuyến có nơi đúng trong nhóm 80% |
+| 1 | Trên 10 chuyến thật để chấm, ít nhất 5 chuyến có đích đúng trong 3 nơi đầu của bảng nơi xa nhất và ít nhất 7 chuyến có đích đúng trong nhóm 80% |
 | 2 | Trên cùng 10 chuyến: ít nhất 70% mốc giờ thật nằm trong khoảng máy đưa ra, và không quá 1 trong 10 điều máy ghi là đã biết bị người đi bác bỏ |
 
 Mười chuyến là ít, nên chỉ đủ để phát hiện máy sai nặng. Các ngưỡng này là ước lượng ban đầu.

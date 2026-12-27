@@ -96,7 +96,7 @@ Cả bốn bộ manh mối và mã băm phần báo cáo khớp hồ sơ. Chạy
 
 ## Các rủi ro cần xử lý trước lượt thử mới
 
-Bảng dưới là kết quả đọc mã và thử bằng dữ liệu giả. Không thay đổi hành vi của `src/` trong đợt kiểm định.
+Bảng dưới ghi các rủi ro tại `4657ff7` trước đợt sửa ngày 26/12. Xem [những thay đổi đã kiểm tra](kiem-dinh-2026-12-26.md#những-gì-đã-sửa-trên-main) để phân biệt lỗi cũ với các giới hạn còn lại.
 
 | Ưu tiên | Phát hiện có thể kiểm lại | Cách xử lý và tiêu chí kiểm |
 |---|---|---|

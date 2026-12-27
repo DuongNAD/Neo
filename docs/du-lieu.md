@@ -10,12 +10,12 @@ Các nguồn dưới đây không cần khoá API. Dữ liệu tải về nằm 
 | `spots.csv` trong repo | 48 điểm du lịch chọn tay, trong đó 18 điểm đi trong ngày quanh Hà Nội mới thêm | Toạ độ gần đúng, độ cao theo mô hình địa hình |
 | `tickets.csv` trong repo | Giá vé người lớn của Ba Vì, Tam Đảo, Yên Tử, kèm nguồn và ngày; chỉ `neo solve` dùng | Chép tay từ các trang web, có thể đã đổi |
 | Trang web bất kỳ do AI tìm | Giá vé, mô tả từng nơi; chỉ `neo investigate` dùng | Báo cáo chỉ ghi câu trích ngắn kèm địa chỉ. Chữ trên trang được giữ trong `ho_so/` trên máy để chạy lại |
-| [Open-Meteo](https://open-meteo.com/) | Nhiệt độ, độ ẩm, mưa, mây thấp, gió theo giờ | CC BY 4.0; bản miễn phí chỉ cho mục đích phi thương mại, dưới 10.000 lượt mỗi ngày |
+| [Open-Meteo](https://open-meteo.com/) | Nhiệt độ, độ ẩm, mưa, mây thấp, mã thời tiết theo giờ và tầm nhìn khi dùng nguồn gần đây | CC BY 4.0; bản miễn phí chỉ cho mục đích phi thương mại, dưới 10.000 lượt mỗi ngày |
 | [OSRM](http://project-osrm.org), máy chủ thử nghiệm | Quãng đường và thời gian lái xe | Dữ liệu OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/); [không được dùng quá mức](https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy) |
 | [OpenStreetMap](https://www.openstreetmap.org/) qua [Overpass](https://overpass-api.de/) | Sơ đồ bên trong nơi đến: bãi xe, hàng ăn, đền chùa, đỉnh núi, lối đi, bậc thang | © những người đóng góp OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/); máy chủ công cộng hay bận nên Neo thử lại vài lần |
 | Ảnh bản đồ du lịch do bạn tự đặt vào `data/ban_do/<mã nơi>/` | Đối chiếu độ cao, tên khu với bản đồ mở | Bản quyền của người vẽ, nên chỉ giữ trên máy |
 
-Neo lưu lại mọi kết quả tra được. Chạy lại một vụ từ hồ sơ thì không cần gọi mạng.
+Neo lưu kết quả để dùng lại. Thời tiết ngày hiện tại chưa được lưu vì ngày chưa trọn. Khi thiếu dữ liệu, `neo replay` có thể dừng, xem [điều kiện tái hiện](kiem-dinh.md#có-tái-hiện-được-không).
 
 ### Chỗ còn yếu
 
@@ -45,6 +45,8 @@ Neo đọc giờ và vị trí trong JPEG, HEIC, MP4 và MOV ngay trên máy. �
 Repo không chứa văn bản *Toàn thư* hay dữ liệu VHE. Lỗi tìm thấy trong các nguồn này nằm ở [Bộ thử Toàn thư](toan-thu.md).
 
 ## Dự án liên quan
+
+[Phần nghiên cứu bổ sung](nghien-cuu.md) đối chiếu số liệu tuyến đi, kỹ thuật gợi nhớ, cách đo độ tin và chất lượng trích dẫn.
 
 Chưa tìm thấy dự án nào đi từ vài manh mối rời tới nhiều kịch bản có xác suất như Neo. Phần tìm mới khoảng mười lăm lượt, nên kết luận còn tạm. Neo tham khảo ý tưởng, không chép mã nguồn của dự án nào.
 

@@ -47,12 +47,25 @@ def run_lies(seed):
 def summarize_lies(results):
     found = {"chuyến": [], "nghi oan": []}
     for result in results:
-        for key in found:
-            found[key].extend(result[key])
+        for key, items in found.items():
+            items.extend(result[key])
     print(simulate.report_lies(found))
     for key in ("trước", "sau", "bắt được"):
         print(f"{key} {sum(row[key] for row in found['chuyến'])}/{len(found['chuyến'])}")
     print(f"Bị nghi trước khi cài {sum(found['nghi oan'])}/{len(found['nghi oan'])} manh mối")
+
+
+def selection(full, removed, threshold):
+    """Đếm trên cùng chuyến. Chỉ trả lời khi điểm hạng nhất đạt ngưỡng ở lần đang xét."""
+    kept = errors = missing = new = 0
+    for a, b in zip(full, removed, strict=True):
+        answer = a["p1"] >= threshold
+        after = b["p1"] >= threshold
+        kept += answer
+        errors += answer and not a["top1"]
+        missing += after
+        new += after and not answer
+    return kept, errors, missing, new
 
 
 def summary(rows):
@@ -68,9 +81,11 @@ def summary(rows):
     for name in (FULL, WITHOUT):
         items = rows[name]
         print(f"{name}, đầu bảng trung bình {mean(r['p1'] for r in items):.2%}")
-        for t in (0.5, 0.8, 0.95):
-            kept = [r for r in items if r["p1"] >= t]
-            print(f"  từ {t:.0%}, {len(kept)} lượt, đúng {sum(r['top1'] for r in kept)}")
+    print("Ngưỡng | trả lời khi đủ đích | sai trong số đã trả lời | vẫn trả lời khi gỡ đích | mới vượt ngưỡng sau khi gỡ")
+    for t in (0.0, 0.5, 0.8, 0.95):
+        kept, errors, missing, new = selection(full, rows[WITHOUT], t)
+        risk = f"{errors}/{kept}" if kept else "chưa đo được"
+        print(f"{t:.0%} | {kept}/{len(full)} | {risk} | {missing}/{len(full)} | {new}")
     print(f"Brier nhị phân cho hạng 1 đúng, có nơi thật {mean((r['p1'] - r['top1'])**2 for r in full):.5f}")
     print(f"Sau khi bỏ, hạng 1 còn trong 10 km {sum(r['km'] <= 10 for r in rows[WITHOUT])}/{len(full)}")
 
@@ -78,16 +93,19 @@ def summary(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
+    parser.add_argument("--seed-dau", type=int, default=1, help="giá trị đầu trong bốn seed liên tiếp")
     parser.add_argument("--cai-sai", action="store_true", help="chỉ thử cài một manh mối sai vào 400 chuyến")
     args = parser.parse_args()
+    seeds = range(args.seed_dau, args.seed_dau + 4)
+    print(f"Seed {seeds[0]} đến {seeds[-1]}")
     print(f"{len(places.load(LIST))} nơi, SHA-256 {hashlib.sha256(LIST.read_bytes()).hexdigest()}")
     print(f"Mã Neo {record.CODE}")
     series = [defaultdict(list), defaultdict(list)]
     with ProcessPoolExecutor(args.jobs) as workers:
         if args.cai_sai:
-            summarize_lies(workers.map(run_lies, range(1, 5)))
+            summarize_lies(workers.map(run_lies, seeds))
             return
-        for seed, result in enumerate(workers.map(run_seed, range(1, 5)), 1):
+        for seed, result in zip(seeds, workers.map(run_seed, seeds), strict=True):
             for group, tables in zip(series, result, strict=True):
                 for name, items in tables.items():
                     group[name].extend(items)

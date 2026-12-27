@@ -91,3 +91,76 @@ def test_same_trips_except_for_missing_destination(tmp_path, monkeypatch, even):
     assert not any(row["in80"] for row in result["bỏ nơi thật"])
     assert drawn[:4] == drawn[4:]
     assert seen == [(case, {truth}) for case, truth in drawn[:4]]
+
+
+def test_fifth_place_is_known_only_when_the_remainder_was_saved():
+    probs = dict(zip("ABCDEF", [.27, .20, .18, .13, .12, .10], strict=True))
+    short = dict(list(probs.items())[:4])
+    assert compare(probs, "E", True) == (False, False, True, 5)
+    assert compare(probs, "F", True) == (False, False, False, 5)
+    assert compare(short, "F") == (False, False, None, 4)
+    with pytest.raises(ValueError):
+        compare(short, "F", True)
+
+
+def test_every_five_percent_partition_agrees_with_integer_reference():
+    from itertools import accumulate
+
+    cases = truncated = 0
+    for n in range(5, 11):
+        # Chia 20 phần bằng nhau, mỗi nơi ít nhất một phần. Cắt sớm các nhánh dư.
+        def partitions(rest, count, limit):
+            if count == 1:
+                if 1 <= rest <= limit:
+                    yield [rest]
+                return
+            for first in range(min(rest-count+1, limit), (rest-1)//count, -1):
+                for tail in partitions(rest-first, count-1, first):
+                    yield [first, *tail]
+
+        for pieces in partitions(20, n, 20):
+            size = next(i for i, x in enumerate(accumulate(pieces), 1) if x >= 16)
+            probs = {str(i): x / 20 for i, x in enumerate(pieces)}
+            short = dict(list(probs.items())[:4])
+            cases += 1
+            truncated += size > 4
+            for i in range(n+1):
+                assert compare(probs, str(i), True)[2:] == (i < size, size)
+                expected = None if size > 4 and i >= 4 else i < size
+                assert compare(short, str(i))[2:] == (expected, min(4, size))
+    assert (cases, truncated) == (422, 165)
+
+
+def test_scores_use_the_same_rounding_at_the_boundary():
+    probs = [0.7, 0.1, 0.1, 0.1]
+    ranking = list(zip(PLACES[:4], probs, strict=True))
+    assert simulate._score(ranking, PLACES[2])["size80"] == 2
+    assert compare(dict(zip("ABCD", probs, strict=True)), "C", True)[2:] == (False, 2)
+
+
+def test_selective_error_and_newly_confident_cases_are_paired():
+    select = runpy.run_path(str(EXAMPLES / "kiem_dinh.py"))["selection"]
+    full = [{"p1": .80, "top1": True}, {"p1": .9, "top1": False}, {"p1": .1, "top1": False}]
+    missing = [{"p1": .80}, {"p1": .75}, {"p1": .92}]
+    assert select(full, missing, .8) == (2, 1, 2, 1)
+    assert select(full, missing, .95) == (0, 0, 0, 0)
+    with pytest.raises(ValueError):
+        select(full, missing[:-1], .5)
+
+
+def test_historical_scores_keep_half_points_and_validate_every_line(tmp_path):
+    audit = runpy.run_path(str(EXAMPLES / "doi_chieu.py"))
+    sheet = tmp_path / "cham.md"
+    item = {"noi_dung": "qua cầu", "muc": grade.MAYBE, "diem": 7/18, "phieu": [grade.SILENT]*9, "cau": "cầu"}
+    text = grade.report([item], [])
+    sheet.write_text(text, encoding="utf-8")
+    assert audit["read_sheet"](sheet, [item])[0] == [7]
+    for change in (text.replace("cầu", "chợ"), text.replace("0.39", "0.38"), text.replace("9 người", "8 người")):
+        sheet.write_text(change, encoding="utf-8")
+        with pytest.raises(ValueError):
+            audit["read_sheet"](sheet, [item])
+    test = audit["sign_test"]
+    assert test(1, 5) == test(5, 1) == .21875
+    assert test(0, 0) == 1 and test(6, 0) == .03125
+    with pytest.raises(ValueError):
+        audit["compare"]([tmp_path, tmp_path])

@@ -10,7 +10,8 @@ import sys
 
 def guard(asked: dict, sites: list[str]) -> dict:
     def banned(domain: str) -> bool:
-        return any(domain.lower() == s or domain.lower().endswith("." + s) for s in sites)
+        host = domain.lower().rstrip(".").encode("idna").decode("ascii")
+        return any(host == s or host.endswith("." + s) or s.endswith("." + host) for s in sites)
 
     if asked.get("allowed_domains"):  # công cụ tìm không nhận cùng lúc hai danh sách
         kept = [d for d in asked["allowed_domains"] if not banned(d)]

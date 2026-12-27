@@ -1,0 +1,100 @@
+{
+  "rubric": "neo-100-v1",
+  "input": "1abe9767879d8f5f938d06ff4eeafa1cee513cf9186108394b632f9977fc72f4",
+  "reviewer": "",
+  "answers": {
+    "BD01": {
+      "support": [],
+      "against": [],
+      "marks": {
+        "T1": null,
+        "T2": null,
+        "T3": null,
+        "T4": null,
+        "T5": null,
+        "K1": null,
+        "K4": null,
+        "K5": null
+      }
+    },
+    "BD02": {
+      "support": [],
+      "against": [],
+      "marks": {
+        "T1": null,
+        "T2": null,
+        "T3": null,
+        "T4": null,
+        "T5": null,
+        "K1": null,
+        "K2": null,
+        "K3": null,
+        "K4": null,
+        "K5": null
+      }
+    },
+    "BD03": {
+      "support": [],
+      "against": [],
+      "marks": {
+        "T1": null,
+        "T2": null,
+        "T3": null,
+        "T4": null,
+        "T5": null,
+        "K1": null,
+        "K2": null,
+        "K3": null,
+        "K4": null,
+        "K5": null
+      }
+    },
+    "BD04": {
+      "support": [],
+      "against": [],
+      "marks": {
+        "T1": null,
+        "T2": null,
+        "T3": null,
+        "T4": null,
+        "T5": null,
+        "K1": null,
+        "K2": null,
+        "K4": null,
+        "K5": null
+      }
+    },
+    "BD05": {
+      "support": [],
+      "against": [],
+      "marks": {
+        "T1": null,
+        "T2": null,
+        "T3": null,
+        "T4": null,
+        "T5": null,
+        "K1": null,
+        "K2": null,
+        "K3": null,
+        "K4": null,
+        "K5": null
+      }
+    },
+    "BD06": {
+      "support": [],
+      "against": [],
+      "marks": {
+        "T1": null,
+        "T2": null,
+        "T3": null,
+        "T4": null,
+        "T5": null,
+        "K1": null,
+        "K2": null,
+        "K3": null,
+        "K4": null,
+        "K5": null
+      }
+    }
+  }
+}

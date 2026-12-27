@@ -65,6 +65,8 @@ Vì vậy, tạm giữ hệ số hiện tại làm đối chứng. Trong nhật 
 
 ## 5. Hỏi một câu hay tìm thêm một trang?
 
+**Cập nhật 26/12.** Đã [thử chọn một câu trên chuyến giả lập](hoi-mot-cau.md), đối chiếu cả số lần sửa đúng và làm sai. [Mở lại các phương án](mo-rong.md) khi câu trả lời không khớp chưa cải thiện kết quả. [Hỏi hướng](hoi-huong.md) giúp chọn ba nơi trong mô phỏng nếu người đi nhớ đủ sát. Đây là các phép đo riêng về nơi đến. Phép so với tra cứu và người trả lời thật bên dưới vẫn còn mở.
+
 Khi hai nơi còn khó phân biệt, hỏi một điều người đi có thể nhớ mà hai giả thuyết cho câu trả lời khác nhau. Chẳng hạn “Bạn đổi xe ở đâu?” Khi nơi đã rõ, hỏi đoạn giữa hai mốc có thật. Chấp nhận “không nhớ”. Chỉ đưa câu hỏi cho người kể trước khi họ xem danh sách nơi máy đoán.
 
 [Hope, Mullis và Gabbert, 2013](https://researchportal.port.ac.uk/en/publications/who-what-when-using-a-timeline-technique-to-facilitate-recall-of-/) thấy lợi ích của việc sắp ký ức theo thời gian trong thí nghiệm nhân chứng. [Nghiên cứu so sánh Anh và Liban](https://www.open-access.bcu.ac.uk/14960/1/Culture_and_the_Timeline_Technique_-_Accepted.pdf) cho thấy kết quả thay đổi theo nhóm. Hiệu quả với nhật ký du lịch tiếng Việt vẫn cần đo.

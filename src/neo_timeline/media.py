@@ -22,19 +22,25 @@ class Shot:
     lon: float | None = None
     altitude: float | None = None
     taken: datetime | None = None  # giờ địa phương
+    clock: str = ""  # loại dấu thời gian, tách giờ chụp khỏi giờ sửa hay tạo tệp
+    offset: str = ""
 
 
 def read(path: Path) -> Shot:
-    data = path.read_bytes()
+    return decode(path.name, path.read_bytes())
+
+
+def decode(name: str, data: bytes) -> Shot:
+    """Dùng cùng dãy byte khi cần truy vết phiên bản của ảnh hoặc video."""
     if data[:2] == b"\xff\xd8":
-        return _jpeg(path.name, data)
+        return _jpeg(name, data)
     if data[4:8] == b"ftyp" and data[8:12] in HEIC:
         # Khối Exif nằm liền một mạch trong file, nên tìm theo chữ ký là đủ.
         match = re.search(rb"Exif\0\0(?=II\*\0|MM\0\*)", data)
-        return _safe_exif(path.name, data[match.end() :]) if match else Shot(path.name)
+        return _safe_exif(name, data[match.end() :]) if match else Shot(name)
     if data[4:8] in (b"ftyp", b"moov", b"wide", b"mdat"):
-        return _video(path.name, data)
-    raise ValueError(f"{path.name}: chỉ đọc được JPEG, HEIC, MP4 và MOV")
+        return _video(name, data)
+    raise ValueError(f"{name}: chỉ đọc được JPEG, HEIC, MP4 và MOV")
 
 
 def _jpeg(name: str, data: bytes) -> Shot:
@@ -51,7 +57,7 @@ def _jpeg(name: str, data: bytes) -> Shot:
 def _safe_exif(name: str, tiff: bytes) -> Shot:
     try:
         return _exif(name, tiff)
-    except (struct.error, IndexError, KeyError, ValueError, ZeroDivisionError):
+    except (struct.error, IndexError, KeyError, ValueError, ZeroDivisionError, TypeError, OverflowError):
         return Shot(name)  # phần thông tin bị hỏng: coi như không có
 
 
@@ -90,11 +96,14 @@ def _exif(name: str, tiff: bytes) -> Shot:
         if value_tag not in gps or reference_tag not in gps:
             return None
         d, m, s = gps[value_tag]
-        if None in (d, m, s):
+        if None in (d, m, s) or not (0 <= m < 60 and 0 <= s < 60):
+            return None
+        if gps[reference_tag] not in (("N", "S") if negative == "S" else ("E", "W")):
             return None
         return (d + m / 60 + s / 3600) * (-1 if gps[reference_tag] == negative else 1)
 
-    stamp = detail.get(0x9003) or main.get(0x0132)
+    original = detail.get(0x9003)
+    stamp = original or main.get(0x0132)
     altitude = gps[6][0] * (-1 if gps.get(5) == 1 else 1) if 6 in gps and gps[6][0] is not None else None
     return Shot(
         name,
@@ -102,6 +111,8 @@ def _exif(name: str, tiff: bytes) -> Shot:
         degrees(4, 3, "W"),
         altitude,
         datetime.strptime(stamp, "%Y:%m:%d %H:%M:%S") if stamp else None,
+        "DateTimeOriginal" if original else "ModifyDate" if stamp else "",
+        str(detail.get(0x9011, "")) if original else "",
     )
 
 
@@ -117,10 +128,14 @@ def _video(name: str, data: bytes) -> Shot:
             altitude = float(match[3]) if match[3] else None
             break
     at = header.find(b"mvhd")
-    if at >= 0:
+    if at >= 0 and at + 12 <= len(header):
         version = header[at + 4]
-        seconds = struct.unpack_from(">Q" if version == 1 else ">I", header, at + 8)[0]
-        if seconds > 2082844800:  # mốc 1904; giá trị 0 nghĩa là máy không ghi giờ
-            utc = datetime(1904, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds)
-            taken = utc.astimezone(VIETNAM).replace(tzinfo=None)
-    return Shot(name, lat, lon, altitude, taken)
+        if version == 0 or (version == 1 and at + 16 <= len(header)):
+            seconds = struct.unpack_from(">Q" if version == 1 else ">I", header, at + 8)[0]
+            if seconds > 2082844800:  # mốc 1904; giá trị 0 nghĩa là máy không ghi giờ
+                try:
+                    utc = datetime(1904, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds)
+                    taken = utc.astimezone(VIETNAM).replace(tzinfo=None)
+                except OverflowError:
+                    pass
+    return Shot(name, lat, lon, altitude, taken, "mvhd" if taken else "")

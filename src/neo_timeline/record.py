@@ -7,6 +7,7 @@ Lúc chạy lại, máy không hỏi AI và không lên mạng; thiếu thứ g�
 
 import hashlib
 import json
+import math
 import shutil
 import tempfile
 import urllib.request
@@ -63,10 +64,17 @@ class Tape:
         return self.kept[shelf][key]
 
     def refuse(self, sites) -> None:
-        """Coi các trang thuộc những tên miền này như không mở được, và như chưa vụ nào từng tra ra."""
+        """Coi các trang thuộc những tên miền này như không mở được, kể cả khi bị chuyển hướng tới, và như chưa vụ nào từng tra ra."""
         opened = self._open
-        self._open = lambda url: None if within(url, sites) else opened(url)
+        if opened is page_text:
+            self._open = lambda url: page_text(url, blocked=sites)
+        else:
+            self._open = lambda url: None if within(url, sites) else opened(url)
+        for url in self.kept["trang"]:
+            if within(url, sites):
+                self.kept["trang"][url] = None
         self._store = {key: _without(entry, sites) for key, entry in self._store.items()}
+        self.kept["kho"] = {key: _without(entry, sites) for key, entry in self.kept["kho"].items()}
 
     def page(self, url: str) -> str | None:
         return self._get("trang", url, lambda: self._open(url))
@@ -83,9 +91,19 @@ class Tape:
 
 
 def _without(entry: dict, sites) -> dict:
-    """Một mục của kho khi không được dùng các tên miền này. Không còn nguồn nào thì tính là chưa tra lần nào, để nơi đó được tra lại."""
-    rows = [r for r in entry["nguon"] if not within(r["url"], sites)]
-    return entry if len(rows) == len(entry["nguon"]) else entry | {"nguon": rows, "so_lan": entry["so_lan"] if rows else 0}
+    """Một mục của kho khi không được dùng các tên miền này. Mất nguồn nào thì tính là chưa tra lần nào, để nơi đó được tra lại."""
+    rows = [r for r in entry["nguon"] if r.get("url") and not within(r["url"], sites)]
+    if len(rows) == len(entry["nguon"]):
+        return entry
+    return entry | {"nguon": rows, "so_lan": 0}
+
+
+def shelf_path(data: Path, blocked) -> Path:
+    """Các lượt có cùng danh sách chặn dùng chung kho riêng, kể cả khi chạy lặp."""
+    if not blocked:
+        return data / SHELF
+    key = _print(sorted(set(blocked)))
+    return (data / SHELF).with_name(f"kho-chan-{key}.json")
 
 
 def load_shelf(path: Path, today: date) -> dict:
@@ -97,11 +115,8 @@ def load_shelf(path: Path, today: date) -> dict:
     return store
 
 
-def save_shelf(path: Path, store: dict, dossier, today: date, refused=()) -> None:
-    """Cất các nguồn vừa tra được vào kho: giá vé theo nơi, dấu hiệu theo từng file manh mối và nơi.
-
-    Nguồn thuộc tên miền bị cấm chỉ bị giấu khỏi vụ này, nên phải chép lại vào mục mới cho các vụ khác dùng.
-    """
+def save_shelf(path: Path, store: dict, dossier, today: date) -> None:
+    """Cất các nguồn vừa tra được vào kho: giá vé theo nơi, dấu hiệu theo từng file manh mối và nơi."""
     shelves = [("", dossier.searched, dossier.fares)]
     shelves += [(f"{lead.origin}|", lead.searched, lead.sources) for lead in dossier.leads if lead.origin]
     new = {}
@@ -124,9 +139,6 @@ def save_shelf(path: Path, store: dict, dossier, today: date, refused=()) -> Non
         new[key] = {"ten": name, "ngay": today.isoformat(), "so_lan": 1, "nguon": rows}
     if new:
         now = files.load(path, {})  # một vụ khác chạy cùng lúc có thể vừa ghi thêm
-        for key, entry in new.items() if refused else ():
-            old, rows = (now.get(key) or store.get(key, sources.EMPTY))["nguon"], entry["nguon"]
-            entry["nguon"] = rows + [r for r in old if within(r["url"], refused) and r not in rows]
         store |= new
         files.save(path, store | now | new, indent=1)
 
@@ -150,11 +162,11 @@ class Replayer(Assistant):
 def run(folder: Path, told_on: date, candidates: list[Place], data: Path, ai: Assistant, agents: int = 0, say=print, keep: Path | None = None):
     """Điều tra rồi ghi báo cáo và hồ sơ. `keep` là thư mục hồ sơ, mặc định nằm cạnh các manh mối."""
     today = date.today()
-    store = load_shelf(data / SHELF, today)
-    # Câu trích mới tra chỉ được nhận khi mở lại trang thấy đúng câu đó, nên trang bị chặn coi như không mở được là đủ để loại nó.
-    # Nguồn nằm sẵn trong kho thì không được mở lại để kiểm, nên phải lọc riêng.
+    blocked = getattr(ai, "blocked", ())
+    path = shelf_path(data, blocked)
+    store = load_shelf(path, today)
     tape = Tape(store=store, data=data)
-    if blocked := getattr(ai, "blocked", ()):
+    if blocked:
         tape.refuse(blocked)
 
     def tell(text: str) -> None:
@@ -176,7 +188,7 @@ def run(folder: Path, told_on: date, candidates: list[Place], data: Path, ai: As
             place.mkdir(parents=True, exist_ok=True)
             (place / name).write_text(picture, encoding="utf-8")
     save(keep or folder / FOLDER, folder, told_on, candidates, data, ai, agents, tape, dossier, text)
-    save_shelf(data / SHELF, store, dossier, today, blocked)
+    save_shelf(path, store, dossier, today)
     return dossier, text
 
 
@@ -201,6 +213,7 @@ def save(keep: Path, folder: Path, told_on: date, candidates, data: Path, ai: As
         # Bốn nơi đầu không cho biết nơi đúng đứng thứ mấy hay có nằm trong nhóm 80% không, nên giữ đủ mọi nơi và không làm tròn.
         "bang_day_du": [{"id": p.id, "ten": p.name, "lat": p.lat, "lon": p.lon, "p": x} for p, x in dossier.answer.places],
     }
+    settings["dau_bang"] = _ranking_print(settings)
     for name, content in (
         ("ai.json", ai.used), ("mang.json", tape.kept), ("noi.json", [asdict(p) for p in candidates]), ("thiet_lap.json", settings),
     ):
@@ -208,8 +221,40 @@ def save(keep: Path, folder: Path, told_on: date, candidates, data: Path, ai: As
     (keep / "ket_qua.md").write_text(text, encoding="utf-8")
 
 
+def _ranking_print(settings: dict) -> str:
+    return _print([settings["bao_cao"], json.dumps(settings["bang_day_du"], sort_keys=True)])
+
+
+def ranking(settings: dict) -> tuple[dict[str, float], bool]:
+    """Đọc theo thứ tự gốc, kể cả khi bằng điểm. Cờ thứ hai cho biết hồ sơ có lưu toàn bảng."""
+    short = settings["xac_suat"]
+    if "bang_day_du" not in settings:
+        if "dau_bang" in settings:
+            raise ValueError("hồ sơ mất bảng đầy đủ")
+        return short, False
+    rows = settings["bang_day_du"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("bảng đầy đủ bị trống hoặc sai định dạng")
+    table = {}
+    previous = 1.0
+    for row in rows:
+        key, p = row["id"], row["p"]
+        if not isinstance(key, str) or not key.strip() or key in table:
+            raise ValueError("bảng đầy đủ có mã trống hoặc trùng")
+        if type(p) not in (float, int) or not 0 <= p <= previous:
+            raise ValueError("xác suất không hợp lệ hoặc sai thứ tự")
+        table[key] = previous = p
+    if abs(math.fsum(table.values()) - 1.0) > 1e-12:
+        raise ValueError("tổng xác suất của bảng đầy đủ khác 1")
+    if list(short.items()) != list(table.items())[:4]:
+        raise ValueError("bốn hạng đầu không khớp bảng đầy đủ")
+    if "dau_bang" in settings and settings["dau_bang"] != _ranking_print(settings):
+        raise ValueError("dấu kiểm tra bảng xếp hạng không khớp báo cáo")
+    return table, True
+
+
 def replay(folder: Path, keep: Path | None = None, say=lambda _: None) -> tuple[dict, dict[str, float], list[str]]:
-    """Chạy lại từ hồ sơ. Trả về thiết lập cũ, xác suất mới của mọi nơi và các dòng báo cáo khác với bản cũ."""
+    """Chạy lại từ hồ sơ. Trả về thiết lập cũ, xác suất mới của mọi nơi và các chỗ khác với bản cũ, trong báo cáo hoặc bảng xếp hạng."""
     keep = keep or folder / FOLDER
     if not (keep / "thiet_lap.json").exists():
         raise ValueError(f"chưa có hồ sơ trong {keep}, hãy chạy 'neo investigate' trước")
@@ -218,18 +263,28 @@ def replay(folder: Path, keep: Path | None = None, say=lambda _: None) -> tuple[
         return json.loads((keep / name).read_text(encoding="utf-8"))
 
     old = read("thiet_lap.json")
+    archived, full = ranking(old)
+    before = _body((keep / "ket_qua.md").read_text(encoding="utf-8"))
+    if _print(before) != old["bao_cao"]:
+        raise NotRecorded("báo cáo không khớp với hồ sơ đã lưu")
     if old["manh_moi"] != _clues(folder):
         raise NotRecorded("các file manh mối đã đổi so với lúc ghi hồ sơ")
     known = [Place(**row | {"nearby": tuple(row["nearby"])}) for row in read("noi.json")]
     tape, ai = Tape(read("mang.json")), Replayer(read("ai.json"), old["model"], old["nghi"])
     ai.blocked = tuple(old.get("chan", ()))  # tên miền bị cấm nằm trong khoá của câu trả lời; hồ sơ cũ không ghi mục này thì khoá cũng không có
+    if ai.blocked:
+        tape.refuse(ai.blocked)
     with offline():
         dossier = investigate.investigate(
             folder, date.fromisoformat(old["ngay_ke"]), known, keep, ai, say, tape.page, old["nhom"], tape.height, tape.shelf, tape.chart
         )
-    before, after = _body((keep / "ket_qua.md").read_text(encoding="utf-8")), _body(investigate.report(dossier, ai))
+    after = _body(investigate.report(dossier, ai))
     changed = [b for a, b in zip(before, after) if a != b] + after[len(before):] + before[len(after):]
-    return old, {p.id: x for p, x in dossier.answer.places}, changed
+    current = {p.id: x for p, x in dossier.answer.places}
+    keys = list(current) if full else list(current)[:4]
+    if list(archived) != keys or any(abs(archived[k] - current[k]) > 1e-12 for k in keys):
+        changed.append("Thứ tự hoặc xác suất địa điểm đã thay đổi.")
+    return old, current, changed
 
 
 def repeat(
@@ -262,7 +317,7 @@ def spread_report(rows: list[tuple[dict[str, float], bool, int, float]], names: 
     """
 
     def chance(table: dict[str, float], place: str) -> float | None:
-        return table.get(place, 0.0 if sum(table.values()) >= WHOLE else None)
+        return table.get(place, 0.0 if math.fsum(table.values()) >= WHOLE else None)
 
     order = sorted(names, key=lambda p: -sum(row[0].get(p, 0) for row in rows))[:3]
     lines = ["| Lượt | " + " | ".join(names[p] for p in order) + " | Nguồn | Lượt gọi AI | USD theo giá API |"]

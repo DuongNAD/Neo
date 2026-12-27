@@ -30,7 +30,9 @@ cp "$root/data/vu_viec/demo-01/01.txt" "$root/data/vu_viec/demo-01/02.txt" "$wor
 
 `demo-01` chỉ là tên ví dụ. Bản sao chưa có bộ đệm đường, bản đồ và thời tiết có thể phải tải lại. Lưu thư mục kết quả vào chỗ riêng được bảo vệ sau mỗi lượt. Đừng đưa thư mục vụ việc, tệp câu trả lời, nhật ký AI hay đáp án thật vào Git.
 
-Với bài từ blog, thêm `--chan ten-mien-goc` và từng tên miền sao chép đã biết. Kiểm riêng các trang đã mở, nguồn cũ trong `ho_so/mang.json` và địa chỉ tra được trong nhật ký nếu có. Không ghi “đã loại mọi khả năng thấy đáp án”. Kết quả tìm kiếm, trang sao chép và dữ liệu huấn luyện vẫn có thể chứa chi tiết của bài. [Bản kiểm định](kiem-dinh.md#các-rủi-ro-cần-xử-lý-trước-lượt-thử-mới) giải thích tại sao kho trống quan trọng.
+Với bài từ blog, thêm `--chan ten-mien-goc` và lặp lại cho từng miền sao chép đã biết. CLI nhận cả URL rồi chuẩn hoá về tên miền. Máy áp dụng cấu hình cho miền con, [lọc câu tìm của Claude](https://code.claude.com/docs/en/hooks#pretooluse), kiểm kết quả trả về và kiểm địa chỉ chuyển hướng khi Neo tự mở trang. Tra trực tiếp bằng Gemini chưa hỗ trợ bộ lọc này. Nếu dùng Gemini để suy luận, để Claude phụ trách tra web.
+
+Danh sách miền đã chặn nằm trong `ho_so/thiet_lap.json`, trường `chan`. Cùng tập miền dùng chung một kho `data/nguon/kho-chan-*.json` và khoá đệm riêng cho lượt hỏi có web. Lượt không tra web vẫn dùng khoá cũ. Các vụ có cùng danh sách chặn vẫn có thể ảnh hưởng nhau. Giữ thư mục riêng như ví dụ trên và soát `ho_so/mang.json` cùng nhật ký. Trang sao chép, đoạn trích và dữ liệu mô hình đã học vẫn có thể tiết lộ đáp án.
 
 ## Khi kết thúc một lượt
 
@@ -53,7 +55,9 @@ uv run python examples/cham_noi.py \
 
 [Chương trình đối chiếu](../examples/cham_noi.py) đọc tại máy, không dùng AI. Với hai hồ sơ trên, đúng đầu 1/2, trong ba 2/2, thuộc nhóm 80% 1/2. Mã `ai-…` có thể thay đổi theo lần đề xuất. Cần đối chiếu tên và mã ở chính hồ sơ đó. Chương trình nhận một mã đúng cho mỗi vụ, không tự nhận bí danh hay gộp các bản sao thư mục khác tên.
 
-`record.save` hiện chỉ giữ bốn xác suất đầu. Nếu cộng bốn nơi vẫn dưới 80% và không thấy đích trong bốn nơi, chương trình ghi **chưa xác định**. Nếu có toàn bộ bảng hoặc chứng cứ chắc chắn đích không nằm trong danh sách thì chấm riêng theo thông tin đó. Phải lưu bảng đầy đủ ở lúc chạy trước khi tổ chức đợt chấm chính thức, chẳng hạn ghi từng cặp `(place.id, probability)` của `dossier.answer.places` kèm tên.
+Hồ sơ mới giữ `xac_suat` cho bốn hạng đầu và `bang_day_du` cho tất cả ứng viên còn lại sau khi giải, gồm cả bốn hạng đầu. Mỗi dòng có `id`, `ten`, `lat`, `lon` và `p` chưa làm tròn. `dau_bang` gắn bảng với dấu kiểm tra báo cáo để phát hiện lẫn tệp hoặc thay đổi ngoài ý muốn. Đây không phải chữ ký xác nhận nguồn. Chương trình từ chối bảng đầy đủ bị trùng mã, sai tổng, sai thứ tự hoặc khác bốn hạng đầu.
+
+Hồ sơ cũ chỉ có `xac_suat` vẫn đọc được. Khi bốn điểm cộng chưa đến 80%, một đích đã xuất hiện chắc chắn thuộc nhóm, còn đích chưa xuất hiện được ghi **chưa xác định**. Kích thước nhóm khi đó chỉ biết là trên bốn. Không tự điền 0 cho điểm bị cắt. [Ví dụ thực tế](kiem-dinh-2026-12-26.md#phát-lại-hồ-sơ-cũ) cần đến 12 hạng để chạm 80%.
 
 | Điều kiện trên đúng 10 chuyến | Cách quyết định |
 |---|---|
@@ -76,7 +80,7 @@ Chỉ qua mốc khi **cả hai** điều kiện đạt. Một lượt không sin
 
 Mốc giờ nêu trực tiếp trong đầu vào phải có bảng riêng với mốc giờ cần suy ra. Nếu có nhiều khoảng cho một việc, chấm khoảng chính đã chọn trước. Không có mốc nào hoặc không khẳng định điều gì thì ghi “không đo được”. Khi còn ý chưa xác minh, báo cả tỷ lệ nếu tất cả ý ấy đều sai. Đừng kết luận đạt chỉ nhờ mẫu số lớn mà chưa kiểm chứng.
 
-`neo grade` hỗ trợ hàng cuối. Số câu trái sự thật do AI báo có thể gộp hoặc tách khác người đi và không cho biết tổng số điều được khẳng định là đã biết. Cần bảng riêng cho ba hàng đầu. Mẫu ghi một dòng cho mỗi đơn vị kiểm tra như sau.
+`neo grade` hỗ trợ hàng cuối và dừng trước khi gọi người chấm nếu kịch bản 1 trống hoặc thiếu. Ghi lượt đó vào số vụ không ra chuyện. Phần giải thích hoặc kịch bản 2 không thay thế được kịch bản 1. Bảng thứ hai của lệnh này tách kịch bản 1 thành từng ý và đếm ý đúng, trái hoặc không kiểm được. Người chấm ở đó là AI, có thể gộp hoặc tách ý khác người đi. Vẫn cần bảng riêng cho ba hàng đầu. Mẫu ghi một dòng cho mỗi đơn vị kiểm tra như sau.
 
 | Mã chuyến | Mã việc | Đã có trong đầu vào | Giờ thật | Khoảng máy chọn | Điều máy khẳng định | Căn cứ | Người đi xác nhận |
 |---|---|---|---|---|---|---|---|

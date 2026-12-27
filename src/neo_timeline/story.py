@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import permutations, product
-from math import prod
+from math import fsum, prod
 from pathlib import Path
 from string import ascii_lowercase
 from typing import NamedTuple
@@ -19,7 +19,7 @@ from typing import NamedTuple
 from . import battery, causes, coherence, sitemap, trip
 from .ai import TEXT, WHOLE, AIError, Assistant, choice, many, maybe, record
 from .places import Place
-from .webcheck import locate, plain, quoted
+from .webcheck import plain, quoted
 
 MAPPED, MAX_MAPS = 0.15, 2  # nơi có khả năng từ mức này mới đáng dựng sơ đồ
 TOLD, MAX_STORIES = 0.05, 3
@@ -114,8 +114,8 @@ class Tour(NamedTuple):
 
     code: str  # mã dòng T của nó trong hồ sơ, để nhận ra loại căn cứ này mà không phải dò chữ
     place: str  # mã nơi đến mà nó được tra cho
-    stops: list[str]
-    ordered: bool  # trang có kể theo đúng thứ tự này; không thì `stops` chỉ là danh sách xếp theo vần
+    stops: tuple[str, ...]
+    ordered: bool  # câu trích và cả trang đều kể theo đúng thứ tự này; không thì `stops` chỉ là danh sách xếp theo vần
 
 
 def tours_for(dossier, place: Place) -> list[Tour]:
@@ -136,7 +136,7 @@ def _many_stops(dossier, place: Place) -> str:
         order = " và theo thứ tự nào" if len(loose) < len(tours) else ""
         text += f"\n- {', '.join(t.code for t in tours)} là lịch trình của người khác, cho biết khách hay ghép những chỗ nào{order}."
         text += f" {', '.join(loose)} chưa rõ thứ tự ghé, đừng dựa vào đó để xếp chỗ nào trước chỗ nào sau." if loose else ""
-        text += f" Quãng nào trong ngày còn trống mà lịch trình hay có một chỗ thì kể chỗ đó vào, ghi rõ là đoán và để `chac` là \"{GUESS}\"."
+        text += f" Đó chỉ là gợi ý chỗ có thể ghé, không tự điền chỗ trống khi nguồn chưa rõ. Cảnh chỉ dựa vào lịch trình phải ghi `chac` là \"{GUESS}\"."
     return text
 
 
@@ -189,6 +189,15 @@ def _letters(name: str) -> str:
     return "".join(sitemap._words(name))
 
 
+def _tour_stops(names: list[str], quote: str) -> tuple[tuple[str, ...], bool]:
+    """Chỉ lấy tên nằm trong chính câu trích, vì trang nào cũng nhắc nhiều chỗ khác. Câu trích không kể đúng thứ tự này thì xếp theo vần."""
+    names, text = list({plain(n): n.strip() for n in names if plain(n)}.values()), plain(quote)
+    told = {n for *_, n in _mentions(names, text)} if names else set()
+    listed = [name for n, name in enumerate(names) if n in told]
+    ordered = len(listed) > 1 and in_order(listed, text)
+    return tuple(listed if ordered else sorted(listed, key=plain)), ordered
+
+
 def tour(dossier, place: Place, ai: Assistant, say, open_page) -> None:
     """Khách tới đó thường ghép thêm chỗ nào. Thứ người kể không nhắc thường nằm ngay trong lịch trình quen thuộc."""
     if not dossier.case.starts or dossier.spoken:  # đã tự kể tên nơi thì không cần đoán theo lịch trình của người khác
@@ -208,14 +217,14 @@ def tour(dossier, place: Place, ai: Assistant, say, open_page) -> None:
         dossier.toured_rows = key, names, rows
     home = {_letters(s.name) for s in dossier.case.starts}  # nơi xuất phát không phải chỗ ghé, mà đứng cả đầu lẫn cuối nên làm rối thứ tự
     for row in rows:
-        page = open_page(row["url"]) or ""
-        # Chỉ giữ điểm có tên thật trên trang.
-        listed = list({plain(d): d.strip() for d in row["diem"] if plain(d) and locate(d, page) >= 0 and _letters(d) not in home}.values())
-        if not quoted(row["cau_trich"], page) or len(listed) < 2:
+        page = open_page(row["url"])
+        if not quoted(row["cau_trich"], page):
             continue
-        ordered = in_order(listed, page)
-        if not ordered:
-            listed.sort(key=plain)  # bỏ hẳn thứ tự chưa kiểm được, để phía sau không ai lỡ dùng tới
+        listed, ordered = _tour_stops([d for d in row["diem"] if _letters(d) not in home], row["cau_trich"])
+        if len(listed) < 2:
+            continue
+        if ordered and not in_order(listed, page):  # câu trích cắt giữa chừng có thể kể ngược với cả trang
+            listed, ordered = tuple(sorted(listed, key=plain)), False  # bỏ hẳn thứ tự chưa kiểm được, để phía sau không ai lỡ dùng tới
         told = f": {' → '.join(listed)}" if ordered else f", chưa rõ thứ tự ghé: {'; '.join(listed)}"
         fact = dossier.add("T", f"{place.name}: lịch trình thường gặp, chưa chắc là của chuyến này{told}. \"{row['cau_trich'].strip()}\"", row["url"], place.id)
         dossier.tours.append(Tour(fact.id, place.id, listed, ordered))
@@ -484,8 +493,8 @@ def average(sheets: list[dict[str, tuple[float, list[str]]]], options: list[str]
         cited = Counter(code for sheet in sheets for code in sheet[option][1])
         basis = [code for code, n in sorted(cited.items(), key=lambda x: (-x[1], x[0])) if 3 * n >= len(sheets)]
         # Làm tròn ở chữ số thứ chín: `sum` của Python 3.11 và 3.12 lệch nhau ở chữ số cuối, đủ để 17,5% hiện thành 17% hay 18%.
-        ranked.append(causes.Cause(option, round(even + BLEND * sum(sheet[option][0] for sheet in sheets) / len(sheets), 9), basis))
-    rest = round(1 - sum(c.chance for c in ranked), 9)
+        ranked.append(causes.Cause(option, round(even + BLEND * fsum(sheet[option][0] for sheet in sheets) / len(sheets), 9), basis))
+    rest = round(1 - fsum(c.chance for c in ranked), 9)
     return sorted(ranked, key=lambda c: -c.chance) + [causes.Cause(causes.UNKNOWN, rest, [])]
 
 
@@ -792,7 +801,8 @@ def lines(dossier, place: Place) -> list[str]:
         text += f" Vì sao: {_sentence(scene['vi_sao'])}" if scene["vi_sao"].strip() else ""
         text += f" Trong người: {_sentence(scene['trang_thai'])}" if scene["trang_thai"].strip() else ""
         text += f" Cũng có thể: {_sentence(scene['co_the_khac'])}" if scene["co_the_khac"].strip() else ""
-        out.append(f"{text} [{scene['chac']}; {label(scene['dua_vao'], toured)}: {', '.join(scene['dua_vao'])}]")
+        kind = "suy đoán" if scene["chac"] == GUESS else label(scene["dua_vao"], toured)
+        out.append(f"{text} [{scene['chac']}; {kind}: {', '.join(scene['dua_vao'])}]")
     out = [line for line in out if line is not None]
     guesses = dossier.guesses.get(place.id, [])
     if guesses or toured:

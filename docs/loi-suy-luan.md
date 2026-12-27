@@ -1,6 +1,6 @@
 # Các lỗi suy luận đã thấy
 
-Rút ra từ hai chuyến của người dùng (Ba Vì 23/12/2026, Hồ Gươm 24/12/2026) và chín chuyến lấy từ blog. Mười một chuyến vẫn là ít, nên đây là danh sách để kiểm tiếp, chưa phải kết luận.
+Rút ra từ hai chuyến của người dùng (Ba Vì 23/12/2026, Hồ Gươm 24/12/2026) và chín chuyến lấy từ blog. Mười một chuyến vẫn là ít, nên đây là danh sách để kiểm tiếp, chưa phải kết luận. Xem [phân tích theo loại sự việc](kiem-dinh.md#kể-thiếu-ở-đâu).
 
 ## Phần trăm của máy đáng tin tới đâu
 
@@ -100,7 +100,7 @@ Chạy trọn vụ Hồ Gươm với câu trả lời thì điểm từ 47% lên
 
 **Nếu Neo không giỏi hơn ở việc tìm nơi thì dồn sức cho câu hỏi lại.** Một câu trả lời đúng chỗ đã đưa Chứa Chan từ 36% lên 96%, điều mà hỏi thẳng một lượt không làm được.
 
-**Kể được nhiều hơn khi đã đúng nơi.** Chuyến Vịnh Mốc đúng nơi mà câu chuyện chỉ được 27%, vì máy chỉ kể quanh những gì đã nghe. Nó có thể đưa ra vài điểm dừng thường gặp trên cung đường đó, ghi rõ là đoán.
+**Kể được nhiều hơn khi đã đúng nơi.** Chuyến Vịnh Mốc đúng nơi mà câu chuyện chỉ được 27%, vì máy chỉ kể quanh những gì đã nghe. Máy đã tra lịch trình thường gặp. Cần đo [bao nhiêu điểm ghé thêm thực sự đúng](nghien-cuu.md) và kiểm tra nhãn suy đoán.
 
 **Thêm chuyến đã biết chuyện thật.** Mức kéo phần trăm mới dựa trên hai chuyến, cần khoảng mười chuyến mới chỉnh cho đúng được.
 

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "title": "Từ trạm A tới trạm B · mô phỏng",
+  "question": "Trong một giờ, xe có kịp ghé từng điểm được nhắc tới không?",
+  "unit": "minute",
+  "start": "2026-12-10 08:00",
+  "end": "2026-12-10 09:00",
+  "speed": 30,
+  "notes": "Dữ liệu giả lập. Hai lần quét cùng mã xe theo một đồng hồ. Mỗi điểm giữa là một giả thuyết riêng. Dấu vết tại đó chưa xác nhận xe này đã ghé.",
+  "records": [
+    {"id":"M1","title":"Quét mã lúc rời trạm","place":"Trạm A","routeRole":"depart","lat":21,"lon":105.8,"radius":20,"low":"2026-12-10 08:00","high":"2026-12-10 08:00","quote":"08:00 · xe X7 ra cổng A","source":"SoTram","locator":"L1","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M2","title":"Quét mã lúc đến trạm","place":"Trạm B","routeRole":"arrive","lat":21,"lon":105.98,"radius":20,"low":"2026-12-10 09:00","high":"2026-12-10 09:00","quote":"09:00 · xe X7 vào cổng B","source":"SoTram","locator":"L2","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M3","title":"Camera ghi một xe cùng loại","place":"Sân C","routeRole":"via","lat":21.04,"lon":105.89,"radius":50,"stay":10,"low":"2026-12-10 08:15","high":"2026-12-10 08:50","quote":"08:15–08:50 · xe cùng loại ở sân C, biển số bị che","note":"Thử giả định xe dừng ít nhất 10 phút.","source":"SoTram","locator":"L3","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M4","title":"Có lượt cân hàng chưa rõ xe","place":"Cân D","routeRole":"via","lat":21.16,"lon":105.89,"radius":50,"stay":0,"low":"2026-12-10 08:10","high":"2026-12-10 08:55","quote":"08:10–08:55 · lượt cân D, thiếu mã xe","source":"SoTram","locator":"L4","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."},
+    {"id":"M5","title":"Biên nhận không ghi mã xe","place":"Bãi E","routeRole":"via","lat":20.99,"lon":105.88,"low":"2026-12-10 08:30","high":"2026-12-10 08:30","quote":"08:30 · có biên nhận tại bãi E, chưa biết sai số vị trí","source":"SoTram","locator":"L5","verification":"Đã so dòng nhật ký mô phỏng. Vị trí và tốc độ là giả định của bài thử."}
+  ],
+  "links": []
+}
