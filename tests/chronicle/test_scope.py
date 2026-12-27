@@ -31,7 +31,7 @@ def pick(data, start):
 
 def record(code, low, high, **more):
     return {"id": code, "source": code, "locator": "L1", "quote": code, "verification": "thử",
-            "low": low, "high": high, **more}
+            "low": low, "high": high} | more
 
 
 # Đồng hồ của từng nguồn
@@ -167,6 +167,13 @@ def test_volumes_of_one_book_and_a_shared_quote_are_suspected():
     assert len(origins.suspects(views(twin)[0])) == 1
     twin["records"][1]["quote"] = "đoàn xe tới kho lúc trời đã tối hẳn"
     assert not origins.suspects(views(twin)[0])
+
+
+def test_two_identical_short_quotes_are_suspected_but_one_is_not():
+    data = {"version": 1, "records": [record(k, 1954, 1954, quote=q) for k, q in (("A", "16 giờ"), ("B", "16 giờ"))]}
+    assert not origins.suspects(views(data)[0])
+    data["records"] += [record(k, 1954, 1954, source=s, quote="17 giờ") for k, s in (("A2", "A"), ("B2", "B"))]
+    assert [set(s.codes) for s in origins.suspects(views(data)[0])] == [{"A", "B", "A2", "B2"}]
 
 
 def test_two_reports_that_only_share_a_date_are_not_suspected():

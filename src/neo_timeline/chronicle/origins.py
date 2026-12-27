@@ -67,6 +67,11 @@ def suspects(view):
     found = []
     for left, right in combinations(groups.values(), 2):
         hits = [(a, b, why) for a in left for b in right if (why := _why(view.rows[a], view.rows[b]))]
+        # Một câu ngắn trùng nhau là thường. Từ hai câu giống hệt trở lên thì đáng hỏi.
+        same = [(a, b, "từ hai câu trích giống hệt nhau") for a in left for b in right
+                if _plain(view.rows[a].get("quote")) and _plain(view.rows[a].get("quote")) == _plain(view.rows[b].get("quote"))]
+        if len({_plain(view.rows[a]["quote"]) for a, *_ in same}) >= 2:
+            hits += same
         if hits:
             codes = tuple(dict.fromkeys(k for a, b, _ in hits for k in (a, b)))
             found.append(Suspect(codes, " · ".join(dict.fromkeys(why for *_, why in hits))))
