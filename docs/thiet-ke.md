@@ -1,6 +1,20 @@
 # Thiết kế hệ thống
 
-Neo là một **bộ khung điều khiển** (harness): mã nguồn giữ vòng lặp, tính xác suất và kiểm chứng; model AI chỉ đọc, tìm kiếm và đề xuất. Nhờ vậy model vừa phải cũng dùng được, và mọi kết luận đều kiểm tra lại được. Model mặc định là Opus 5.6, mức suy nghĩ `high`.
+Đầu ra chính của Neo là [dòng thời gian có căn cứ](dong-thoi-gian.md). Cùng một hồ sơ có thể có nhiều diễn biến phù hợp. Lệnh `neo timeline` dựng từng phương án riêng, tìm các giới hạn về thời gian và giữ mã căn cứ. Nhánh khảo cứu kiểm tra niên đại và liên kết nguồn. Nhánh chuyến đi xếp hạng các địa điểm có thể đến và thử dựng lại diễn biến trong ngày.
+
+## Khảo cứu lịch sử và khảo cổ
+
+[Nhật ký](../src/neo_timeline/chronicle/logs.py) giữ nguyên dòng nguồn, mã lượt và tên bước khi nhập. [Bộ so chuỗi](../src/neo_timeline/chronicle/analogy.py) chỉ đọc khung nguồn đã xử lý, ghép mốc theo hai chiều và trả riêng các bước có thể còn thiếu. Các bước này không được ghi ngược vào mạng ràng buộc. [Phép thử](dung-doan-thieu.md) tách giới hạn do thứ tự khỏi giờ ước tính theo tỷ lệ.
+
+[Phiếu ngoại tuyến](../examples/so-khao-cuu.html) lưu câu hỏi, giả thuyết, dữ kiện và liên kết thành JSON. Các mã M và L là khoá của từng mục trong phiếu. [Bộ đọc](../src/neo_timeline/chronicle/notebook.py) giữ tách biệt các giới hạn năm, quan hệ mô tả và vị trí trích dẫn. Khi so nguyên văn, bộ đọc chỉ mở tệp do người dùng chỉ định và báo mã băm của tệp. Không tự mở đường dẫn ghi trong tư liệu.
+
+[Bộ giải](../src/neo_timeline/chronicle/logic.py) chuyển mỗi điều kiện thành một hoặc hai bất đẳng thức dạng `năm B − năm A ≤ k`. Đổi năm TCN sang trục liên tiếp trước khi tính rồi đổi ngược khi trả kết quả. Tách các nhóm liên thông bằng quan hệ thời gian trước khi thêm mốc tham chiếu để một chu trình mâu thuẫn không chặn cả hồ sơ. Bellman–Ford kiểm tra chu trình âm kể cả khi chưa có năm tuyệt đối. Nếu nhất quán, tìm đường ngắn nhất từ mốc tham chiếu trên đồ thị thuận và đảo để tính hai cận. Đường không tới được để ngỏ cận tương ứng.
+
+Mỗi cận giữ một đường dẫn chứng. Khi có xung đột, mã nguồn trả về một chu trình làm chứng trong mỗi nhóm bị ảnh hưởng. Chu trình này có thể chưa bao quát các mâu thuẫn khác. Can chi được đối chiếu riêng để giữ nguyên niên đại do các giả định khác suy ra. [Phương pháp và giới hạn](khao-cuu.md) giải thích khi nào cần tìm thêm nguồn độc lập.
+
+## Điều tra chuyến đi
+
+Mã nguồn điều khiển vòng lặp, tính xác suất và kiểm chứng. Model AI đọc, tìm kiếm và đề xuất. Model mặc định là Opus 5.6, mức suy nghĩ `high`.
 
 ```mermaid
 flowchart TD
@@ -11,7 +25,7 @@ flowchart TD
     W --> K[5. Mã nguồn mở lại trang, kiểm câu trích]
     K --> T
     T -- còn manh mối --> B
-    T -- hết manh mối --> N[6. Nhóm agent đoán riêng rồi phản biện nhau]
+    T -- hết manh mối --> N[6. Phản biện theo nhóm nếu bật]
     N --> V[7. Tra vòng cuối, chấm lại nguồn và dấu hiệu]
     V --> M[8. Dựng sơ đồ bên trong nơi đến, cân các câu còn bỏ ngỏ]
     M --> S[9. Kể theo từng cảnh, soát cả câu chuyện, hỏi tại sao, kiểm lại bằng chứng]
@@ -34,7 +48,7 @@ Khi điều tra, máy không được hỏi lại người dùng.
 | Phản biện, đối chiếu bằng chứng | Bỏ lý do không chỉ ra được dòng bằng chứng |
 | Soát câu chuyện có hợp lý không | Đếm giờ giấc, số người, số tiền; bỏ lời chê không chỉ ra bước nào |
 
-Mỗi lượt gọi AI chỉ có một loại công cụ: lượt xem ảnh không lên mạng, lượt lên mạng không có ảnh. Mỗi vụ có trần 5 USD tính theo giá API, đổi được bằng `--tran`. Tiền được chia theo chặng: tra mạng dọc đường dừng ở khoảng 35% của trần, vòng tra cuối dừng ở khoảng 50%, sơ đồ và lịch trình ở khoảng 58%, phần còn lại dành cho kể chuyện. Nơi dẫn đầu được kể và hỏi "tại sao" trước, các nơi khác kể sau. Hết tiền giữa chừng thì máy vẫn ra báo cáo, ghi ngay đầu trang phần nào còn thiếu, và chạy lại lệnh cũ là làm nốt.
+Mỗi lượt gọi AI chỉ có một loại công cụ: lượt xem ảnh không lên mạng, lượt lên mạng không có ảnh. Ngân sách mặc định là 5 USD theo giá API cho mỗi lượt điều tra, đổi được bằng `--tran`. Chi phí thực có thể vượt mức dự kiến do các lượt gọi đang chạy và cách [Claude Code ước tính chi phí](https://code.claude.com/docs/en/cli-reference). Tiền được chia theo chặng: tra mạng dọc đường dừng ở khoảng 35% của trần, vòng tra cuối dừng ở khoảng 50%, sơ đồ và lịch trình ở khoảng 58%, phần còn lại dành cho kể chuyện. Nơi dẫn đầu được kể và hỏi "tại sao" trước, các nơi khác kể sau. Một số bước có thể bị bỏ qua và ghi ở đầu báo cáo. Lỗi khi đọc manh mối có thể dừng cả lượt. Lần chạy tiếp có ngân sách mới.
 
 Phần suy nghĩ của từng lượt gọi được lưu vào `suy_nghi.md` kèm số tiền của lượt đó, kể cả khi máy dừng giữa chừng. Nó chỉ để người đọc hiểu máy đi tới kết luận ra sao, không được dùng làm căn cứ. Neo lấy nó từ bản tóm tắt mà Claude trả về cùng câu trả lời, chứ không yêu cầu AI viết suy nghĩ vào câu trả lời, vì Anthropic cảnh báo rằng cách đó dễ bị từ chối.
 
@@ -67,8 +81,8 @@ Nghe "người chèo thuyền chèo bằng chân", thám tử nghĩ ngay "ở đ
 Có nơi chỉ lộ ra khi đặt mọi manh mối cạnh nhau. Trước lượt tra cuối, ba người đọc riêng tất cả manh mối rồi mỗi người nêu tối đa năm nơi, xếp từ hợp nhất. Họ không được xem máy đang nghi nơi nào.
 
 - Nơi mới thì được thêm vào danh sách, và cũng được đem đi tra trên web.
-- Ý kiến của cả ba gộp thành **một manh mối có giới hạn**. Ai cũng nêu nơi đó đầu tiên thì nó hơn một nơi không ai nêu 90 lần. Nêu sau, hoặc chỉ một người nêu, thì được ít hơn. Hai nơi nêu liền nhau mà giải thích được ngần ấy manh mối thì chia đều, không phân thứ tự.
-- Mức 90 lần lấy từ [13 chuyến đã biết chuyện thật](cham-diem.md#ghép-mọi-manh-mối-đúng-được-bao-nhiêu), không phải do AI tự nói mình chắc tới đâu.
+- Ý kiến của cả ba gộp thành **một manh mối có giới hạn**. Mức khớp thô tối đa 0,9 gấp 90 lần mức 0,01 của nơi không ai nêu. Tỷ số điểm sau khi tính nhiễu còn phụ thuộc các ứng viên khác. Nêu sau, hoặc chỉ một người nêu, thì được ít hơn. Hai nơi nêu liền nhau mà giải thích được ngần ấy manh mối thì chia đều, không phân thứ tự.
+- Tỷ số thô là lựa chọn thủ công tham khảo [13 chuyến đã biết chuyện thật](cham-diem.md#ghép-mọi-manh-mối-đúng-được-bao-nhiêu). Tỷ lệ nêu đúng một nơi đã ghé không trực tiếp cho biết tỷ số này.
 - Đây vẫn là **suy đoán**: ba người đọc lại chính các manh mối đã được tính riêng, nên có phần bị tính hai lần. Báo cáo để nó ở mục riêng, ghi rõ là AI đoán, và không tính nó vào bộ manh mối ít nhất.
 
 ### Nơi được gọi tên
@@ -87,14 +101,12 @@ Mỗi manh mối cho biết nó hợp với từng nơi tới đâu, từ 0 đ�
 | Độ cao | Độ cao tại nơi đó và xung quanh trong 5 km | 5% |
 | Đường đi | 300 ngày có thể xảy ra, xem mục dưới | 5% |
 | Lạnh, mưa | Thời tiết từng giờ của ngày đó | 5% |
-| Sương mù | Độ ẩm, mây thấp, gió | 20%; 50% nếu ảnh đã cho thấy có sương |
+| Sương mù | Mã thời tiết, tầm nhìn nếu có, độ ẩm và mây thấp | 20%; 50% nếu ảnh đã cho thấy có sương |
 | Thứ nhìn thấy hoặc gặp ở đó | Mô tả tra được của từng nơi, hoặc loại nơi | 10% |
 | Tiền vé | Số người nhân giá vé, cộng tiền gửi xe | 10% |
 | Vị trí ghi trong ảnh | Toạ độ nơi đó | 1% |
 
-Chỉ manh mối chắc chắn mới được loại một nơi. Manh mối có thể sai chỉ tăng hoặc giảm điểm, nên một lần nhớ nhầm không làm mất đáp án đúng.
-
-Máy tính hai lượt: thu hẹp bằng những gì có sẵn, rồi mới tra thời tiết cho các nơi chiếm 99,5% xác suất.
+Trong `core.infer`, chỉ manh mối chắc chắn mới trực tiếp loại một khả năng. Trong cả quy trình, `trip.solve` còn thu hẹp danh sách đến 99,5% tổng điểm trước khi tra thời tiết. Khi người kể nhắc lạnh, mưa hoặc sương, các nơi thiếu số liệu trong khung giờ cũng bị bỏ. Nơi thật vì thế vẫn có thể rời danh sách.
 
 ### Con người, thiên nhiên và chuyện bất ngờ
 
@@ -133,7 +145,7 @@ Cách nghĩ này giống chẩn đoán khi bệnh nhân có thể mắc nhiều 
 
 Báo cáo có hai bảng: nơi xa nhất, và **khả năng đã ghé từng nơi**. Bảng sau cộng lại có thể quá 100%.
 
-Trước khi kể chuyện, máy tra thêm lịch trình khách hay đi qua các chỗ đó, vì thứ người kể quên nhắc thường nằm ngay trong lịch trình quen thuộc. Chỉ giữ điểm dừng có tên thật trên trang, và cảnh dựa vào đó luôn ghi là đoán. Lời kể đã gọi tên nơi đến thì bỏ bước này.
+Trước khi kể chuyện, nếu có điểm xuất phát và lời kể chưa gọi tên nơi đã đến, máy tra lịch trình phổ biến cho nơi đứng đầu. Máy giữ điểm dừng có tên trong đúng câu trích đã xác minh. Nếu thứ tự tên khác đề xuất, bị lặp hoặc chồng nhau, máy ghi “chưa rõ thứ tự”. Chỉ nơi đang xét được dùng các điểm gợi ý này. Cảnh chỉ dựa vào lịch trình của khách khác, kể cả khi kèm phép tính hoặc suy đoán, phải mang nhãn “chỉ là đoán”. [Các phép thử](../tests/test_blind.py) kiểm cả trường hợp AI tự nhận “gần như chắc”.
 
 ### Một con số có thể cho biết nhiều hơn những gì nó ghi
 
@@ -252,6 +264,12 @@ Có chỗ mâu thuẫn thì viết lại một lần, và chỉ giữ bản mớ
 
 ## Hỏi lại một câu
 
+Trong `neo solve`, người dùng có thể chọn một câu hỏi đóng trước khi thấy bảng dự đoán. Trong các [câu về loại nơi, điểm đi, khoảng cách và mưa](hoi-mot-cau.md), `--hoi` chọn câu có mức tăng kỳ vọng lớn nhất ở hạng nhất. `--hoi-bit` chọn câu có nhiều bit thông tin nhất. Tuỳ chọn riêng [`--hoi-huong`](hoi-huong.md) cần một điểm xuất phát, chia góc phương vị thành tám hướng và giữ nguyên điểm của nơi cách điểm đi không quá 5 km. Máy không lưu câu trả lời.
+
+[`--mo-rong`](mo-rong.md) so bảng thông thường với một lượt `trip.solve(full_pool=True)` dùng dữ liệu đã lưu. Bảng mở bỏ riêng bước lọc theo tổng điểm 99,5%, giữ điều kiện thời gian và quy tắc lấy thời tiết của bảng thường. Khi kết hợp với một cách hỏi, chỉ so nếu người dùng trả lời và có thể tính lại cùng câu trên bảng mở. Không đổi câu giữa hai lượt.
+
+### Hỏi mở khi điều tra
+
 Cuối báo cáo, máy chọn đúng một câu đáng hỏi lại người kể. Hai nơi đến còn ngang nhau thì câu đó là câu [tách hai nơi](#hai-nơi-khớp-gần-như-nhau), vì sai nơi là sai cả câu chuyện. Còn lại thì mã nguồn tự tính, không gọi AI:
 
 1. Chia cả chuyến cho các cảnh. Cảnh "gần như chắc" không mờ, "có khả năng" mờ một nửa, "chỉ là đoán" mờ hoàn toàn.
@@ -310,12 +328,14 @@ Những thứ dễ làm lệch kết quả:
 
 Đây là hai chuyện khác nhau:
 
-- **Tái hiện:** mỗi lượt điều tra lưu câu trả lời của AI, chữ trên các trang đã mở, phần kho đã dùng, thời tiết, đường đi, sơ đồ, danh sách địa điểm và thiết lập vào thư mục `ho_so/`. `neo replay` chạy lại từ đó, không hỏi AI, không lên mạng, rồi so báo cáo từng chữ. Mã nguồn hoặc manh mối đã đổi thì máy báo rõ chứ không tự lấy bản mới.
+- **Tái hiện.** Khi hoàn thành, Neo lưu câu trả lời của AI, chữ trên các trang đã mở, phần kho đã dùng, dữ liệu thời tiết và đường đi có sẵn, sơ đồ, danh sách địa điểm và thiết lập vào thư mục `ho_so/`. `neo replay` chạy lại từ đó, không hỏi AI, không lên mạng, rồi so từng dòng, bỏ qua dòng chi phí. Cần giữ bản mã tương thích và bộ manh mối gốc. Thiếu câu trả lời đã lưu thì máy dừng.
 - **Độ lệch khi làm lại:** AI và trang web có thể trả lời khác đi. `neo investigate --lan 5` điều tra năm lần, lần nào cũng hỏi AI lại từ đầu, rồi so với yêu cầu: không lượt nào cách trung bình quá 3 điểm phần trăm.
 
 Lệch nhiều nhất là do **mỗi lượt tình cờ gặp những trang web khác nhau**. Vì vậy máy giữ một kho nguồn trong `data/nguon/kho.json` và bồi thêm qua từng lượt: giá vé theo từng nơi, các dấu hiệu theo từng file manh mối và từng nơi. Thứ gì đã tra ở ba lượt thì dùng luôn kho, không lên mạng nữa; giá vé còn dấu hiệu sót thì tra tiếp tới sáu lượt. Sau 180 ngày thì tra lại, vì giá có thể đã đổi.
 
-Hệ quả cần biết: **ba lượt đầu của một vụ mới vẫn có thể lệch nhiều**, từ lượt thứ tư con số mới đứng yên. Muốn một con số chắc tay thì chạy `--lan 5` và lấy lượt cuối. Số đo trên vụ Ba Vì ở [Cách chấm điểm](cham-diem.md#độ-lệch-khi-làm-lại).
+Các lượt đầu có thể dao động khi kho còn ít nguồn. [Phép đo Ba Vì](cham-diem.md#độ-lệch-khi-làm-lại) chưa cho biết một vụ mới sẽ ổn định từ lượt nào. `--lan 5` trả báo cáo lượt cuối. Neo giữ xác suất của mọi nơi trong từng lượt trước khi chọn ba cột hiển thị, và đánh giá độ lệch của nơi có điểm trung bình cao nhất. Nếu bảng bị cắt và thiếu nơi cần xét, máy ghi “không rõ” và bỏ kết luận về độ lệch của nơi đó.
+
+`neo replay` kiểm cả thứ tự và xác suất chưa làm tròn, dung sai tuyệt đối 10⁻¹². Bản cũ chỉ có bốn hạng đầu thì chỉ kiểm các hạng đã lưu. Khi có `--chan`, Neo tách kho nguồn và khoá câu trả lời tìm web theo tập miền. Xem [quy trình thử mù](thu-mu.md) và [kết quả phát lại](kiem-dinh-2026-12-26.md#phát-lại-hồ-sơ-cũ).
 
 Phần kể chuyện từng lệch nhiều hơn hẳn phần tìm nơi đến. Ba việc đã kéo nó xuống: các cách trả lời được đặt sẵn và lấy trung bình của 12 người chấm, chỗ chưa ngã ngũ thì kể cả hai cách, và khung giờ do mã nguồn ghi. Số đo ở [Chấm cả câu chuyện](cham-diem.md#chấm-cả-câu-chuyện).
 
@@ -339,6 +359,8 @@ Model phải gọi được công cụ, và xem được ảnh nếu muốn dùn
 | Lưu hồ sơ, chạy lại, giữ kho nguồn, đo độ lệch | `record.py` |
 | Soát cả câu chuyện | `coherence.py` |
 | Chọn câu hỏi lại, ghi câu trả lời | `followup.py` |
+| Thử hỏi một câu về đích trong `neo solve` | `clarify.py` |
+| Tính góc phương vị và khả năng nhớ từng hướng | `compass.py` |
 | Tách hai nơi khớp gần như nhau | `apart.py` |
 | Nhóm agent suy đoán, phản biện | `panel.py` |
 | Kiểm lại bằng chứng, đoán giá trị đúng | `recheck.py` |

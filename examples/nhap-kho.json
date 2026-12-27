@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "Dựng lại quá trình nhập kho hiện vật · mô phỏng",
+  "question": "Giữa lần tiếp nhận và nhập kho H03, còn bước nào có thể đã diễn ra?",
+  "unit": "minute",
+  "target": "H03",
+  "start": "2026-09-12 10:00",
+  "end": "2026-09-12 11:30",
+  "notes": "Hai hồ sơ trước có trình tự khác nhau. Đây là nhật ký giả lập, giờ địa phương. Không có ghi nhận trực tiếp cho đoạn giữa của H03.",
+  "records": [
+    {"id":"M1","title":"Tiếp nhận","format":"log","track":"H01","stage":"Tiếp nhận","person":"Hồ sơ H01","low":"2026-09-10 08:00","high":"2026-09-10 08:00","source":"H01","locator":"L1","quote":"2026-09-10 08:00 | H01 | Tiếp nhận","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M2","title":"Chụp ảnh","format":"log","track":"H01","stage":"Chụp ảnh","person":"Hồ sơ H01","low":"2026-09-10 08:20","high":"2026-09-10 08:20","source":"H01","locator":"L2","quote":"2026-09-10 08:20 | H01 | Chụp ảnh","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M3","title":"Đóng hộp","format":"log","track":"H01","stage":"Đóng hộp","person":"Hồ sơ H01","low":"2026-09-10 08:40","high":"2026-09-10 08:40","source":"H01","locator":"L3","quote":"2026-09-10 08:40 | H01 | Đóng hộp","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M4","title":"Nhập kho","format":"log","track":"H01","stage":"Nhập kho","person":"Hồ sơ H01","low":"2026-09-10 09:00","high":"2026-09-10 09:00","source":"H01","locator":"L4","quote":"2026-09-10 09:00 | H01 | Nhập kho","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M5","title":"Tiếp nhận","format":"log","track":"H02","stage":"Tiếp nhận","person":"Hồ sơ H02","low":"2026-09-11 08:00","high":"2026-09-11 08:00","source":"H02","locator":"L1","quote":"2026-09-11 08:00 | H02 | Tiếp nhận","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M6","title":"Đối chiếu biên bản","format":"log","track":"H02","stage":"Đối chiếu biên bản","person":"Hồ sơ H02","low":"2026-09-11 08:45","high":"2026-09-11 08:45","source":"H02","locator":"L2","quote":"2026-09-11 08:45 | H02 | Đối chiếu biên bản","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M7","title":"Nhập kho","format":"log","track":"H02","stage":"Nhập kho","person":"Hồ sơ H02","low":"2026-09-11 09:00","high":"2026-09-11 09:00","source":"H02","locator":"L3","quote":"2026-09-11 09:00 | H02 | Nhập kho","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M8","title":"Tiếp nhận","format":"log","track":"H03","stage":"Tiếp nhận","person":"Hồ sơ H03","low":"2026-09-12 10:00","high":"2026-09-12 10:00","source":"H03","locator":"L1","quote":"2026-09-12 10:00 | H03 | Tiếp nhận","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."},
+    {"id":"M9","title":"Nhập kho","format":"log","track":"H03","stage":"Nhập kho","person":"Hồ sơ H03","low":"2026-09-12 11:30","high":"2026-09-12 11:30","source":"H03","locator":"L2","quote":"2026-09-12 11:30 | H03 | Nhập kho","verification":"Đã so với dòng tương ứng trong nhật ký mô phỏng."}
+  ],
+  "links": []
+}

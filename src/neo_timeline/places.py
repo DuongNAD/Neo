@@ -38,7 +38,7 @@ class Place:
 
     @property
     def region(self) -> str:
-        """Chia thô theo toạ độ và độ cao, chỉ dùng để chọn câu hỏi tiếp theo."""
+        """Ước lượng cũ chỉ để đối chiếu. Có thể nhầm miền nên không dùng để hỏi hoặc xếp hạng."""
         if self.lat >= 20:
             return "miền Bắc"
         if 11.3 <= self.lat < 15.5 and self.lon < 108.9 and self.elevation >= 300:
@@ -49,7 +49,7 @@ class Place:
 def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     lat1, lon1, lat2, lon2 = map(radians, (lat1, lon1, lat2, lon2))
     h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
-    return 12742 * asin(sqrt(h))
+    return 12742 * asin(sqrt(min(h, 1.0)))
 
 
 def fetch(target: Path) -> None:

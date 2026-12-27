@@ -12,8 +12,8 @@ from itertools import accumulate
 from math import ceil, exp
 from pathlib import Path
 
-from . import factors, media, roads, route, sitemap, tickets, weather
-from .core import NOISE, Clue, Result, infer, next_questions
+from . import clarify, factors, media, roads, route, sitemap, tickets, weather
+from .core import NOISE, Clue, Result, infer
 from .places import MOUNTAIN, SEA, TOWN, Place, distance_km, elevation_fit
 
 KNOWN = {"cau_hoi", "ngay", "tu", "den", "do_cao", "lanh", "suong_mu", "mua", "xuat_phat", "loi_ke", "anh", "quan_sat", "ve", "di_cung", "dung_lai", "truong_hop", "buoi", "quay_ve", "xe_di", "chua_toi"}
@@ -111,6 +111,8 @@ class Answer:
     dropped: list[Place] = field(default_factory=list)  # bỏ vì thiếu số liệu thời tiết
     routes: list[route.Route] = field(repr=False, default_factory=list)  # các tuyến khả dĩ, `places` là nơi xa nhất của tuyến
     plans: dict[Option, route.Plan] = field(repr=False, default_factory=dict)
+    removed: dict[str, str] = field(repr=False, default_factory=dict)  # mã nơi -> bước cuối cùng còn xét nơi đó
+    pruned: int = 0  # số cặp điểm đi và đích bị bỏ riêng do bước 99,5%
 
 
 def read_case(path: Path) -> Case:
@@ -321,7 +323,7 @@ def _observed_fit(seen: dict, place: Place) -> float:
     return seen.get("hop", {}).get(place.id, seen.get("hop_loai", {}).get(place.kind, seen["khac"]))
 
 
-def _still_clues(case: Case, hours: dict[str, list[weather.Hour]] | None = None) -> list[Clue]:
+def _still_clues(case: Case, hours: dict[str, list[weather.Hour]] | None = None, *, travel=None) -> list[Clue]:
     """Manh mối tính được ngay. Có thêm thời tiết thì giờ đi được tính sát hơn."""
     clues = []
 
@@ -334,6 +336,8 @@ def _still_clues(case: Case, hours: dict[str, list[weather.Hour]] | None = None)
 
     def road(name, said):
         def fit(o):
+            if travel is not None and said is case.clues["xuat_phat"]:
+                return travel(o)[0]
             return factors.plausibility(_days(case, o, (hours or {}).get(o.place.id), said.get("gio_di")))
 
         return Clue(name, said["cau"], fit)
@@ -441,7 +445,11 @@ def travels(name: str) -> bool:
 
 def room(case: Case, option: Option, hours: list[weather.Hour] | None):
     """Khả năng kịp ghé `count` chỗ và lái thêm `extra` giờ, trong những ngày kịp tới nơi xa nhất là `option`."""
-    days = sorted((d.leave - d.arrive, d.weight) for d in _days(case, option, hours))
+    return _room(case, _days(case, option, hours))
+
+
+def _room(case: Case, simulated: list[factors.Day]):
+    days = sorted((d.leave - d.arrive, d.weight) for d in simulated)
     stays, before = [stay for stay, _ in days], [0.0, *accumulate(w for _, w in days)]
     total, pace = before[-1], sum(slow * share for slow, share in case.paces.items())
 
@@ -452,6 +460,16 @@ def room(case: Case, option: Option, hours: list[weather.Hour] | None):
     return left
 
 
+def _travel(case: Case, hours: dict[str, list[weather.Hour]]):
+    """Mỗi bước giải có bộ nhớ riêng. Dùng cùng lần mô phỏng để tính điểm và giờ còn trống."""
+    @cache
+    def stats(option: Option):
+        simulated = _days(case, option, hours.get(option.place.id))
+        return factors.plausibility(simulated), _room(case, simulated)
+
+    return stats
+
+
 def by_place(result: Result) -> list[tuple[Place, float]]:
     total: dict[Place, float] = defaultdict(float)
     for option, probability in result.ranking:
@@ -459,21 +477,27 @@ def by_place(result: Result) -> list[tuple[Place, float]]:
     return sorted(total.items(), key=lambda x: -x[1])
 
 
-def solve(case: Case, candidates: list[Place], cache: Path) -> Answer:
-    """Hai bước như thám tử: thu hẹp bằng thứ đã biết, rồi mới tra thời tiết cho phần còn lại."""
+def _removed(candidates, weights, reachable, kept, dropped) -> dict[str, str]:
+    """Chỉ ghi nơi mất hết phương án. Một điểm đi bị loại chưa chắc loại cả đích."""
+    lost = {p.id: "trước khi tính đường" for p in candidates}
+    lost.update((o.place.id, "không kịp đi về") for o in weights)
+    lost.update((o.place.id, "ngoài nhóm 99,5%") for o in reachable)
+    lost.update((p.id, "thiếu thời tiết") for p in dropped)
+    for option in kept:
+        lost.pop(option.place.id, None)
+    return lost
+
+
+def solve(case: Case, candidates: list[Place], cache: Path, *, full_pool: bool = False) -> Answer:
+    """Lọc trước khi tra thời tiết. full_pool chỉ bỏ bước thu hẹp theo điểm 99,5%."""
     if wrong := {id_ for seen in case.observations for id_ in seen.get("hop", {})} - {p.id for p in candidates}:
         raise ValueError(f"mục hop có mã nơi không tồn tại: {', '.join(sorted(wrong))}")
-    starts = case.starts
     weights = prior(case, candidates, cache)
-    still = _still_clues(case)
+    hours: dict[str, list[weather.Hour]] = {}
+    travel = _travel(case, hours)
+    still = _still_clues(case, travel=travel)
     first = infer(weights, still)
     reachable, ends = [o for o, _ in first.ranking], {c.name for c in still if route.AT_ONE_END.search(c.quote)}
-    rooms: dict[Option, Callable] = {}
-
-    def left(option: Option):
-        if option not in rooms:
-            rooms[option] = room(case, option, hours.get(option.place.id))
-        return rooms[option]
 
     def widen(result: Result, found: list[Clue], pool: dict[Option, float], detail: bool = True) -> tuple[Result, dict[Option, route.Plan]]:
         """Tính lại khi cho phép ghé thêm chỗ khác trên đường tới từng nơi."""
@@ -484,15 +508,17 @@ def solve(case: Case, candidates: list[Place], cache: Path) -> Answer:
         for row in table.values():  # nơi chưa tra thời tiết nhận mức trung bình, để không được lợi hay bị thiệt
             known = [f for f in row.values() if f is not None]
             row.update({o: sum(known) / len(known) for o, f in row.items() if f is None})
-        plans = route.widen(result, reachable, lambda name, o: table[name][o], left, places_only, ends, told(case), detail)
+        plans = route.widen(result, reachable, lambda name, o: table[name][o], lambda o: travel(o)[1], places_only, ends, told(case), detail)
         return infer({o: w * (plans[o].gain if o in plans else 1.0) for o, w in pool.items()}, found), plans
 
-    hours: dict[str, list[weather.Hour]] = {}
     first, _ = widen(first, still, weights, detail=False)  # mới chỉ để thu hẹp danh sách
-    kept = first.credible(0.995)
+    travel.cache_clear()
+    shortlist = first.credible(0.995)
+    # Giữ nguyên thứ tự và mọi ràng buộc cứng. Không dùng credible(1) vì nó có dung sai.
+    kept = [o for o, _ in first.ranking] if full_pool else shortlist
     needs_weather = any(k in case.clues for k in ("lanh", "suong_mu", "mua"))
     dropped: list[Place] = []
-    if needs_weather or len(kept) <= 200:
+    if needs_weather or len(shortlist) <= 200:
         nearby = {o.place.id: o.place for o in kept}
         try:
             loaded = weather.load(case.day, list(nearby.values()), cache / "weather")
@@ -505,31 +531,22 @@ def solve(case: Case, candidates: list[Place], cache: Path) -> Answer:
         if needs_weather:
             dropped = [p for id_, p in nearby.items() if id_ not in hours]
             kept = [o for o in kept if o.place.id in hours]
-    rooms.clear()  # có thời tiết thì giờ đi được tính lại sát hơn
-    pool, found = {o: weights[o] for o in kept}, clues(case, hours)
+    travel = _travel(case, hours)
+    pool = {o: weights[o] for o in kept}
+    found = _still_clues(case, hours, travel=travel) + _weather_clues(case, hours)
     result, plans = widen(infer(pool, found), found, pool)
 
-    questions = {
-        "Nơi đó ở miền nào?": lambda o: o.place.region,
-        "Nơi đó là thị trấn, khu núi hay biển?": lambda o: o.place.kind,
-    }
-    if len(starts) > 1:
-        questions["Bạn xuất phát từ đâu?"] = lambda o: o.start.name
-    if case.starts:
-        questions["Mỗi chiều đi dưới 50 km, 50–100 km hay xa hơn?"] = lambda o: str(
-            (o.km >= 50) + (o.km >= 100)
-        )
-    if hours and "mua" not in case.clues:
-        questions["Lúc đó trời có mưa không?"] = lambda o: str(sum(h.rain for h in hours.get(o.place.id, [])) >= 0.5)
     return Answer(
         case,
         result,
         by_place(result),
-        next_questions(result, questions),
+        clarify.by_bits(case, result, hours),
         hours,
         dropped,
         route.rank(result, plans),
         plans,
+        _removed(candidates, weights, reachable, kept, dropped),
+        len(first.ranking) - len(shortlist) if not full_pool else 0,
     )
 
 

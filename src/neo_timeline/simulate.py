@@ -13,8 +13,8 @@ from datetime import date
 from pathlib import Path
 from statistics import median
 
-from . import recheck, roads, trip, weather, weigh
-from .core import Contradiction, doubt
+from . import clarify, recheck, roads, trip, weather, weigh
+from .core import Contradiction, Result, doubt
 from .places import Place, distance_km, elevation_fit
 from .weigh import SUSPICIOUS
 
@@ -63,6 +63,14 @@ def make_trip(rng: random.Random, candidates: list[Place], cache: Path, even: bo
         if rng.random() < fit(there):
             clues[key] = {"cau": key}
     return trip.Case("", day, begin, end, clues, [start], [], trip.PACES, [], {}, None, {}, []), truth
+
+
+def observed(case: trip.Case, truth: Place, data: Path) -> dict[str, str]:
+    """Đáp án cho câu hỏi đóng của bộ chấm, kể cả khi nơi thật đã rơi khỏi bảng."""
+    start, = case.starts
+    km, hours = roads.load(start.lat, start.lon, [truth], data / "roads")[truth.id]
+    window = weather.load(case.day, [truth], data / "weather")[truth.id][case.begin:case.end]
+    return clarify.labels(trip.Option(truth, start, km, hours), window)
 
 
 def prepare(candidates: list[Place], cache: Path) -> None:
@@ -144,7 +152,7 @@ def report_lies(found: dict[str, list]) -> str:
     lines = [
         f"CÀI MỘT CÂU SAI vào {len(rows)} chuyến",
         f"  nơi đúng trong 3 nơi đầu: chưa cài {share('trước')}, đã cài {share('sau')}",
-        f"  bắt được câu sai {share('bắt được')}, nghi oan câu đúng {sum(blamed) / len(blamed):.0%}",
+        f"  bắt được câu sai {share('bắt được')}, bị nghi trước khi cài {sum(blamed) / len(blamed):.0%}",
     ]
     for name, unit in (("độ cao", "m"), ("đường đi", "tiếng")):
         caught = [row for row in rows if row["tên"] == name and "câu sai lệch" in row]
@@ -189,16 +197,12 @@ def run(candidates: list[Place], cache: Path, trips: int, seed: int, even: bool 
 
 def _score(ranking: list[tuple[Place, float]], truth: Place) -> dict:
     order = [place for place, _ in ranking]
-    group, total = 0, 0.0
-    for _, probability in ranking:
-        if total >= 0.8:
-            break
-        group, total = group + 1, total + probability
+    group = Result(ranking).credible()
     return {
         "top1": order[0] == truth,
         "top3": truth in order[:3],
-        "in80": truth in order[:group],
-        "size80": group,
+        "in80": truth in group,
+        "size80": len(group),
         "km": distance_km(order[0].lat, order[0].lon, truth.lat, truth.lon),
         "p1": ranking[0][1],
     }

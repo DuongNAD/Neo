@@ -1,0 +1,46 @@
+{
+  "rubric": "neo-100-v1",
+  "questions": [
+    {
+      "id": "BD01",
+      "claim": "Trận Bạch Đằng diễn ra ngày 9/4/1288 Julius, tức 16/4 trên trục Gregorius của phiếu.",
+      "refs": ["B0","F1","T1","A3","A4","Y4","Y6"],
+      "scenario": "Kiểm tra đồng thời",
+      "scope": ["B0","F1","T1"],
+      "omit": {"K2":"Chỉ xét phép định ngày của cùng một trận.", "K3":"Không giả định quân số, năng lực hay phương tiện."}
+    },
+    {
+      "id": "BD02",
+      "claim": "Trong trận, khi nước triều xuống có thuyền Nguyên bị kẹt.",
+      "refs": ["B0","B1","B2","F1","F2","F3","T1","T4","T5","W2"],
+      "scenario": "Kiểm tra đồng thời",
+      "scope": ["B1","B2","F2","F3","T4","T5"]
+    },
+    {
+      "id": "BD03",
+      "claim": "Quân Trần chủ động giả lui để dụ thuyền Nguyên đuổi theo tại Bạch Đằng.",
+      "refs": ["T1","T2","T3","T4","T5","B1","F2","F3","W2"],
+      "scope": ["T3"]
+    },
+    {
+      "id": "BD04",
+      "claim": "Áo Lỗ Xích bị bắt tại Bạch Đằng và vẫn bị giam đến ngày 19/4/1288 Julius.",
+      "refs": ["T1","T7","T11","Y6","Y7"],
+      "scope": ["T7","Y7"],
+      "omit": {"K3":"Chỉ kiểm tra tình trạng giam giữ và nhiệm vụ được giao, không giả định cụ thể về quân số hay vật tư."}
+    },
+    {
+      "id": "BD05",
+      "claim": "Đích thân Trương Văn Hổ có mặt ở Bạch Đằng đúng ngày 9/4/1288 Julius.",
+      "refs": ["Y1","Y2","A1","Y3","Y4","F1","T1","T8"],
+      "scope": ["T8","Y1"]
+    },
+    {
+      "id": "BD06",
+      "claim": "Một bộ phận thủy quân giao chiến ở Trúc Động ngày 8/4 đã tới Bạch Đằng ngày 9/4/1288 Julius.",
+      "refs": ["A3","A4","Y4","B0","F1","T1"],
+      "scenario": "Kiểm tra đồng thời",
+      "scope": ["A4","B0"]
+    }
+  ]
+}

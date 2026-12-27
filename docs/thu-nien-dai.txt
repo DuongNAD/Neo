@@ -1,0 +1,18 @@
+SHA-256 2877a793339a3f8cb9db683674618953eabddecf64ba4cefa27866ad4a47ca34
+68 tiêu đề, 1226–1293, kiểm theo niên hiệu
+L290 · 1255 · ghi 丁卯, tính 乙卯
+L404 · 1265 · ghi 乙酉, tính 乙丑
+L436 · 1268 · ghi 壬辰, tính 戊辰
+L698 · 1288 · ghi 壬子, tính 戊子
+L758 · 1292 · ghi 壬寅, tính 壬辰
+Kiểm riêng, không đưa can chi vào phép suy năm
+Dịch +0 năm · không khớp can chi 5/68
+Dịch +1 năm · không khớp can chi 68/68
+Dịch +60 năm · không khớp can chi 5/68
+20 lần, seed 41–60, mỗi lần che 14 mốc, chỉ nhận năm từ các mốc còn lại
+Cách thử | lượt | lượt có mâu thuẫn | đúng năm | sai năm | chưa chốt | tạm dừng
+Bỏ thứ tự | 20 | 0 | 0 | 0 | 280 | 0
+Chỉ trước sau | 20 | 0 | 265 | 0 | 15 | 0
+Cách một năm | 20 | 0 | 280 | 0 | 0 | 0
+Đổi sai ba mốc | 20 | 20 | 0 | 0 | 0 | 280
+Dịch cả chuỗi | 20 | 0 | 0 | 280 | 0 | 0

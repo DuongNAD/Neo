@@ -19,7 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from . import apart, battery, causes, coherence, followup, panel, places, propose, recheck, route, sitemap, sources, story, trip, weigh
-from .ai import NUMBER, TEXT, WHOLE, AIError, Assistant, choice, many, maybe, record
+from .ai import NUMBER, TEXT, WHOLE, AIError, Assistant, choice, cost_note, many, maybe, record
 from .places import MOUNTAIN, SEA, TOWN, Place, distance_km
 from .sitemap import Layout
 from .sources import LEVELS, UNJUDGED, Source
@@ -95,7 +95,7 @@ class Dossier:
     surveyed: set[str] = field(default_factory=set)  # nơi đã có giá vé, tra mới hoặc lấy từ kho
     searched: set[str] = field(default_factory=set)  # nơi vừa tra giá vé mới trong vụ này
     shelf: Callable[[str], dict] = lambda key: sources.EMPTY  # kho nguồn từ các lần chạy trước
-    tours: list[list[str]] = field(default_factory=list)  # lịch trình thường gặp qua nơi dẫn đầu, tra trên web
+    tours: list[story.Tour] = field(default_factory=list)  # lịch trình thường gặp qua nơi dẫn đầu, tra trên web
     toured_rows: tuple[str, str, list[dict]] | None = None  # lịch trình vừa tra mới, để cất vào kho
     wobble: float = 0.0  # ước tính nơi đứng đầu lệch bao nhiêu nếu tra lại từ đầu
     more: list[tuple[str, dict]] = field(default_factory=list)
@@ -1230,6 +1230,6 @@ def report(dossier: Dossier, ai: Assistant) -> str:
     lines += [
         "", "K là lời kể, A là ảnh, T là tra được trên web và đã kiểm câu trích hoặc đọc từ bản đồ, M là máy tính ra, G là suy đoán có xác suất.",
         "Kịch bản chỉ xét các nơi có trong danh sách và các nơi AI thêm vào, nên nơi đúng vẫn có thể nằm ngoài.",
-        f"Lượt gọi AI mới: {ai.calls}, khoảng {ai.cost:.2f} USD theo giá API.",
+        f"Lượt gọi AI mới: {ai.calls}, khoảng {ai.cost:.2f} USD theo giá API{cost_note(ai)}.",
     ]
     return "\n".join(lines) + "\n"

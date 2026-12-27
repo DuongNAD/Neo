@@ -20,7 +20,7 @@ import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 
-from .ai import AIError, Assistant
+from .ai import TALK_COST, WEB_COST, AIError, Assistant
 
 EFFORT = "low"
 MODEL = "gemini-helium"  # bản nhanh và rẻ của Gemini 4, vẫn có mức suy nghĩ thấp
@@ -76,6 +76,9 @@ def fits(data, schema: dict) -> bool:
     return isinstance(data, {"string": str, "boolean": bool, "null": type(None)}.get(kind, object))
 
 
+NO_FILTER = "tra trực tiếp bằng Gemini chưa hỗ trợ --chan, hãy tắt NEO_TIM_MANG=gemini khi thử mù"
+
+
 class Gemini(Assistant):
     def __init__(self, cache: Path, effort: str, config: dict[str, str], searcher: Assistant, open_url=urllib.request.urlopen):
         router = config.get("NEO_ROUTER_URL", "").rstrip("/")
@@ -93,20 +96,25 @@ class Gemini(Assistant):
         return helper
 
     def _call(self, prompt: str, schema: dict, web: bool, images: Sequence[Path]) -> tuple[dict, float, dict]:
+        if web and self.blocked and self.own_search:
+            raise AIError(NO_FILTER)
         if web and not self.own_search:
+            if self.blocked != getattr(self.searcher, "blocked", ()):
+                raise AIError("hai bộ lọc tên miền không khớp, dừng tra mạng")
             before = self.searcher.cost
             data = self.searcher.ask(prompt, schema, web=True)
             return data, self.searcher.cost - before, {}
         pictures = [(mimetypes.guess_type(p.name)[0] or "image/jpeg", base64.b64encode(p.read_bytes()).decode()) for p in images]
         body = self._router_body(prompt, schema, pictures) if self.router else self._google_body(prompt, schema, web, pictures)
-        text, cost = self._read(self._send(body))
+        text, cost = self._read(self._send(body), web)
         match = re.search(r"\{.*\}", text, re.S)  # vài router bọc JSON trong khối ```
         try:
             data = json.loads(match[0]) if match else None
         except json.JSONDecodeError:
             data = None
         if not fits(data, schema):
-            self.cost += cost
+            with self._lock:
+                self.cost += cost
             raise AIError(f"{self.model} trả lời sai khuôn: {text[:200]}")
         return data, cost, {}
 
@@ -163,7 +171,7 @@ class Gemini(Assistant):
                 raise AIError(f"không nối được tới {self.router or 'Google'}: {error}") from None
         raise AIError(f"{self.model} không trả lời. " + "; ".join(problems))
 
-    def _read(self, answer: dict) -> tuple[str, float]:
+    def _read(self, answer: dict, web: bool = False) -> tuple[str, float]:
         usage = answer.get("usage") or {}
         if self.router:
             text = ((answer.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
@@ -172,5 +180,12 @@ class Gemini(Assistant):
             parts = [c for step in answer.get("steps", []) if step.get("type") == "model_output" for c in step.get("content", [])]
             text = "".join(c.get("text", "") for c in parts if c.get("type") == "text")
             read, written = usage.get("total_input_tokens", 0), usage.get("total_output_tokens", 0) + usage.get("total_thought_tokens", 0)
-        price_in, price_out = PRICES.get(self.model, (0, 0))
+        if not read and not written:
+            self.estimates.add("thiếu số token, tạm dùng dự toán mỗi lượt")
+            return text, WEB_COST if web else TALK_COST
+        if self.model in PRICES:
+            price_in, price_out = PRICES[self.model]
+        else:
+            self.estimates.add("chưa có đơn giá của model, tạm dùng mức cao nhất trong bảng")
+            price_in, price_out = map(max, zip(*PRICES.values()))
         return text, (read * price_in + written * price_out) / 1e6

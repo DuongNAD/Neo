@@ -59,13 +59,22 @@ def read_truth(path: Path) -> list[dict]:
     return items
 
 
-def told(report: str) -> str:
-    """Phần câu chuyện trong báo cáo: kịch bản đứng đầu và các phần tại sao. Bảng số và căn cứ không tính."""
+FIRST = "### Kịch bản 1:"
+CHECKED = ("Câu chuyện có hợp lý không", "Mức khớp với từng manh mối")
+LEFT_OPEN = ("Những chỗ lời kể không nói rõ", "Yếu tố làm kịch bản thay đổi")
+AROUND = re.compile(r"!\[|Bản khả dĩ nhất|Khung giờ và địa hình|- .*\[(?:M|G)\d+\]|- \d+%:|\*\*[^*]*\*\*$|\|")
+
+
+class NoStory(ValueError):
+    """Tách lỗi thiếu kịch bản khỏi một bài đã chấm nhưng được 0 điểm."""
+
+
+def _cut(report: str, heads: tuple[str, ...], stops: tuple[str, ...]) -> str:
     kept, inside = [], False
     for line in report.splitlines():
-        if line.startswith("## ") or line.startswith("### "):
-            inside = line.startswith(("### Kịch bản 1:", "## Tại sao", "## Chuỗi nguyên nhân"))
-        elif line.startswith(("Câu chuyện có hợp lý không", "Mức khớp với từng manh mối")):
+        if line.startswith("#"):
+            inside = line.startswith(heads)
+        elif line.startswith(stops):
             inside = False  # lời soát và bảng số không phải là chuyện kể
         elif line.startswith("Điểm yếu nhất"):
             continue
@@ -74,11 +83,19 @@ def told(report: str) -> str:
     return "\n".join(kept).strip()
 
 
+def told(report: str) -> str:
+    """Chỉ chấm các phần giải thích nếu kịch bản 1 có nội dung kể lại chuyến đi."""
+    lines = _cut(report, (FIRST,), CHECKED + LEFT_OPEN).splitlines()
+    if not any(re.search(r"\w", line) and not AROUND.match(line.strip()) and not line.startswith("#") for line in lines[1:]):
+        return ""
+    return _cut(report, (FIRST, "## Tại sao", "## Chuỗi nguyên nhân"), CHECKED)
+
+
 def grade(report: str, truth: list[dict], ai: Assistant) -> tuple[list[dict], list[dict]]:
     """Điểm từng sự việc, và các câu mà ít nhất một phần ba số người chấm cùng cho là trái sự thật."""
     story = told(report)
     if not story:
-        raise ValueError("báo cáo không có kịch bản nào để chấm")
+        raise NoStory("báo cáo thiếu kịch bản 1 hoặc kịch bản 1 không có nội dung để chấm")
     listing = "\n".join(f"- {i['ma']}: {i['noi_dung']}" for i in truth)
 
     def judge(number: int) -> dict:
@@ -128,17 +145,22 @@ def read_answers(path: Path) -> list[dict]:
 def trust(report: str, answers: list[dict]) -> list[dict]:
     """Với từng câu bỏ ngỏ đã biết đáp án: máy cho cách đúng bao nhiêu, và cho cách đứng đầu bao nhiêu."""
     asked: dict[str, dict[str, float]] = {}
-    for line in told(report).splitlines():
+    for line in _cut(report, (FIRST,), CHECKED).splitlines():
         if found := ASKED.match(line):
             asked[found[1]] = here = {}
         elif asked and (found := GUESSED.match(line)):
             here[found[2]] = int(found[1]) / 100
     rows = []
     for item in answers:
-        text = next((q for q in asked if plain(item["cau"]) in plain(q)), None)
-        if text is None:
+        candidates = [q for q in asked if plain(item["cau"]) in plain(q)]
+        if not candidates:
             continue  # báo cáo này không hỏi câu đó
+        if len(candidates) != 1:
+            raise ValueError(f'có nhiều câu khớp với "{item["cau"]}", hãy ghi rõ hơn trong đáp án')
+        text = candidates[0]
         ways = {k: v for k, v in asked[text].items() if k != UNKNOWN}
+        if not ways:
+            raise ValueError(f'câu "{text}" không có lựa chọn nào để đối chiếu')
         # Danh sách cách trả lời có thể đổi giữa các bản của máy, nên một đáp án được ghi theo nhiều cách.
         names = [item["dung"]] if isinstance(item["dung"], str) else item["dung"]
         right = next((n for n in names if n == OUTSIDE or n in ways), None)
