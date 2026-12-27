@@ -85,7 +85,7 @@ Lệnh thứ ba cần bản TT5 đã lưu. 17 mục và liên kết khớp đo�
 - Y131 • [Nguyên sử 131](https://zh.wikisource.org/wiki/元史/卷131) — Truyện Áo Lỗ Xích và hoạt động sau chiến dịch.
 - F9 • [Phó Nhược Kim](https://zh.wikisource.org/wiki/傅與礪詩文集_%28四庫全書本%29/文集卷09) — Hành trạng Phàn Tiếp, văn tập quyển 9, đoạn có 三月壬辰. Văn bản tưởng niệm, có lời kể từ gia đình.
 - X251 • [Tân Nguyên sử 251](https://zh.wikisource.org/wiki/新元史/卷251) — Biên soạn muộn. Tách lời biểu được dẫn lại và lời bình của tác giả.
-- AN • [Lê Tắc • An Nam chí lược](https://zh.wikisource.org/zh-hans/安南志略/卷四) — Quyển 4, bản đối chiếu chính. Tác giả người Đại Việt theo phía Nguyên. Xếp riêng vì xuất xứ giao thoa.
+- AN • [Lê Tắc • An Nam chí lược](https://zh.wikisource.org/wiki/安南志畧/卷四) — Quyển 4, bản đối chiếu chính. Tác giả người Đại Việt theo phía Nguyên. Xếp riêng vì xuất xứ giao thoa.
 - SK • [An Nam chí lược • Tứ khố](https://zh.wikisource.org/wiki/安南志略_%28四庫全書本%29/卷04) — Quyển 4. Dị bản để kiểm tra chữ, không phải một nhân chứng mới.
 - BA • [Rashid al-Din qua Kathlene Baldanza](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/CD6E5A787696821ABFAFED6C47BC49A1/9781316440551c1_p15-48_CBO.pdf/brief_history_of_annan.pdf#page=13) — Sử Ba Tư được trích ở trang 27, A Brief History of Annan, Cambridge. Không rõ lần xuất quân trong chính đoạn trích.
 - IS • [Vũ Hồng Liên • ISEAS, Singapore](https://www.iseas.edu.sg/wp-content/uploads/pdfs/nscwps25.pdf#page=48) — The Mongol Navy, Working Paper 25, tr. 44–47. Nghiên cứu tổng hợp của sử gia Việt–Anh, sử dụng lại sử liệu hai bên.

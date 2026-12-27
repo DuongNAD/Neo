@@ -21,6 +21,14 @@ Neo hiện có [sổ khảo cứu](khao-cuu.md), [bộ giải thời gian](dong-
 | 9–10 · P0 trước công bố | Khóa đề và thử mù trên hồ sơ mới. Hai người đối chiếu độc lập, người thứ ba phân xử nếu có điều kiện. | Nhật ký chọn mẫu, phiên bản dữ liệu, bảng bất đồng, điểm đối chứng và lỗi theo ca. Thiếu chuyên gia thì báo là thử nội bộ. |
 | 11–12 · P1 | Kiểm tra khả năng lặp lại và chuẩn bị bản nghiên cứu. | Một người ngoài nhóm chạy lại từ hướng dẫn. Xuất dữ liệu được phép chia sẻ, liên kết nguồn, mã chạy, kết quả âm và giới hạn. Nếu chưa vượt đối chứng, công bố bộ dữ liệu và phân tích lỗi, không tuyên bố ưu thế thuật toán. |
 
+**Tình trạng ngày 27/12/2026.** Đã có một phần của hai mốc P0 đầu.
+
+| Việc trong P0 | Đã làm | Chưa làm |
+|---|---|---|
+| Tách phạm vi | Giờ báo tin, số liệu theo phạm vi, cảnh báo khi hai mốc cùng giờ khác nơi | Nơi quan sát tách khỏi nơi xảy ra, ô nhập số liệu trên trình duyệt |
+| Theo dấu nguồn | Nêu nghi chung gốc, thử đồng hồ từng nhóm, dựng lại lịch khi rút nguồn ở ca 1288 | Dựng lại tự động cho mọi phiếu. Hiện chỉ ca 1288 có dữ kiện gốc để dựng lại |
+| Phép phá thử | Rút nguồn, nhân bản nguồn, lệch một nguồn và cả chuỗi. [Số đo](thu-nguon-va-dong-ho.txt) | Địa danh đồng âm, bản kể có phạm vi hẹp |
+
 ## Ba ca dùng để phát triển
 
 | Ca | Phép thử | Lỗi cần bắt |

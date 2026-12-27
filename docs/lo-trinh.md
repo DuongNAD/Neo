@@ -1,6 +1,6 @@
 # Lộ trình
 
-[Kế hoạch nâng cấp và kiểm định trong 12 tuần](ke-hoach-nghien-cuu-neo.md) · [Ca đối chiếu Thiên An Môn 1989](thien-an-mon-1989.md)
+[Đề cương](de-cuong-bai-bao.md) và [bản nháp bài báo](ban-nhap-bai-bao.md) · [Kế hoạch nâng cấp và kiểm định trong 12 tuần](ke-hoach-nghien-cuu-neo.md) · [Ca đối chiếu Thiên An Môn 1989](thien-an-mon-1989.md)
 
 **Mục tiêu của Neo** là dựng lại diễn biến của một khoảng thời gian từ bằng chứng xác thực trong quá khứ. Khi còn thiếu mốc, cần nêu những cách diễn ra phù hợp với dữ kiện và căn cứ có thể phân biệt chúng. Chuyến đi, sử liệu và khảo cổ là ba bối cảnh thử nghiệm. [Mốc kiểm tra chuyến đi](cham-diem.md#mốc-kiểm-tra) chỉ đánh giá nhánh đó.
 
@@ -14,6 +14,8 @@
 - [x] [So các thời điểm có thể của một mốc](dien-bien-phu.md), giữ các khoảng rời nhau và chỉ ra phương án mâu thuẫn
 - [x] [Thử từng điểm ghé](di-chuyen.md) với hai mốc đầu cuối, khoảng thời gian, giới hạn tốc độ và sai số tọa độ
 - [x] Đọc giờ ảnh, độ lệch múi giờ và GPS nếu có. Tách giờ sửa ảnh, tạo tệp video và đối chiếu phiếu với tệp gốc
+- [x] [Thử lệch đồng hồ từng nhóm nguồn](dong-thoi-gian.md#chạy-và-kiểm-lại), nêu mục nghi chung gốc, giữ số liệu theo phạm vi và tách giờ báo tin
+- [x] [Cài lỗi trên bốn ca](thu-nguon-va-dong-ho.txt) để đo khi nào phát hiện được nguồn lệch, và mốc thiên văn nào loại được lỗi cả chuỗi
 - [ ] Hiệu chỉnh đồng hồ bằng mốc chung có nguồn độc lập và truyền sai số hiệu chỉnh sang khoảng suy ra
 - [ ] Thử mù trên nhiều hồ sơ độc lập, có cả trường hợp một bước thường gặp thực sự không diễn ra. Đo việc khôi phục đúng, đề xuất thừa và độ rộng khoảng dự đoán
 

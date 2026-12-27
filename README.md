@@ -9,8 +9,16 @@ Neo giúp trả lời **ai hoặc vật gì đã ở đâu, chuyện gì xảy r
 Thử phân biệt thời điểm cả đoàn bắt đầu đi, lúc nhiều người ra khỏi quảng trường và chặng di chuyển của một nhân chứng. Thay đổi biên sai số để thấy khi nào hai lời kể có thể cùng đúng về thời gian.
 
 ```bash
-uv run neo timeline examples/thien-an-mon-1989.json --thu-bo-nhom
+uv run neo timeline examples/thien-an-mon-1989.json --thu-bo-nhom --thu-dong-ho
 uv run python examples/thu_thien_an_mon.py
+```
+
+## Nguồn lệch đồng hồ, nguồn chép nhau
+
+[Bản nháp bài báo](docs/ban-nhap-bai-bao.md) và [đề cương](docs/de-cuong-bai-bao.md) đo ba loại lỗi trên bốn ca sử. Khi rút *An Nam chí lược* khỏi ca 1288, 24 trong 29 mốc còn lại đổi khoảng nếu dựng lại lịch từ đầu. Trên ba ca thật, chỉ 93 trong 602 lượt cài lệch một nguồn gây ra mâu thuẫn. Cần ít nhất ba nhóm nguồn nối nhau mới biết đồng hồ của ai sai.
+
+```bash
+uv run python examples/thu_nguon_va_dong_ho.py
 ```
 
 ## Thử phục dựng cả một đoạn sử

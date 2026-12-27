@@ -48,6 +48,10 @@ uv run python examples/thu_dong_thoi_gian.py
 uv run python -m pytest -q tests/chronicle
 ```
 
+Thêm `--thu-dong-ho` để hỏi đồng hồ của từng nhóm nguồn được lệch bao nhiêu thì mỗi phương án còn khớp. Cả nhóm lệch cùng một lượng, như khi ghi sai múi giờ. Nếu không lượng nào đủ, Neo báo mức nới nhỏ nhất cho từng mốc. Phép này cần ít nhất ba nhóm có mốc nối nhau mới chỉ được một nhóm lệch, và không thấy gì khi mọi nguồn cùng lệch. [Kết quả đo](ban-nhap-bai-bao.md#5-kết-quả).
+
+Thêm `--thu-bo-nhom` thì báo cáo có mục **Nghi chung gốc**, nêu các mục có câu trích gần giống, cùng địa chỉ hoặc nhắc tên nguồn kia. Neo không tự gộp. Nếu đúng, ghi cùng một ký hiệu ở ô nhóm gốc.
+
 Lệnh thứ hai minh họa hồ sơ riêng. Với `--source SoA`, Neo so đúng dòng `L1`, `L2`… của những mục ghi nguồn `SoA` trong tệp UTF-8 đã chọn. Trích dẫn sai, thiếu hoặc không thể định vị bị loại trong lần dựng này. Những giả thuyết dựa vào chúng cũng bị giữ lại. Nguồn khác vẫn theo khai báo của người nhập. Tệp được băm SHA-256 để nhận ra khi đổi phiên bản. Không tự mở đường dẫn trong phiếu.
 
 ## Đã thử đến đâu

@@ -81,6 +81,12 @@ Lặp phần này cho từng mục. Nếu hai nguồn ghi khác năm về cùng 
 - **Có chính xác không?** Cần đối chiếu thêm với một mốc chuẩn có xuất xứ độc lập. Chưa tìm được căn cứ phản bác vẫn có thể chỉ vì còn thiếu dữ liệu.
 - **Có thể giải thích theo cách khác không?** Người trùng tên, lịch khác nhau, mốc kể ngược, vật tái sử dụng và lớp bị đào xáo là các giả thuyết cần xem xét khi thích hợp.
 
+## Giờ báo tin và số liệu
+
+**Giờ báo tin.** Nếu mốc là lúc gửi điện, báo cáo hoặc đăng bài, chọn **Giờ báo tin** (`"timeOf": "report"`). Neo chỉ hiểu là sự việc không muộn hơn mốc ấy. Để trống thì vẫn là giờ sự việc như phiếu cũ.
+
+**Số liệu.** Danh sách `counts` trong JSON giữ từng con số cùng phạm vi của nó. Mỗi mục có `id`, `source`, `locator`, `quote`, `verification`, `who`, `place`, `start`, `end`, `atLeast`, `atMost` và `within` nếu số này nằm trong một tổng khác. Neo không so hai số khác phạm vi, không cộng phần nằm trong tổng, và báo mâu thuẫn khi cùng phạm vi mà không thể cùng đúng. Xem [phiếu 1989](../examples/thien-an-mon-1989.json). Phiếu trên trình duyệt giữ nguyên danh sách này khi lưu nhưng chưa có ô nhập. Phần kiểm chạy bằng `neo timeline`.
+
 ## Quy tắc về năm và quan hệ
 
 Ghi năm lịch bằng số nguyên. `-65` nghĩa là năm 65 TCN, `1` nghĩa là 1 CN. Từ 1 TCN đến 1 CN cách một năm. Không nhập năm 0. Một cận trống để ngỏ về phía tương ứng. Hai cận trống cho phép suy từ quan hệ nếu còn mốc khác.

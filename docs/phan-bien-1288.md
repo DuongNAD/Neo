@@ -21,6 +21,7 @@ Không gộp hai báo cáo vì cách chia sự kiện làm thay đổi trọng s
 
 - **[FACT · nguồn ghi]** [Nguyên sử 209](https://zh.wikisource.org/wiki/元史/卷209) kể có hai khoản gạo thu được trong tháng Hai, hơn 113.000 và hơn 40.000 thạch. Các tướng vẫn lo thuyền lương không tới, trời nóng và sức quân giảm. Chưa biết tồn kho tại ngày quyết định rút, mức tiêu thụ hay khả năng phân phối.
 - **[FACT · nguồn ghi]** [Nguyên sử 129](https://zh.wikisource.org/wiki/元史/卷129), truyện Lai A Bát Xích, phân biệt lời cảnh báo trước với đoạn kể quân có dịch, không tiến được, mất cửa ải và sau đó bàn lui. Đây là căn cứ bổ sung cho yếu tố bệnh trong quân. Quyển 129 và 209 vẫn tính chung một nhóm khi thử bỏ nguồn.
+- **[FACT · nguồn ghi, bổ sung 27/12]** Cùng [Nguyên sử 209](https://zh.wikisource.org/wiki/元史/卷209) ghi tổng tổn thất của các đoàn vận tải là 220 quân, 11 thuyền, hơn 14.300 thạch, tức khoảng 8% của 170.000 thạch được giao. Đề vòng hai chưa có chi tiết này. Nó làm yếu câu "đoàn lương bị tiêu diệt" ở R01, nhưng không làm yếu câu "lương không tới nơi".
 - **[INFERENCE]** Giải thích đa nguyên nhân phù hợp hơn cách quy mọi việc cho trận đánh thuyền lương. Không có căn cứ gán tỷ trọng từng yếu tố. Giả thuyết B và H2 có phần giao ở đây. Chưa thể suy từ đó rằng trận Bạch Đằng chủ yếu là một phục kích ứng biến.
 
 ```mermaid
@@ -45,6 +46,7 @@ Mũi tên biểu diễn cách nối sự kiện đang xét. Cánh của Thoát H
 | Vấn đề | Phán đoán sau đối chiếu |
 |---|---|
 | Đón lương và rút quân | [Bản kỷ 15](https://zh.wikisource.org/wiki/元史/卷015) ghi lệnh rút thủy quân trước. [Toàn thư, dòng 700](https://zh.wikisource.org/w/index.php?oldid=2060893) đặt việc đón lương ở Bạch Đằng. Cần xét nhiệm vụ phụ, nhiều chuyến và khả năng hồi thuật. Chưa thể kết luận chắc chắn sử quan ghép nhầm. |
+| Trương Văn Hổ ở Bạch Đằng | [An Nam chí lược 4](https://zh.wikisource.org/wiki/安南志畧/卷四) ghi ông đã mất lương ở cửa An Bang và chạy về Khâm Châu. Nguyên sử 209 ghi ông về Quỳnh Châu từ tháng Chạp. Hai nơi đến mâu thuẫn, nhưng cùng làm yếu việc ông có mặt ngày 9/4 (R05). Đề vòng hai chưa nêu điểm này. |
 | Trúc Động | [An Nam chí lược](https://zh.wikisource.org/wiki/安南志略_%28四庫全書本%29/卷04) có ngày Tân Mão và việc Lưu Khuê đánh trả. [Hành trạng Phàn Tiếp](https://zh.wikisource.org/wiki/傅與礪詩文集_%28四庫全書本%29/文集卷09) cũng kể giao chiến tại đây. Hai văn bản có thể chia sẻ tư liệu. Chưa xác lập được chủ ý dẫn dụ từ trước. |
 | Giả lui và cọc | Sử Việt ghi trực tiếp hai chi tiết. Những đoạn phía Nguyên nhấn mạnh nước rút và thuyền kẹt. Sự im lặng chưa bác bỏ cọc. Thuyền mắc bãi và một số thuyền vướng cọc có thể cùng xảy ra. |
 | Áo Lỗ Xích | [Truyện quyển 131](https://zh.wikisource.org/wiki/元史/卷131) mô tả ông thoát ra. Việc được giao dẫn quân và việc từng bị bắt trong thời gian ngắn là hai mệnh đề khác nhau. |
@@ -64,7 +66,7 @@ Khi rút AN4, bản trước bỏ dòng của Lê Tắc nhưng vẫn dùng 11 m�
 | Rút An Nam chí lược và hành trạng | 8, 9 hoặc 10/4 | 8, 9 hoặc 10/4 |
 | Rút cả hai lời ghi trực tiếp ngày trận | Chưa định ngày | Chưa định ngày |
 
-Ngày trong bảng dùng lịch Julius 1288. Cả hai phép đều giữ [mốc đầu năm Nguyên](https://ytliu0.github.io/ChineseCalendar/table_period_chinese.html?period=yuan), sáu tháng liên tiếp và giả định cùng một trận. Cột phải dùng thêm quy tắc [vòng can chi ngày liên tục](https://ytliu0.github.io/ChineseCalendar/sexagenary). Đây là phép kiểm lịch độc lập với đoạn AN4. Phép thử chỉ xét ngày trận theo hai trích đoạn trực tiếp F1 và T1. Không tính các khả năng lịch như những nhân chứng độc lập.
+Ngày trong bảng dùng lịch Julius 1288. Cả hai phép đều giữ [mốc đầu năm Nguyên](https://ytliu0.github.io/ChineseCalendar/table_period_chinese.html?period=yuan), sáu tháng liên tiếp và giả định cùng một trận. Cột phải dùng thêm quy tắc [vòng can chi ngày liên tục](https://ytliu0.github.io/ChineseCalendar/sexagenary). Đây là phép kiểm lịch độc lập với đoạn AN4. Khi rút AN4, chỉ gạch mục trên phiếu thì ngày trong hành trạng (F1) vẫn hiện đúng một ngày. Dựng lại từ dữ kiện gốc thì khoảng ấy rộng 32 ngày, và 24 trong 29 mốc còn lại đổi khoảng. [Bảng đo](thu-nguon-va-dong-ho.txt). Phép thử chỉ xét ngày trận theo hai trích đoạn trực tiếp F1 và T1. Không tính các khả năng lịch như những nhân chứng độc lập.
 
 ## Kiểm tra C14 tại Đồng Má Ngựa
 
@@ -93,3 +95,10 @@ uv run neo assess examples/phan-bien-1288/ho-so-v2.json examples/phan-bien-1288/
 ```
 
 Lệnh timeline thử trên khoảng đã nhập. Riêng phép thử lịch phải chạy trình dựng gốc. Lệnh cuối dùng các phiếu thực nhận theo [đề vòng hai](../examples/phan-bien-1288/Neo-1288-AI-v2.md). Nếu có người chấm T3 hoặc T5 dưới mức 2, Neo nêu phương án đối chứng trong đề. Cảnh báo không tự trừ thêm điểm. Việc gán nguồn, câu hỏi và quan hệ nhân quả do người biên tập kiểm soát. Không có cơ chế tự động phạt mọi sử liệu biên soạn muộn.
+
+## Đính chính liên kết · 27/12/2026
+
+Hai địa chỉ trong đề vòng một và vòng hai đã hỏng. Các tệp đề được giữ nguyên vì phiếu chấm gắn với dấu kiểm của chúng.
+
+- *An Nam chí lược* quyển 4: dùng [安南志畧/卷四](https://zh.wikisource.org/wiki/安南志畧/卷四) thay cho địa chỉ `安南志略/卷四`. Bốn câu trích từ quyển này đã dò lại và khớp.
+- Bản ISEAS `nscwps25.pdf` trả về lỗi 404. Chưa tìm được địa chỉ mới, nên trích đoạn W1 chưa dò lại được.

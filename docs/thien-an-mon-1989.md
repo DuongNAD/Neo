@@ -4,6 +4,10 @@
 
 **Phạm vi.** Đây là cuộc trấn áp phong trào biểu tình năm 1989 tại Bắc Kinh, thường gọi là sự kiện Lục Tứ. Phân tích đêm chính theo giờ địa phương mà từng nguồn ghi. Chưa đồng bộ đồng hồ của những người chứng kiến. Không lấy giờ gửi điện, ngày đăng báo hay ngày đoạt giải của một bức ảnh làm lúc sự việc xảy ra. Hồ sơ thử nghiệm ngày 27/12/2026, chưa qua phản biện sử học độc lập.
 
+**Múi giờ.** Hè 1989 Trung Quốc dùng giờ mùa hè, UTC+9. Các nguồn không nói họ ghi theo hệ nào. Một người giữ đồng hồ ở giờ chuẩn UTC+8 sẽ kể sớm hơn đúng 60 phút.
+
+**Mức đối chiếu.** Đã dò lại nguyên văn các câu từ [1], [2], [4], [8] và [9]. **Chưa dò lại được** [3], [7], [10] của Amnesty, [5] của HRIC và [6] của NSA vì các trang này không mở được từ máy kiểm tra. Mốc M1, M2, A1, A2 dựa vào lượt đọc trước. Cần một người mở trực tiếp các trang ấy trước khi trích dẫn chính thức.
+
 ## 1. Diễn biến theo thời gian và địa điểm
 
 | Mốc năm 1989 | Diễn biến dựng được | Căn cứ và giới hạn |
@@ -50,7 +54,7 @@ Bản lời chứng đề năm 1999 của Phương Chính đặt lúc đoàn **b
 [Phiếu 12 mốc](../examples/thien-an-mon-1989.json) có 4 liên kết thứ tự từ lời kể và 6 phép thử riêng. Chỉ một số nguồn trong bài được đưa vào phiếu để tính giờ. Những phân tích về nhân chứng, thương vong và bối cảnh ở trên do người đọc đối chiếu. Neo v1 giải các điều kiện thời gian đã nhập.
 
 ```bash
-uv run neo timeline examples/thien-an-mon-1989.json --thu-bo-nhom
+uv run neo timeline examples/thien-an-mon-1989.json --thu-bo-nhom --thu-dong-ho
 uv run python examples/thu_thien_an_mon.py
 uv run python -m pytest -q tests/chronicle/test_thien_an_mon.py
 ```
@@ -67,6 +71,18 @@ uv run python -m pytest -q tests/chronicle/test_thien_an_mon.py
 | X · Cố ý ghép vụ xe tăng ở Liubukou với khoảnh khắc trong ảnh ngày 5/6 | Xung đột | Xung đột | Xung đột | Xung đột |
 
 **Khớp** nghĩa là còn ít nhất một cách xếp giờ thỏa điều kiện. A và E có thể cùng đúng. Các hàng không phải sáu kịch bản loại trừ nhau. Ở hàng B, khi mỗi giờ kể lại được lệch 30 phút, khoảng từ 03:30 đến 04:30 và khoảng từ 04:30 đến 05:30 chỉ chạm nhau tại 04:30. Điểm chạm do biên thử tạo ra. Dùng nó làm giờ xác nhận sẽ tạo ra độ chính xác giả.
+
+**Thử lệch đồng hồ từng nguồn.** Bảng trên nới đều bốn mốc. Phép `--thu-dong-ho` hỏi khác đi: nếu cả lời kể của một người cùng lệch một lượng, lệch bao nhiêu thì phương án hết mâu thuẫn?
+
+| Phương án | Lượng cộng vào giờ của Phương Chính để khớp |
+|---|---|
+| B · Hai việc rời đi cùng một lúc | +30 đến +90 phút |
+| C · Chỉ đi sau thông báo 04:30 | ít nhất +15 phút |
+| D · Giờ 6 của bài báo là lúc bắt đầu rời đài | Không lượng nào. Cả hai giờ đều từ ông, chỉ khớp nếu từng giờ sai riêng thêm 45 phút mỗi phía |
+
+Mức +60 phút của giả thuyết giờ chuẩn nằm trong khoảng của B, nên chỉ so các lời kể với nhau thì chưa loại được. Nhưng ông viết lúc đi trên Tây Trường An khoảng 6 giờ thì "đã gần sáng" (此时已近黎明，约6时左右). Hôm ấy ở Bắc Kinh mặt trời mọc khoảng **05:46** theo UTC+9, trời sáng rõ từ khoảng 05:14. Nếu "gần sáng" nghĩa là chưa có mặt trời, không lượng lệch nào còn giữ được B. Cộng thêm 60 phút thì chặng ấy rơi vào 7 giờ, hơn một tiếng sau khi mặt trời mọc. Giờ mặt trời tính từ công thức, không dựa vào lời kể nào. Cụm từ này viết lại sau mười năm, nên đây là căn cứ làm yếu B chứ chưa phải bằng chứng quyết định.
+
+**Số liệu theo phạm vi.** Phiếu có thêm mục `counts`. Neo báo 36 nằm trong hơn 200 nên không cộng, và không so hơn 200 với ước tính 1.000 của Amnesty vì khác đối tượng và khác khoảng ngày.
 
 **Thử rút nguồn.** Năm nhóm trên phiếu là cách gom để thử độ nhạy. Khi bỏ nhóm Phương Chính, phần thuật của *Los Angeles Times* về ông cũng bị rút. Cả sáu phép so cụ thể đều mất một đầu. Vẫn còn ghi nhận về nổ súng ở Muxidi và việc rời quảng trường từ các nguồn khác. Bỏ báo cáo của thị trưởng làm mất A–C, còn D, E và X. Một phần báo cáo Amnesty có nhắc tài liệu chính quyền. Bộ giải chưa tách từng câu trích dẫn lồng nhau, nên năm nhóm không bảo đảm năm dòng tin độc lập.
 

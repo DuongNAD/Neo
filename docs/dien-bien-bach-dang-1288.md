@@ -14,7 +14,13 @@ Thoát Hoan chia quân tiến vào Đại Việt. Các cánh quân bộ vượt 
 
 Nhìn từ đoàn vận tải, câu chuyện hiện ra khác hẳn. [Nguyên sử][y209] chép rằng Trương Văn Hổ gặp thuyền Đại Việt ở Đồn Sơn. Đến vùng biển Lục Thủy Dương, số thuyền chặn đánh càng đông. Thuyền chở nặng không tiến được, Văn Hổ cho đổ gạo xuống biển rồi chạy về Quỳnh Châu. Những đoàn khác gặp gió bất lợi, có thuyền trôi dạt đến tận Chiêm Thành.
 
-**[INFERENCE]** Một bên kể phần gạo thu được, bên kia kể phần phải bỏ đi. Cả hai việc có thể đã xảy ra trên các thuyền khác nhau. Chưa thể chia số gạo giữa hai phần ấy hay xác định các địa danh trong hai lời kể cùng chỉ một chỗ. Hậu quả thấy rõ khi quân Nguyên vào sâu trong đất liền. Đến lúc cần tiếp tế, họ vẫn phải cử chiến thuyền đi tìm đoàn vận lương.
+**[INFERENCE]** Một bên kể phần gạo thu được, bên kia kể phần phải bỏ đi. Cả hai việc có thể đã xảy ra trên các thuyền khác nhau. Chưa xác định được các địa danh trong hai lời kể cùng chỉ một chỗ. Hậu quả thấy rõ khi quân Nguyên vào sâu trong đất liền. Đến lúc cần tiếp tế, họ vẫn phải cử chiến thuyền đi tìm đoàn vận lương.
+
+**[FACT · Nguyên sử]** Cũng [quyển 209][y209] cộng cả ba đoàn vận tải lại, mất 220 quân, 11 thuyền và hơn 14.300 thạch lương (凡亡士卒二百二十人、船十一艘、糧萬四千三百石有奇). Số được giao vận chuyển là 170.000 thạch, nên phần mất theo chính nguồn này khoảng 8%. Ba đoàn cùng dạt về Quỳnh Châu.
+
+**[INFERENCE]** Theo phía Nguyên, phần lớn lương **không tới nơi** chứ không bị tiêu hủy. Cả hai trường hợp đều khiến quân ở Đại Việt thiếu tiếp tế đường biển, nhưng câu "đoàn lương bị diệt" rộng hơn điều quyển 209 ghi. Đây là con số của bên thua thiệt, *Toàn thư* chỉ nói thu được nhiều mà không cho số. Chưa có căn cứ để chọn giữa hai cách kể.
+
+**[CONFLICT]** [An Nam chí lược][an4] chép Văn Hổ gặp địch ở cửa An Bang, mất lương, đi một thuyền chạy về **Khâm Châu** (張文虎先遇敵於安邦口，糧陷，乘單舸走還欽州). Quyển 209 ghi ông đổ gạo xuống biển ở Lục Thủy Dương rồi về **Quỳnh Châu**. Hai nơi đến khác nhau. Cả hai cùng đặt ông rời vùng biển này trước khi Ô Mã Nhi đi đón, nên làm yếu cách kể ông có mặt ở Bạch Đằng ngày 9/4.
 
 ## Đầu năm 1288 · Thăng Long đã mất, hai vua vẫn ở ngoài tầm truy bắt
 
@@ -99,6 +105,7 @@ Ngày viết dạng ngày/tháng theo lịch Julius. Các ngày trong bản kỷ
 [y131]: https://zh.wikisource.org/wiki/元史/卷131
 [f9]: https://zh.wikisource.org/wiki/傅與礪詩文集_%28四庫全書本%29/文集卷09
 [an]: https://zh.wikisource.org/wiki/安南志略_%28四庫全書本%29/卷04
+[an4]: https://zh.wikisource.org/wiki/安南志畧/卷四
 [x251]: https://zh.wikisource.org/wiki/新元史/卷251
 [ina]: https://nauticalarch.org/wp-content/uploads/2016/02/INA-Annual-2010-1.pdf#page=50
 [y129]: https://zh.wikisource.org/wiki/元史/卷129
