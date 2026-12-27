@@ -12,8 +12,8 @@ from itertools import accumulate
 from math import ceil, exp
 from pathlib import Path
 
-from . import factors, media, roads, route, sitemap, tickets, weather
-from .core import NOISE, Clue, Result, infer, next_questions
+from . import clarify, factors, media, roads, route, sitemap, tickets, weather
+from .core import NOISE, Clue, Result, infer
 from .places import MOUNTAIN, SEA, TOWN, Place, distance_km, elevation_fit
 
 KNOWN = {"cau_hoi", "ngay", "tu", "den", "do_cao", "lanh", "suong_mu", "mua", "xuat_phat", "loi_ke", "anh", "quan_sat", "ve", "di_cung", "dung_lai", "truong_hop", "buoi", "quay_ve", "xe_di", "chua_toi"}
@@ -32,10 +32,14 @@ SPEEDS = {"xe buýt": 45, "xe đạp": 20, "xe đạp điện": 28, "đi bộ": 
 VEHICLES = ["xe máy", "ô tô", *SPEEDS, "khác"]
 SWAP = re.compile(r"(đổi|thay)( người| tay)? lái", re.IGNORECASE)
 HOUR = re.compile(r"(?<!\d)(\d{1,2})(?::(\d{2})|h(\d{2})?)(?!\d)")
+UNTOLD = "không kể"  # đứng thay tên buổi khi không ai kể giờ đi hoặc giờ về
+USUAL = {"tu": 8, "den": 18}  # giờ đi, giờ về thường gặp của một chuyến trong ngày, dùng khi không ai kể. Số tự chọn.
 PARTS = {"sáng sớm": 6, "sáng": 8, "trưa": 12, "chiều": 17, "tối": 20, "đêm": 22}  # giờ lấy tạm cho mỗi buổi
 _PART = r"\b(sáng sớm|sáng|trưa|chiều|tối|đêm)\b(?! qua)"
 LEAVING = re.compile(_PART + r"[^.,;]{0,30}\b(đi|đón|thuê|xuất phát|lên đường|khởi hành|rời)\b", re.IGNORECASE)
 COMING = re.compile(_PART + r"[^.,;]{0,15}\bvề\b", re.IGNORECASE)
+LASTING = re.compile(r"\b(chạy|đi|mất|hết|tốn|ngồi|leo|đạp|bay|sau)( (xe|bộ|máy|khoảng|tầm|chừng|gần|hơn|độ|mất|cỡ|tận))*\s*$", re.IGNORECASE)  # "chạy 2h"
+LONGEST_RIDE = 6  # giờ; "đi 9h" thường là đi lúc 9h, "đi 2h" thì là đi hai tiếng
 ARRIVED = re.compile(r"\s*(thì |mới |đã )?(đến|tới)\s+(?!\d)", re.IGNORECASE)
 TROUBLE = re.compile(r"hết (điện|pin|xăng|bình)|\b(hỏng|hư|thủng|nổ|xịt|xẹp|chết máy|cứu|sạc|tai nạn|ngã xe)\b", re.IGNORECASE)
 
@@ -111,6 +115,8 @@ class Answer:
     dropped: list[Place] = field(default_factory=list)  # bỏ vì thiếu số liệu thời tiết
     routes: list[route.Route] = field(repr=False, default_factory=list)  # các tuyến khả dĩ, `places` là nơi xa nhất của tuyến
     plans: dict[Option, route.Plan] = field(repr=False, default_factory=dict)
+    removed: dict[str, str] = field(repr=False, default_factory=dict)  # mã nơi -> bước cuối cùng còn xét nơi đó
+    pruned: int = 0  # số cặp điểm đi và đích bị bỏ riêng do bước 99,5%
 
 
 def read_case(path: Path) -> Case:
@@ -120,6 +126,29 @@ def read_case(path: Path) -> Case:
 def timed(raw: dict) -> bool:
     """Đã đủ ngày giờ để dựng chuyến đi chưa. Không kể giờ về tới nhà thì giờ bắt đầu quay về cũng đủ."""
     return {"ngay", "tu"} <= set(raw) and bool({"den", "quay_ve"} & set(raw))
+
+
+def fill_hours(raw: dict) -> dict:
+    """Hồ sơ đủ giờ để tính: giờ nào không ai kể thì lấy giờ thường gặp, kèm ghi chú để tính rộng ra. Hồ sơ gốc giữ nguyên.
+
+    Ít ai nhớ giờ về tới nhà. Không có nó mà bỏ luôn cả vụ thì phí hết các manh mối khác.
+    """
+    if "ngay" not in raw or timed(raw):
+        return raw
+    known, guessed = dict(raw), {}
+    if "tu" not in raw:
+        last = raw.get("quay_ve") or raw.get("den", USUAL["den"])
+        guessed["tu"] = max(min(USUAL["tu"], int(last) - 4), 0)
+    if not {"den", "quay_ve"} & set(raw):
+        guessed["den"] = min(max(USUAL["den"], int((known | guessed)["tu"]) + 4), 24)
+    return known | guessed | {"buoi": raw.get("buoi", {}) | dict.fromkeys(guessed, UNTOLD)}
+
+
+def slack(case: "Case", key: str) -> float:
+    """Giờ đi ("tu") hay giờ về ("den") có thể lệch bao nhiêu tiếng; 0 là được kể rõ."""
+    if key not in case.vague:
+        return 0
+    return factors.UNTOLD_ERROR if case.vague[key] == UNTOLD else factors.PART_ERROR
 
 
 def possible(said: dict, raw: dict) -> bool:
@@ -237,9 +266,17 @@ def told_parts(text: str) -> dict[str, str]:
     return found
 
 
+def _lasting(text: str, found: re.Match, begin: int) -> bool:
+    """"chạy 2h mới tới" là đi mất hai tiếng, không phải tới lúc 2h. "đi 9h" trong chuyến bắt đầu lúc 8h thì vẫn là giờ."""
+    after, length = text[found.end():], int(found[1])
+    if re.match(r"\s*(đồng hồ|liền|liên tục)", after, re.IGNORECASE):
+        return True
+    return length <= LONGEST_RIDE and bool(LASTING.search(text[:found.start()])) and (length < begin - 1 or bool(ARRIVED.match(after)))
+
+
 def told_hour(text: str, begin: int, end: int) -> tuple[float, bool] | None:
     """(giờ được kể, có phải lúc vừa tới). "khoảng 1h ra hồ" trong chuyến 10h–20h là 13h. Giờ nằm ngoài chuyến đi thì bỏ."""
-    found = HOUR.search(text)
+    found = next((f for f in HOUR.finditer(text) if not _lasting(text, f, begin)), None)
     if not found:
         return None
     hour = int(found[1]) + int(found[2] or found[3] or 0) / 60
@@ -299,7 +336,7 @@ def _days(
     told = told or case.clues["xuat_phat"].get("gio_di")
     return factors.live_through(
         option.hours, case.begin, case.end, tuple(told) if told else None, case.paces, _conditions(case, option, hours),
-        ("tu" in case.vague, "den" in case.vague), case.turn, case.open_end,
+        (slack(case, "tu"), slack(case, "den")), case.turn, case.open_end,
         tuple(((s["da_di"], True) if s.get("gio") is None else (s["gio"], False)) + (HINTED if s.get("chac") == "suy ra" else 1.0,) for s in case.still),
     )
 
@@ -321,7 +358,7 @@ def _observed_fit(seen: dict, place: Place) -> float:
     return seen.get("hop", {}).get(place.id, seen.get("hop_loai", {}).get(place.kind, seen["khac"]))
 
 
-def _still_clues(case: Case, hours: dict[str, list[weather.Hour]] | None = None) -> list[Clue]:
+def _still_clues(case: Case, hours: dict[str, list[weather.Hour]] | None = None, *, travel=None) -> list[Clue]:
     """Manh mối tính được ngay. Có thêm thời tiết thì giờ đi được tính sát hơn."""
     clues = []
 
@@ -334,6 +371,8 @@ def _still_clues(case: Case, hours: dict[str, list[weather.Hour]] | None = None)
 
     def road(name, said):
         def fit(o):
+            if travel is not None and said is case.clues["xuat_phat"]:
+                return travel(o)[0]
             return factors.plausibility(_days(case, o, (hours or {}).get(o.place.id), said.get("gio_di")))
 
         return Clue(name, said["cau"], fit)
@@ -441,7 +480,11 @@ def travels(name: str) -> bool:
 
 def room(case: Case, option: Option, hours: list[weather.Hour] | None):
     """Khả năng kịp ghé `count` chỗ và lái thêm `extra` giờ, trong những ngày kịp tới nơi xa nhất là `option`."""
-    days = sorted((d.leave - d.arrive, d.weight) for d in _days(case, option, hours))
+    return _room(case, _days(case, option, hours))
+
+
+def _room(case: Case, simulated: list[factors.Day]):
+    days = sorted((d.leave - d.arrive, d.weight) for d in simulated)
     stays, before = [stay for stay, _ in days], [0.0, *accumulate(w for _, w in days)]
     total, pace = before[-1], sum(slow * share for slow, share in case.paces.items())
 
@@ -452,6 +495,16 @@ def room(case: Case, option: Option, hours: list[weather.Hour] | None):
     return left
 
 
+def _travel(case: Case, hours: dict[str, list[weather.Hour]]):
+    """Mỗi bước giải có bộ nhớ riêng. Dùng cùng lần mô phỏng để tính điểm và giờ còn trống."""
+    @cache
+    def stats(option: Option):
+        simulated = _days(case, option, hours.get(option.place.id))
+        return factors.plausibility(simulated), _room(case, simulated)
+
+    return stats
+
+
 def by_place(result: Result) -> list[tuple[Place, float]]:
     total: dict[Place, float] = defaultdict(float)
     for option, probability in result.ranking:
@@ -459,21 +512,27 @@ def by_place(result: Result) -> list[tuple[Place, float]]:
     return sorted(total.items(), key=lambda x: -x[1])
 
 
-def solve(case: Case, candidates: list[Place], cache: Path) -> Answer:
-    """Hai bước như thám tử: thu hẹp bằng thứ đã biết, rồi mới tra thời tiết cho phần còn lại."""
+def _removed(candidates, weights, reachable, kept, dropped) -> dict[str, str]:
+    """Chỉ ghi nơi mất hết phương án. Một điểm đi bị loại chưa chắc loại cả đích."""
+    lost = {p.id: "trước khi tính đường" for p in candidates}
+    lost.update((o.place.id, "không kịp đi về") for o in weights)
+    lost.update((o.place.id, "ngoài nhóm 99,5%") for o in reachable)
+    lost.update((p.id, "thiếu thời tiết") for p in dropped)
+    for option in kept:
+        lost.pop(option.place.id, None)
+    return lost
+
+
+def solve(case: Case, candidates: list[Place], cache: Path, *, full_pool: bool = False) -> Answer:
+    """Lọc trước khi tra thời tiết. full_pool chỉ bỏ bước thu hẹp theo điểm 99,5%."""
     if wrong := {id_ for seen in case.observations for id_ in seen.get("hop", {})} - {p.id for p in candidates}:
         raise ValueError(f"mục hop có mã nơi không tồn tại: {', '.join(sorted(wrong))}")
-    starts = case.starts
     weights = prior(case, candidates, cache)
-    still = _still_clues(case)
+    hours: dict[str, list[weather.Hour]] = {}
+    travel = _travel(case, hours)
+    still = _still_clues(case, travel=travel)
     first = infer(weights, still)
     reachable, ends = [o for o, _ in first.ranking], {c.name for c in still if route.AT_ONE_END.search(c.quote)}
-    rooms: dict[Option, Callable] = {}
-
-    def left(option: Option):
-        if option not in rooms:
-            rooms[option] = room(case, option, hours.get(option.place.id))
-        return rooms[option]
 
     def widen(result: Result, found: list[Clue], pool: dict[Option, float], detail: bool = True) -> tuple[Result, dict[Option, route.Plan]]:
         """Tính lại khi cho phép ghé thêm chỗ khác trên đường tới từng nơi."""
@@ -484,15 +543,17 @@ def solve(case: Case, candidates: list[Place], cache: Path) -> Answer:
         for row in table.values():  # nơi chưa tra thời tiết nhận mức trung bình, để không được lợi hay bị thiệt
             known = [f for f in row.values() if f is not None]
             row.update({o: sum(known) / len(known) for o, f in row.items() if f is None})
-        plans = route.widen(result, reachable, lambda name, o: table[name][o], left, places_only, ends, told(case), detail)
+        plans = route.widen(result, reachable, lambda name, o: table[name][o], lambda o: travel(o)[1], places_only, ends, told(case), detail)
         return infer({o: w * (plans[o].gain if o in plans else 1.0) for o, w in pool.items()}, found), plans
 
-    hours: dict[str, list[weather.Hour]] = {}
     first, _ = widen(first, still, weights, detail=False)  # mới chỉ để thu hẹp danh sách
-    kept = first.credible(0.995)
+    travel.cache_clear()
+    shortlist = first.credible(0.995)
+    # Giữ nguyên thứ tự và mọi ràng buộc cứng. Không dùng credible(1) vì nó có dung sai.
+    kept = [o for o, _ in first.ranking] if full_pool else shortlist
     needs_weather = any(k in case.clues for k in ("lanh", "suong_mu", "mua"))
     dropped: list[Place] = []
-    if needs_weather or len(kept) <= 200:
+    if needs_weather or len(shortlist) <= 200:
         nearby = {o.place.id: o.place for o in kept}
         try:
             loaded = weather.load(case.day, list(nearby.values()), cache / "weather")
@@ -505,31 +566,22 @@ def solve(case: Case, candidates: list[Place], cache: Path) -> Answer:
         if needs_weather:
             dropped = [p for id_, p in nearby.items() if id_ not in hours]
             kept = [o for o in kept if o.place.id in hours]
-    rooms.clear()  # có thời tiết thì giờ đi được tính lại sát hơn
-    pool, found = {o: weights[o] for o in kept}, clues(case, hours)
+    travel = _travel(case, hours)
+    pool = {o: weights[o] for o in kept}
+    found = _still_clues(case, hours, travel=travel) + _weather_clues(case, hours)
     result, plans = widen(infer(pool, found), found, pool)
 
-    questions = {
-        "Nơi đó ở miền nào?": lambda o: o.place.region,
-        "Nơi đó là thị trấn, khu núi hay biển?": lambda o: o.place.kind,
-    }
-    if len(starts) > 1:
-        questions["Bạn xuất phát từ đâu?"] = lambda o: o.start.name
-    if case.starts:
-        questions["Mỗi chiều đi dưới 50 km, 50–100 km hay xa hơn?"] = lambda o: str(
-            (o.km >= 50) + (o.km >= 100)
-        )
-    if hours and "mua" not in case.clues:
-        questions["Lúc đó trời có mưa không?"] = lambda o: str(sum(h.rain for h in hours.get(o.place.id, [])) >= 0.5)
     return Answer(
         case,
         result,
         by_place(result),
-        next_questions(result, questions),
+        clarify.by_bits(case, result, hours),
         hours,
         dropped,
         route.rank(result, plans),
         plans,
+        _removed(candidates, weights, reachable, kept, dropped),
+        len(first.ranking) - len(shortlist) if not full_pool else 0,
     )
 
 
@@ -653,8 +705,8 @@ def compare_scenarios(case: Case, candidates: list[Place], cache: Path) -> str:
 def longest(case: Case) -> float:
     """Chuyến đi dài nhất còn hợp với lời kể, để không loại oan nơi xa khi giờ chỉ là tên buổi."""
     if case.open_end:  # đường đi phải xong trước giờ quay về, và đường về dài bằng đường đi
-        return 2 * (case.turn - case.begin) - MIN_STAY + 1.5 * factors.PART_ERROR * len(case.vague)
-    return case.end - case.begin + 1.5 * factors.PART_ERROR * len(case.vague)
+        return 2 * (case.turn - case.begin) - MIN_STAY + 1.5 * (slack(case, "tu") + slack(case, "den"))
+    return case.end - case.begin + 1.5 * (slack(case, "tu") + slack(case, "den"))
 
 
 def pace_line(case: Case) -> str:
@@ -677,13 +729,17 @@ def window(case: Case) -> str:
     """Khoảng giờ của chuyến đi, ghi rõ khi giờ về tới nhà là do máy tính."""
     if case.open_end:
         return f"{case.begin}h, {_clock(case.turn)} bắt đầu quay về, về tới nơi trước khoảng {case.end}h (máy tính)"
-    return f"{case.begin}h–{case.end}h"
+    return f"{case.begin}h–{case.end}h" + (f" ({rough(case)})" if UNTOLD in case.vague.values() else "")
 
 
 def rough(case: Case) -> str:
     """Những mốc phải lấy tạm từ tên buổi."""
     names = {"tu": ("lúc đi", case.begin), "den": ("lúc về", case.end)}
-    return " và ".join(f"{names[k][0]} là \"{case.vague[k]}\" (lấy tạm {names[k][1]}h, lệch cỡ một tiếng)" for k in ("tu", "den") if k in case.vague)
+    return " và ".join(
+        f"{names[k][0]} không rõ giờ (lấy tạm {names[k][1]}h, có thể lệch 2–3 tiếng)" if case.vague[k] == UNTOLD
+        else f"{names[k][0]} là \"{case.vague[k]}\" (lấy tạm {names[k][1]}h, lệch cỡ một tiếng)"
+        for k in ("tu", "den") if k in case.vague
+    )
 
 
 def span(case: Case) -> str:

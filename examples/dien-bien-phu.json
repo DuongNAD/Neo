@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Điện Biên Phủ · Chiều 07/05/1954",
+  "question": "Nếu tách giờ bắt và giờ báo cáo, có thể khoanh thời điểm bắt tướng De Castries đến đâu?",
+  "unit": "minute",
+  "focus": "M0",
+  "start": "1954-05-07 15:00",
+  "end": "1954-05-07 17:30",
+  "notes": "M1–M7 ghi điều từng bản thuật lại. Thử coi giờ cùng hệ và đúng đến phút theo cách ghi. Chưa xác minh đồng hồ, độ làm tròn hay tính độc lập của các nguồn. Phạm vi xem không giới hạn kết quả.",
+  "records": [
+    {"id":"M0","title":"Thời điểm bắt tướng De Castries cần xác định","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Nội dung báo cáo của Đại đoàn 312","quote":"đã bị bắt","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Bài thuật lại sự việc. Để trống giờ bắt, dùng L0 để suy cận muộn theo báo cáo."},
+    {"id":"M1","title":"Lệnh tổng công kích theo bài của bảo tàng","low":"1954-05-07 15:00","high":"1954-05-07 15:00","source":"Bảo tàng Lịch sử Quốc gia · Đợt tiến công thứ 3","locator":"Đoạn sau ảnh vượt sông Nậm Rốm","quote":"15 giờ ngày 7 tháng 5","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotanglichsu.vn/vi/Articles/3097/16295/ky-niem-60-nam-chien-thang-djien-bien-phu-djot-tien-cong-thu-3-1-5-7-5-1954.html","note":"Giờ ra lệnh được ghi riêng."},
+    {"id":"M2","title":"Đánh vào khu trung tâm theo Báo Tin tức","low":"1954-05-07 16:00","high":"1954-05-07 16:00","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Mục tiến công từ ba phía","quote":"16 giờ","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Không suy thời lượng đi từ cầu chỉ từ tiêu đề giờ."},
+    {"id":"M3","title":"Giờ bắt ghi trong thông báo","low":"1954-05-07 16:20","high":"1954-05-07 16:20","source":"Nhân Dân · Thông báo của Bộ Tổng Tư lệnh đề ngày 08/05/1954","locator":"Đoạn ngay sau phần vượt sông","quote":"Đúng 16 giờ 20 phút ngày 7 tháng 5","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://special.nhandan.vn/thong-bao-dac-biet-ngay-7-5-1954/index.html","note":"Đây là giờ ghi trong văn bản đề ngày 08/05. Không gán cho M0 trước khi thử giả thuyết."},
+    {"id":"M4","title":"Tiến sát sở chỉ huy theo Báo Tin tức","low":"1954-05-07 16:30","high":"1954-05-07 16:30","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Mục tiến sát sở chỉ huy","quote":"16 giờ 30 phút","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Dùng làm cận sớm nếu chấp nhận thứ tự trong bài và đúng nhóm tiếp cận."},
+    {"id":"M5","title":"Lệnh chiếm đóng khu Mường Thanh theo thông báo","low":"1954-05-07 17:00","high":"1954-05-07 17:00","source":"Nhân Dân · Thông báo của Bộ Tổng Tư lệnh đề ngày 08/05/1954","locator":"Cuối đoạn nói về cơ quan tư lệnh","quote":"17 giờ ngày mồng 7 tháng 5","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://special.nhandan.vn/thong-bao-dac-biet-ngay-7-5-1954/index.html","note":"Thời điểm có lệnh cần phân biệt với lúc bắt."},
+    {"id":"M6","title":"Đại đoàn 312 báo cáo theo Báo Tin tức","low":"1954-05-07 17:30","high":"1954-05-07 17:30","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Mục báo cáo lên Bộ chỉ huy mặt trận","quote":"17 giờ 30 phút: Đại đoàn 312 báo cáo","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotintuc.vn/ngay-751954-chien-dich-dien-bien-phu-toan-thang-post704501.html","note":"Giờ gửi báo cáo có thể muộn hơn sự kiện được báo."},
+    {"id":"M7","title":"Giờ đánh chiếm sở chỉ huy và bắt theo bài của bảo tàng","low":"1954-05-07 17:30","high":"1954-05-07 17:30","source":"Bảo tàng Lịch sử Quốc gia · Đợt tiến công thứ 3","locator":"Đoạn tiếp sau lệnh tổng công kích","quote":"17 giờ 30 phút, quân ta đánh chiếm Sở chỉ huy","verification":"Đã đối chiếu trích đoạn trong bản đăng trực tuyến. Chưa kiểm chứng giờ thực tế.","method":"https://baotanglichsu.vn/vi/Articles/3097/16295/ky-niem-60-nam-chien-thang-djien-bien-phu-djot-tien-cong-thu-3-1-5-7-5-1954.html","note":"Cần kiểm tra mức độ làm tròn khi bài viết ghi chung nhiều hành động."}
+  ],
+  "links": [
+    {"id":"L0","from":"M0","to":"M6","kind":"not_after","source":"Báo Tin tức · Ngày 7/5/1954","locator":"Nội dung báo cáo của Đại đoàn 312","quote":"đã bị bắt","verification":"Đọc động từ ở thể đã hoàn tất. Giả định báo cáo đúng nội dung và dùng cùng hệ giờ."},
+    {"id":"L1","from":"M0","to":"M3","kind":"same","scenario":"Theo thông báo","basis":"M0 M3"},
+    {"id":"L2","from":"M0","to":"M7","kind":"same","scenario":"Theo bảo tàng","basis":"M0 M7"},
+    {"id":"L3","from":"M4","to":"M0","kind":"not_after","scenario":"Theo thứ tự tiếp cận","basis":"M4 M0"},
+    {"id":"L4","from":"M0","to":"M3","kind":"same","scenario":"Ép hai giờ bắt cùng đúng","basis":"M0 M3"},
+    {"id":"L5","from":"M0","to":"M7","kind":"same","scenario":"Ép hai giờ bắt cùng đúng","basis":"M0 M7"}
+  ]
+}

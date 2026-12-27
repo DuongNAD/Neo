@@ -1,12 +1,14 @@
 # Bộ thử Toàn thư
 
-*Đại Việt sử ký toàn thư*, Bản kỷ quyển 5 (1226–1293), là bài thử có đáp án cho lõi suy luận: giấu năm của một số sự kiện, để máy suy lại từ các manh mối trong văn bản, rồi so. Đây là phần phụ, không phải mục tiêu chính của dự án.
+*Đại Việt sử ký toàn thư*, Bản kỷ quyển 5 (1226–1293), là bộ sử liệu đầu tiên dùng để phát triển [nhánh khảo cứu của Neo](khao-cuu.md). Câu hỏi chính là mốc nào có thể suy ra từ các quan hệ còn lại, chi tiết nào bất nhất và phải tìm thêm nguồn nào để phân xử. Các năm quy đổi trong dự án là chuẩn đối chiếu nội bộ.
 
 ```
 uv run neo chronicle fetch    # tải quyển 5 từ Wikisource
 uv run neo chronicle years    # xuất data/years.csv và in các chỗ cần duyệt
 uv run neo chronicle db       # tạo kho bằng chứng SQLite trống
 uv run python examples/moc_sai_1266.py
+uv run neo chronicle check examples/nhat-hieu.json --source TT5 --text data/quyen5.wikitext
+uv run python examples/kiem_nien_dai.py
 ```
 
 ## Vì sao hợp làm bài thử
@@ -32,7 +34,7 @@ Khâm Thiên Đại vương Nhật Hiệu được phong năm 1226, sách ghi l�
 - Theo niên hiệu Thiệu Long năm thứ 11: **1268**.
 - Theo can chi 壬辰: 1232 hoặc 1292, đều không khớp.
 
-Hai manh mối độc lập cùng cho năm 1268, nên can chi là chỗ sai. Ảnh bản khắc in xác nhận: tiêu đề là 戊辰, đúng năm 1268.
+Hai cách tính cùng dẫn đến năm 1268 nhưng cùng dựa vào một truyền bản. [Phiếu Nhật Hiệu](../examples/nhat-hieu.json) đánh dấu can chi cần duyệt và giữ nguyên chữ 壬辰. Theo ghi chép đối chiếu ảnh trước đây của dự án, bản khắc ở tờ 31b ghi 戊辰. Lượt kiểm tự động này chỉ đọc bản gõ, chưa đọc lại ảnh bản khắc.
 
 ## Đã có
 
@@ -44,7 +46,7 @@ Chỉ dựa vào can chi thì không đủ, vì một chữ sai kéo lệch mọ
 
 ## Lỗi đã tìm thấy
 
-Bảy chỗ sai dưới đây đều là lỗi gõ của bản điện tử. Ảnh bản khắc in ở kho của [Hội Bảo tồn Di sản chữ Nôm](https://www.nomfoundation.org/) có chữ đúng (liên kết tới trang chủ, tìm theo số tờ).
+Bảy chỗ dưới đây là khác biệt mà dự án đã ghi lại khi so bản điện tử với ảnh bản khắc ở kho của [Hội Bảo tồn Di sản chữ Nôm](https://www.nomfoundation.org/). Liên kết dẫn tới trang chủ, cần tìm theo số tờ. Muốn xác định bản nào có sai sót, cần lưu ảnh đối chiếu, định danh bản in và cách đọc từng chữ.
 
 | Năm | Bản Wikisource | Bản khắc in | Tờ |
 |---|---|---|---|
@@ -60,7 +62,27 @@ Năm 1255, bản khắc còn ghi 春二月, trong khi Wikisource ghi 春三月. 
 
 VHE cũng có một lỗi: câu `dvsktt-s4136` ghi "Bính Tuất, Kiến Trung năm thứ 2 [ 1266]", trong khi cả hai đều là 1226.
 
+[Kiểm định trên bản đang lưu](kiem-dinh.md#phần-sử-liệu) cho 439 mẩu sự kiện, trong đó 31 mẩu chưa gán năm. Năm tiêu đề cần duyệt tự động là nhóm sai can chi. Hai lỗi chú thích còn lại đến từ đối chiếu thủ công.
+
+## Thử trên tiêu đề ngày 26/12/2026
+
+[Chương trình](../examples/kiem_nien_dai.py) đọc 68 tiêu đề và lập năm đối chiếu bằng niên hiệu. Mỗi lượt giấu 14 năm, thay mã ngẫu nhiên, xáo thứ tự dữ liệu và chỉ truyền cho bộ giải các mốc còn lại cùng quan hệ được phép dùng. Không truyền nguyên văn, can chi, số dòng hoặc năm đã giấu. Hai mươi lượt cùng một quyển tạo 280 lượt đối chiếu cho mỗi cách thử.
+
+| Điều kiện | Đúng năm | Sai năm | Chưa đủ thông tin | Dừng do mâu thuẫn |
+|---|---:|---:|---:|---:|
+| Bỏ hết quan hệ thời gian | 0 | 0 | 280 | 0 |
+| Chỉ biết quan hệ năm trước và năm sau | 265 | 0 | 15 | 0 |
+| Cho biết mỗi cặp kế tiếp cách đúng một năm | 280 | 0 | 0 | 0 |
+| Cách một năm, cộng 1 vào ba mốc còn hiện | 0 | 0 | 0 | 280 |
+| Cách một năm, cộng 1 vào mọi mốc còn hiện | 0 | 280 | 0 | 0 |
+
+**Vì sao có thể sai hết mà không báo mâu thuẫn?** Khi mọi mốc cùng dịch một năm, hiệu giữa hai năm giữ nguyên. Khi ba mốc riêng lẻ bị sửa, bộ giải thấy xung đột ở 20/20 lượt, nhưng không tự xác định ba mốc nào sai. Những năm bị che ở rìa có thể thiếu cận nếu chỉ dùng thứ tự. Tính được 280/280 khi đã giả định liên tiếp chỉ chứng tỏ phép tính khôi phục đúng dãy đã biết.
+
+So riêng với can chi cho 5/68 chỗ lệch ban đầu, 68/68 khi dịch một năm và lại 5/68 khi dịch 60 năm. Vì vậy cần thêm mốc tuyệt đối có nguồn gốc khác. Xem [bảng chạy và mã băm bản văn](thu-nien-dai.txt).
+
 ## Ba bài thử
+
+Ba bài dưới đây yêu cầu dùng nội dung sự kiện. Kết quả kiểm tra các tiêu đề ở trên chưa đủ để đánh dấu hoàn thành.
 
 | Bài thử | Giấu gì | Bằng chứng còn lại |
 |---|---|---|
@@ -68,7 +90,7 @@ VHE cũng có một lỗi: câu `dvsktt-s4136` ghi "Bính Tuất, Kiến Trung n
 | 2. Khó | 20% tiêu đề năm và toàn bộ thứ tự câu | Chỉ quan hệ nêu trong nội dung |
 | 3. Có lỗi | Như bài 2, thêm 5% mốc bị sửa sai | Như bài 2 |
 
-Khi giấu một tiêu đề phải giấu luôn can chi, niên hiệu, chú thích niên hiệu Tống và Nguyên, cùng số dòng nếu nó tăng theo thời gian. Mỗi bài chạy 20 lần với phần giấu khác nhau.
+Khi giấu một tiêu đề phải giấu luôn can chi, niên hiệu, chú thích niên hiệu Tống và Nguyên, cùng số dòng, số tờ và mã sự kiện chứa số dòng. Dùng mã ngẫu nhiên và cất bảng ánh xạ riêng. Mỗi bài chạy 20 lần với phần giấu khác nhau.
 
 ## Chưa làm
 

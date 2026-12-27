@@ -1,0 +1,542 @@
+{
+  "rubric": "neo-100-v1",
+  "input": "1abe9767879d8f5f938d06ff4eeafa1cee513cf9186108394b632f9977fc72f4",
+  "reviewer": "Neo · lượt chấm minh họa 1",
+  "answers": {
+    "BD01": {
+      "support": [
+        "T1",
+        "F1"
+      ],
+      "against": [],
+      "marks": {
+        "T1": [
+          3,
+          [
+            "T1",
+            "F1"
+          ],
+          "Cả hai có văn bản, vị trí và trích đoạn, chưa khảo sát toàn bộ dị bản."
+        ],
+        "T2": [
+          4,
+          [
+            "T1",
+            "F1"
+          ],
+          "Một bên ghi mùng 8, một bên ghi Nhâm Thìn, cả hai chỉ cùng trận tháng Ba."
+        ],
+        "T3": [
+          3,
+          [
+            "F1",
+            "T1"
+          ],
+          "Hành trạng và bản kỷ thuộc hai đường biên soạn, chưa chứng minh độc lập tuyệt đối."
+        ],
+        "T4": [
+          4,
+          [
+            "F1",
+            "T1",
+            "A4"
+          ],
+          "Sau ngày Tân Mão mùng 7 là Nhâm Thìn mùng 8. Hai mốc quy đổi trùng nhau."
+        ],
+        "T5": [
+          3,
+          [
+            "T1",
+            "F1",
+            "A3",
+            "A4"
+          ],
+          "Đã xét khả năng lệch ngày đầu tháng. Kết quả phụ thuộc mốc đầu năm và phép nối lịch."
+        ],
+        "K1": [
+          4,
+          [
+            "T1",
+            "F1",
+            "A4"
+          ],
+          "Hai ngày quy đổi trùng nhau và đều sau Trúc Động. Bộ giải chấp nhận đồng thời."
+        ],
+        "K4": [
+          4,
+          [
+            "A4",
+            "F1",
+            "T1",
+            "B0"
+          ],
+          "Trúc Động trước, giao chiến tại Bạch Đằng sau. Phương án cùng ngày thỏa ràng buộc."
+        ],
+        "K5": [
+          3,
+          [
+            "F1",
+            "T1",
+            "A4"
+          ],
+          "Giữ riêng hành trạng hoặc Toàn thư đều cho cùng ngày. Hai cách còn dùng chung phép đổi lịch."
+        ]
+      }
+    },
+    "BD02": {
+      "support": [
+        "B1",
+        "B2",
+        "F2",
+        "F3",
+        "T4",
+        "T5"
+      ],
+      "against": [],
+      "marks": {
+        "T1": [
+          3,
+          [
+            "B1",
+            "F2",
+            "T4"
+          ],
+          "Có tên văn bản và vị trí. Cần kiểm lịch sử biên soạn chéo."
+        ],
+        "T2": [
+          4,
+          [
+            "B1",
+            "B2",
+            "T4",
+            "T5"
+          ],
+          "Các đoạn mô tả trực tiếp triều hạ và thuyền mắc."
+        ],
+        "T3": [
+          3,
+          [
+            "B1",
+            "B2",
+            "F2",
+            "F3",
+            "T4",
+            "T5"
+          ],
+          "Ba nhóm trên phiếu nhưng hành trạng và truyện Phàn Tiếp có thể cùng gốc."
+        ],
+        "T4": [
+          3,
+          [
+            "F2",
+            "F3",
+            "T4",
+            "T5",
+            "B2"
+          ],
+          "Cùng hiện tượng, khác phạm vi giữa thuyền một tướng và cả đội thuyền."
+        ],
+        "T5": [
+          3,
+          [
+            "W2",
+            "T4",
+            "B2"
+          ],
+          "Bỏ giả định tất cả cọc cùng niên đại vẫn còn lời chứng trực tiếp về thuyền kẹt."
+        ],
+        "K1": [
+          4,
+          [
+            "B1",
+            "B2",
+            "F2",
+            "F3",
+            "T4",
+            "T5"
+          ],
+          "Các mốc cùng trận xếp được trong cùng ngày theo các liên kết đã khai."
+        ],
+        "K2": [
+          2,
+          [
+            "B0",
+            "F1",
+            "T1"
+          ],
+          "Khớp địa danh Bạch Đằng, chưa biết luồng và vị trí cụ thể."
+        ],
+        "K3": [
+          3,
+          [
+            "B1",
+            "F2",
+            "F3",
+            "T4"
+          ],
+          "Nhiều đoạn xác nhận điều kiện nước xuống, chưa có số đo độ sâu hay mớn nước."
+        ],
+        "K4": [
+          4,
+          [
+            "B1",
+            "B2",
+            "T4",
+            "T5"
+          ],
+          "Hai đoạn cùng kể quá trình nước hạ rồi có thuyền kẹt. Chưa suy cơ chế va cọc."
+        ],
+        "K5": [
+          3,
+          [
+            "T4",
+            "T5",
+            "B1",
+            "B2"
+          ],
+          "Khi bỏ sử Việt, hai chi tiết còn đi cùng nhau trong truyện Phàn Tiếp."
+        ]
+      }
+    },
+    "BD03": {
+      "support": [
+        "T3"
+      ],
+      "against": [],
+      "marks": {
+        "T1": [
+          3,
+          [
+            "T3"
+          ],
+          "Có dòng văn bản và đoạn gốc, chưa đánh giá lịch sử truyền bản."
+        ],
+        "T2": [
+          3,
+          [
+            "T3",
+            "T1"
+          ],
+          "Ghi rõ giả thua, mục đích chiến thuật cụ thể còn phải nối với diễn biến sau."
+        ],
+        "T3": [
+          1,
+          [
+            "T3"
+          ],
+          "Chỉ một gốc ghi trực tiếp động tác giả lui trong tập này."
+        ],
+        "T4": [
+          1,
+          [
+            "T4",
+            "B1",
+            "F2"
+          ],
+          "Khớp bối cảnh con triều, không xác nhận ý định dẫn dụ."
+        ],
+        "T5": [
+          2,
+          [
+            "T3",
+            "F3"
+          ],
+          "Việc thuyền kẹt cũng có thể xảy ra khi rút quân dù không bị dẫn dụ."
+        ],
+        "K1": [
+          3,
+          [
+            "T3",
+            "T4"
+          ],
+          "Có thể khiêu chiến trước nước rút, chưa xác định giờ."
+        ],
+        "K2": [
+          2,
+          [
+            "T1",
+            "T3"
+          ],
+          "Đã xác định khu vực, chưa có đường đuổi cụ thể."
+        ],
+        "K3": [
+          2,
+          [
+            "T2",
+            "T3",
+            "W2"
+          ],
+          "Có mô tả chuẩn bị trận địa, khảo cổ chưa gắn được từng cọc với ngày đó."
+        ],
+        "K4": [
+          3,
+          [
+            "T3",
+            "T4",
+            "T5"
+          ],
+          "Trình tự khiêu chiến, nước rút, mắc kẹt phù hợp. Ý định còn dựa trên một nguồn."
+        ],
+        "K5": [
+          1,
+          [
+            "T3",
+            "F2"
+          ],
+          "Bỏ Toàn thư còn thông tin về triều, mất chi tiết giả lui."
+        ]
+      }
+    },
+    "BD04": {
+      "support": [
+        "T7"
+      ],
+      "against": [
+        "Y7"
+      ],
+      "marks": {
+        "T1": [
+          3,
+          [
+            "T7",
+            "Y7"
+          ],
+          "Có chỉ dẫn văn bản phía Trần và bản kỷ phía Nguyên."
+        ],
+        "T2": [
+          1,
+          [
+            "T7"
+          ],
+          "Ghi việc bắt, chưa có bằng chứng cho cả thời gian giam."
+        ],
+        "T3": [
+          1,
+          [
+            "T7"
+          ],
+          "Chỉ Toàn thư hỗ trợ đoạn đầu."
+        ],
+        "T4": [
+          0,
+          [
+            "T7",
+            "Y7"
+          ],
+          "Khó dung hòa tình trạng còn bị giam với lệnh giao dẫn quân nếu cùng người."
+        ],
+        "T5": [
+          1,
+          [
+            "Y7",
+            "T7"
+          ],
+          "Lệnh chưa chắc được thực hiện, nhưng là phản chứng mạnh với việc bị giữ liên tục."
+        ],
+        "K1": [
+          2,
+          [
+            "T7",
+            "Y7"
+          ],
+          "Hai mục cách nhau mười ngày. Trục thời gian không tự xác nhận tình trạng giam giữ."
+        ],
+        "K2": [
+          1,
+          [
+            "Y7",
+            "T7"
+          ],
+          "Khó giải thích chỉ huy quân ở phía bắc nếu vẫn bị giam, lệnh không chứng minh có mặt."
+        ],
+        "K4": [
+          1,
+          [
+            "T7",
+            "Y7"
+          ],
+          "Thiếu hồ sơ theo dõi tù binh và bằng chứng thi hành lệnh."
+        ],
+        "K5": [
+          1,
+          [
+            "T7",
+            "Y7"
+          ],
+          "Nếu được thả hoặc thoát thân thì mệnh đề giam liên tục không đứng vững."
+        ]
+      }
+    },
+    "BD05": {
+      "support": [
+        "T8"
+      ],
+      "against": [],
+      "marks": {
+        "T1": [
+          3,
+          [
+            "T8",
+            "Y1"
+          ],
+          "Có định vị gốc, hai trích đoạn nằm trong các phần kể khác nhau."
+        ],
+        "T2": [
+          2,
+          [
+            "T8"
+          ],
+          "Có tên Văn Hổ trong đoạn trận đánh, chưa khóa được lần xuất hiện."
+        ],
+        "T3": [
+          1,
+          [
+            "T8"
+          ],
+          "Một gốc trực tiếp nói Văn Hổ tới trong đoạn này."
+        ],
+        "T4": [
+          1,
+          [
+            "Y1",
+            "T8"
+          ],
+          "Đều liên quan đoàn lương, chưa xác nhận cùng chuyến và ngày."
+        ],
+        "T5": [
+          2,
+          [
+            "Y1",
+            "T8",
+            "Y2"
+          ],
+          "Có thể nhiều đoàn hoặc đoạn hồi thuật. Mục tháng Chạp không bác bỏ mọi lần đi sau."
+        ],
+        "K1": [
+          2,
+          [
+            "T8",
+            "Y1",
+            "T1"
+          ],
+          "Xếp được nếu phân biệt hai đợt. Chưa có mốc cho lần quay lại."
+        ],
+        "K2": [
+          1,
+          [
+            "Y1",
+            "T8"
+          ],
+          "Thiếu đường về và dấu vết nối chuyến tháng Chạp với chiến trường."
+        ],
+        "K3": null,
+        "K4": [
+          2,
+          [
+            "Y2",
+            "A1",
+            "T8"
+          ],
+          "Có hoạt động đón lương, chưa xác định người đến của chuyến sau."
+        ],
+        "K5": [
+          1,
+          [
+            "T8",
+            "Y1"
+          ],
+          "Đổi cách đọc đoạn hồi thuật thì mất căn cứ duy nhất gán ngày."
+        ]
+      }
+    },
+    "BD06": {
+      "support": [
+        "A4",
+        "F1",
+        "B0"
+      ],
+      "against": [],
+      "marks": {
+        "T1": [
+          3,
+          [
+            "A4",
+            "F1",
+            "B0"
+          ],
+          "Định vị được các mục ở hai địa điểm, chưa có danh sách đội thuyền."
+        ],
+        "T2": [
+          2,
+          [
+            "A4",
+            "F1"
+          ],
+          "Hai lần giao chiến được ghi rõ, việc cùng một đơn vị cần suy thêm."
+        ],
+        "T3": [
+          2,
+          [
+            "A4",
+            "F1",
+            "B0"
+          ],
+          "Có nhiều văn bản, có thể cùng dựa vào tin quân sự phía Nguyên."
+        ],
+        "T4": [
+          3,
+          [
+            "A4",
+            "F1",
+            "B0"
+          ],
+          "Khớp thứ tự địa danh và ngày, thiếu nhận diện đơn vị."
+        ],
+        "T5": [
+          2,
+          [
+            "A4",
+            "B0"
+          ],
+          "Chưa loại trừ hai bộ phận khác nhau của cùng đạo quân."
+        ],
+        "K1": [
+          3,
+          [
+            "A4",
+            "F1",
+            "T1"
+          ],
+          "Các ngày kế tiếp, thiếu giờ rời và giờ đến."
+        ],
+        "K2": [
+          2,
+          [
+            "A4",
+            "B0"
+          ],
+          "Có hai đầu hành trình, không có tuyến và tốc độ xác thực."
+        ],
+        "K3": null,
+        "K4": [
+          2,
+          [
+            "Y4",
+            "A4",
+            "B0"
+          ],
+          "Hợp với lệnh rút, chưa nối được từng thuyền."
+        ],
+        "K5": [
+          2,
+          [
+            "A4",
+            "T1",
+            "F1"
+          ],
+          "Hai căn cứ cho ngày đến nhưng nhận diện bộ phận thủy quân chưa có xác nhận riêng."
+        ]
+      }
+    }
+  }
+}

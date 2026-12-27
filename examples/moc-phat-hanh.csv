@@ -1,0 +1,19 @@
+track,stage,date,source
+3.9,Beta 1,2020-05-19,https://www.python.org/downloads/release/python-390b1/
+3.9,RC 1,2020-08-11,https://www.python.org/downloads/release/python-390rc1/
+3.9,Chính thức,2020-10-05,https://www.python.org/downloads/release/python-390/
+3.10,Beta 1,2021-05-03,https://www.python.org/downloads/release/python-3100b1/
+3.10,RC 1,2021-08-02,https://www.python.org/downloads/release/python-3100rc1/
+3.10,Chính thức,2021-10-04,https://www.python.org/downloads/release/python-3100/
+3.11,Beta 1,2022-05-08,https://www.python.org/downloads/release/python-3110b1/
+3.11,RC 1,2022-08-08,https://www.python.org/downloads/release/python-3110rc1/
+3.11,Chính thức,2022-10-24,https://www.python.org/downloads/release/python-3110/
+3.12,Beta 1,2023-05-22,https://www.python.org/downloads/release/python-3120b1/
+3.12,RC 1,2023-08-06,https://www.python.org/downloads/release/python-3120rc1/
+3.12,Chính thức,2023-10-02,https://www.python.org/downloads/release/python-3120/
+3.13,Beta 1,2024-05-08,https://www.python.org/downloads/release/python-3130b1/
+3.13,RC 1,2024-08-01,https://www.python.org/downloads/release/python-3130rc1/
+3.13,Chính thức,2024-10-07,https://www.python.org/downloads/release/python-3130/
+3.14,Beta 1,2025-05-07,https://www.python.org/downloads/release/python-3140b1/
+3.14,RC 1,2025-07-22,https://www.python.org/downloads/release/python-3140rc1/
+3.14,Chính thức,2025-10-07,https://www.python.org/downloads/release/python-3140/

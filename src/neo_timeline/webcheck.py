@@ -25,8 +25,23 @@ def plain(text: str) -> str:
 
 def within(url: str, sites: Sequence[str]) -> bool:
     """Trang có thuộc một trong các tên miền này không, kể cả tên miền con."""
-    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if not sites:
+        return False
+    try:
+        host = (urllib.parse.urlsplit(url).hostname or "").rstrip(".").encode("idna").decode("ascii")
+    except ValueError:
+        return True  # không thể kiểm tra tên miền thì không dùng nguồn trong lượt thử mù
     return any(host == s or host.endswith("." + s) for s in sites)
+
+
+def domain(text: str) -> str:
+    """Tên miền trần của thứ người dùng gõ, "https://www.Blog.vn/bai-1" thành "blog.vn". Để nguyên thì `within` không bao giờ khớp mà cũng không báo gì."""
+    text = text.strip()
+    parts = urllib.parse.urlsplit(text if "//" in text else f"//{text}")
+    host = (parts.hostname or "").rstrip(".").removeprefix("www.")
+    if parts.username is not None or not re.fullmatch(r"[\w-]+(\.[\w-]+)+", host):
+        raise ValueError(f"\"{text}\" không phải tên miền, hãy ghi như blog.vn")
+    return host.encode("idna").decode("ascii")
 
 
 def _public(url: str) -> bool:
@@ -42,20 +57,25 @@ def _public(url: str) -> bool:
 
 
 class _PublicOnly(urllib.request.HTTPRedirectHandler):
+    def __init__(self, blocked=()):
+        self.blocked = blocked
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if within(newurl, self.blocked):
+            raise urllib.error.URLError("chuyển hướng tới trang bị chặn")
         if not _public(newurl):
             raise urllib.error.URLError("chuyển hướng tới địa chỉ không công khai")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def page_text(url: str) -> str | None:
+def page_text(url: str, *, blocked=()) -> str | None:
     """Chữ trên trang, hoặc None nếu không mở được."""
-    if not _public(url):
+    if within(url, blocked) or not _public(url):
         return None
     address = urllib.parse.quote(url, safe=":/?&=#%+,;@()!$*'~")
     request = urllib.request.Request(address, headers={"User-Agent": f"Mozilla/5.0 {USER_AGENT}"})
     try:
-        with urllib.request.build_opener(_PublicOnly).open(request, timeout=25) as response:
+        with urllib.request.build_opener(_PublicOnly(blocked)).open(request, timeout=25) as response:
             raw = response.read(LIMIT).decode(response.headers.get_content_charset() or "utf-8", "replace")
     except (OSError, ValueError, LookupError):
         return None
@@ -63,7 +83,13 @@ def page_text(url: str) -> str | None:
     return plain(re.sub(r"<[^>]+>", " ", raw))
 
 
+def locate(quote: str, page: str) -> int:
+    """Vị trí của câu trên trang, -1 nếu không có. Không xét khoảng trắng: thẻ in đậm giữa câu để lại dấu cách mà người đọc không thấy."""
+    spots = [i for i, char in enumerate(page) if char != " "]
+    at = "".join(page[i] for i in spots).find(plain(quote).replace(" ", ""))
+    return spots[at] if at >= 0 and spots else -1
+
+
 def quoted(quote: str, page: str | None) -> bool:
     """Câu trích có nằm nguyên trên trang không. Câu quá ngắn thì không tính là bằng chứng."""
-    wanted = plain(quote)
-    return page is not None and len(wanted) >= 12 and wanted in page
+    return page is not None and len(plain(quote)) >= 12 and locate(quote, page) >= 0

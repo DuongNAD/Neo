@@ -1,0 +1,42 @@
+# Chuyến hư cấu để thử cấu trúc. Giữ đáp án riêng cho đến khi đã lưu bản dự đoán.
+# Chỉ neo grade đọc su_viec và tra_loi. Các mục khác phục vụ người kiểm tra.
+[chuyen]
+ma = "demo-01"
+noi_xa_nhat = "Bến Hồ"
+noi_o_lau_nhat = "Chợ Cũ"
+nguon = "nhật ký người đi, xác nhận sau khi viết lời kể đầu"
+ngay = 2026-04-15
+
+[[su_viec]]
+ma = "den_cho"
+loai = "giờ"
+noi_dung = "Tới Chợ Cũ lúc 09:10."
+can_cu = "vé gửi xe"
+co_trong_manh_moi = false
+
+[[su_viec]]
+ma = "an_sang"
+loai = "việc"
+noi_dung = "Hai người ăn sáng ở Chợ Cũ."
+can_cu = "người đi xác nhận"
+co_trong_manh_moi = true
+
+[[su_viec]]
+ma = "ghe_ben"
+loai = "nơi"
+noi_dung = "Sau khi rời chợ, hai người tới Bến Hồ."
+can_cu = "ảnh và người đi xác nhận"
+co_trong_manh_moi = false
+
+[[su_viec]]
+ma = "ve_som"
+loai = "tại sao"
+noi_dung = "Cả hai về sớm vì một người có ca làm."
+can_cu = "người đi xác nhận"
+co_trong_manh_moi = false
+
+# Không bắt buộc. 'cau' khớp một đoạn câu hỏi, 'dung' khớp nguyên một lựa chọn.
+# Nếu câu hỏi này không xuất hiện, grade.trust bỏ qua.
+[[tra_loi]]
+cau = "Chuyến này có mấy người đi"
+dung = "hai người"

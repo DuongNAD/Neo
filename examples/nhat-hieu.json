@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "title": "Đối chiếu niên đại của Nhật Hiệu",
+  "question": "Tuổi ghi trong hai đoạn và niên hiệu dẫn tới năm nào? Can chi trong bản gõ có phù hợp không?",
+  "hypothesis": "Hai đoạn đều chỉ cùng một người và dùng cùng quy ước tính tuổi theo năm.",
+  "limits": "Nếu nhận diện nhân vật hoặc quy ước tuổi khác nhau, bỏ L2 rồi kiểm lại. Đối chiếu ảnh bản khắc trước khi xác định lỗi thuộc phiên bản nào.",
+  "notes": "Đại Việt sử ký toàn thư, Bản kỷ quyển 5. Bản chép Wikisource 2060893. L là dòng trong tệp quyen5.wikitext. Năm 1226 và 1258 là hai mốc quy đổi đang dùng của dự án.",
+  "records": [
+    {"id":"M1","title":"Kiến Trung năm thứ hai","kind":"Văn bản","low":"1226","high":"1226","cycle":"丙戌","source":"TT5","locator":"L15","quote":"丙戌建中二年","method":"Quy đổi niên hiệu theo bảng của dự án."},
+    {"id":"M2","title":"Phong Khâm Thiên Đại vương","kind":"Sự kiện","source":"TT5","locator":"L21","quote":"封弟日皎為欽天大王{{annotate|時甫二歲}}","note":"Chú ghi hai tuổi."},
+    {"id":"M3","title":"Nhật Hiệu mất","kind":"Sự kiện","source":"TT5","locator":"L442","quote":"相國太尉日皎卒，年四十四","note":"Đoạn ghi 44 tuổi."},
+    {"id":"M4","title":"Tiêu đề năm thứ mười một","kind":"Văn bản","cycle":"壬辰","source":"TT5","locator":"L436","quote":"壬辰十一年","note":"Giữ nguyên chữ trong bản chép, chờ đối chiếu."},
+    {"id":"M5","title":"Đổi niên hiệu Thiệu Long","kind":"Sự kiện","low":"1258","high":"1258","source":"TT5","locator":"L334","quote":"改元紹隆元年","method":"Quy đổi niên hiệu theo bảng của dự án."}
+  ],
+  "links": [
+    {"id":"L1","from":"M1","to":"M2","kind":"same","source":"TT5","locator":"L21","quote":"夏五月","note":"Đoạn nằm dưới tiêu đề của M1."},
+    {"id":"L2","from":"M2","to":"M3","kind":"gap","gap":"42","source":"TT5","locator":"L442","quote":"年四十四","note":"Suy ra từ 44 − 2, có điều kiện theo giả thuyết."},
+    {"id":"L3","from":"M3","to":"M4","kind":"same","source":"TT5","locator":"L442","quote":"相國太尉日皎卒","note":"Đoạn nằm dưới tiêu đề của M4."},
+    {"id":"L4","from":"M5","to":"M4","kind":"gap","gap":"10","source":"TT5","locator":"L436","quote":"十一年","note":"Giả định tiêu đề tiếp tục dùng niên hiệu Thiệu Long. Năm thứ 11 cách năm thứ 1 mười năm."}
+  ]
+}

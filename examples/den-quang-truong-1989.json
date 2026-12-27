@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "unit": "minute",
+  "title": "Đèn quảng trường Thiên An Môn rạng sáng 4/6/1989 theo hai cách ghi giờ",
+  "question": "Hai bên cùng ghi một lần tắt và một lần bật đèn. Đồng hồ của họ lệch nhau bao nhiêu?",
+  "focus": "D1",
+  "start": "1989-06-04 03:00",
+  "end": "1989-06-04 07:00",
+  "notes": "Phiếu nhỏ tách khỏi phiếu 12 mốc. Cả bốn giờ đọc trong báo cáo Amnesty ASA 17/60/89, §3.1, trang 10. Giờ của Nhân Dân Nhật báo là dẫn lại, chưa đối chiếu với số báo ngày 24/7/1989. D1 và D2 dùng giả định ±15 phút như phiếu chính. D3 và D4 giữ đúng giờ được dẫn.",
+  "records": [
+    {
+      "id": "D1",
+      "title": "Đèn tắt theo các nguồn riêng của Amnesty",
+      "source": "Nhân chứng qua Amnesty",
+      "family": "Nhân chứng qua Amnesty",
+      "method": "https://www.amnesty.org/en/wp-content/uploads/2024/08/ASA170601989ENGLISH.pdf#page=13",
+      "locator": "§3.1 · tr. 10, đoạn cuối",
+      "quote": "At 0400 hours",
+      "verification": "Đã đọc trên ảnh quét của bản gốc ngày 27/12/2026.",
+      "place": "Quảng trường Thiên An Môn",
+      "track": "Đèn",
+      "low": "1989-06-04 03:45",
+      "high": "1989-06-04 04:15"
+    },
+    {
+      "id": "D2",
+      "title": "Đèn sáng lại theo các nguồn riêng của Amnesty",
+      "source": "Nhân chứng qua Amnesty",
+      "family": "Nhân chứng qua Amnesty",
+      "method": "https://www.amnesty.org/en/wp-content/uploads/2024/08/ASA170601989ENGLISH.pdf#page=13",
+      "locator": "§3.1 · tr. 10, đoạn cuối",
+      "quote": "about 45 minutes later",
+      "verification": "Đã đọc trên ảnh quét của bản gốc ngày 27/12/2026.",
+      "place": "Quảng trường Thiên An Môn",
+      "track": "Đèn",
+      "low": "1989-06-04 04:30",
+      "high": "1989-06-04 05:00"
+    },
+    {
+      "id": "D3",
+      "title": "Đèn tắt theo Nhân Dân Nhật báo ngày 24/7/1989",
+      "source": "Nhân Dân Nhật báo qua Amnesty",
+      "family": "Nhân Dân Nhật báo",
+      "method": "https://www.amnesty.org/en/wp-content/uploads/2024/08/ASA170601989ENGLISH.pdf#page=13",
+      "locator": "§3.1 · tr. 10, đoạn cuối",
+      "quote": "just after 0425 hours",
+      "verification": "Đã đọc câu dẫn lại trên ảnh quét ngày 27/12/2026. Chưa đọc số báo gốc.",
+      "place": "Quảng trường Thiên An Môn",
+      "track": "Đèn",
+      "low": "1989-06-04 04:25",
+      "high": "1989-06-04 04:25",
+      "note": "Nguồn viết 'ngay sau'. Phiếu giữ đúng 04:25 để thử."
+    },
+    {
+      "id": "D4",
+      "title": "Đèn sáng lại theo Nhân Dân Nhật báo ngày 24/7/1989",
+      "source": "Nhân Dân Nhật báo qua Amnesty",
+      "family": "Nhân Dân Nhật báo",
+      "method": "https://www.amnesty.org/en/wp-content/uploads/2024/08/ASA170601989ENGLISH.pdf#page=13",
+      "locator": "§3.1 · tr. 10, đoạn cuối",
+      "quote": "at 0530 hours",
+      "verification": "Đã đọc câu dẫn lại trên ảnh quét ngày 27/12/2026. Chưa đọc số báo gốc.",
+      "place": "Quảng trường Thiên An Môn",
+      "track": "Đèn",
+      "low": "1989-06-04 05:30",
+      "high": "1989-06-04 05:30"
+    }
+  ],
+  "links": [
+    {"id": "S1", "from": "D1", "to": "D3", "kind": "same", "scenario": "Cùng một lần tắt và bật", "basis": "D1 D3"},
+    {"id": "S2", "from": "D2", "to": "D4", "kind": "same", "scenario": "Cùng một lần tắt và bật", "basis": "D2 D4"}
+  ]
+}

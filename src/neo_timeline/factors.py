@@ -25,6 +25,7 @@ MAX_STOPS = 5
 CONVOY = 1.05  # đi từ 2 xe trở lên thì chậm hơn một chút
 CLOCK_ERROR = 0.25  # giờ; "12h đến 6h" thường lệch khoảng 15 phút
 PART_ERROR = 1.0  # giờ; chỉ kể "sáng" hay "chiều" thì lệch cỡ một tiếng
+UNTOLD_ERROR = 2.5  # giờ; không ai kể thì lấy giờ thường gặp, lệch 2–3 tiếng là chuyện thường. Số tự chọn.
 MIN_STAY = 0.5  # đi chơi thì ít nhất cũng dừng lại nửa tiếng
 # Chuyện không kiểm soát được: (tên, khả năng mỗi chuyến, số giờ chậm trung bình).
 MISHAPS = [("tắc đường", 0.08, 0.4), ("hỏng xe, thủng lốp", 0.03, 0.6), ("lạc đường, đổi kế hoạch", 0.05, 0.5)]
@@ -136,30 +137,32 @@ def _dallies(seed: int = 11) -> tuple[float, ...]:
 
 def live_through(
     hours: float, begin: float, end: float, told: tuple[float, float] | None,
-    paces: dict[float, float], conditions: Conditions = Conditions(), vague: tuple[bool, bool] = (False, False),
+    paces: dict[float, float], conditions: Conditions = Conditions(), vague: tuple[float, float] = (0, 0),
     turn: float | None = None, open_end: bool = False, still: tuple[tuple[float, bool, float], ...] = (),
 ) -> list[Day]:
     """Các diễn biến kịp đi về trong khoảng đã kể, kèm mức hợp với lời kể và với thói quen.
 
+    `vague` là độ lệch của giờ đi và giờ về, tính bằng giờ; 0 là được kể rõ.
     `turn` là giờ bắt đầu quay về nếu được kể. `open_end`: không ai kể giờ về tới nhà, nên giờ đó tính từ `turn` cộng đường về.
     `still` là các mốc mà lúc đó còn chưa tới nơi: (giờ, có phải tính từ lúc đi không, chắc tới đâu).
     """
     days = []
-    wide = [PART_ERROR / CLOCK_ERROR if v else 1.0 for v in vague]
+    wide = [error / CLOCK_ERROR if error else 1.0 for error in vague]
     draws = _draws(tuple(sorted(paces.items())))
+    slower, stops, wait = conditions.slower, conditions.stops, conditions.wait
     for (early, late, pace, mishap, delay, on_the_way_out, meet, gather, breaks), dally in zip(draws, _dallies()):
-        one_way = hours * pace * conditions.slower
+        one_way = hours * pace * slower
         out = one_way + (delay if on_the_way_out else 0)
         back = one_way + (0 if on_the_way_out else delay)
-        for (chance, mean), (roll, length, going) in zip(conditions.stops, breaks):
+        for (chance, mean), (roll, length, going) in zip(stops, breaks):
             if roll < chance:
                 out, back = (out + mean * length, back) if going else (out, back + mean * length)
-        depart, home = begin + early * wide[0] + meet * conditions.wait, end + late * wide[1]
+        depart, home = begin + early * wide[0] + meet * wait, end + late * wide[1]
         # Lúc về thường gọn hơn lúc đi, nên chỉ tính một nửa thời gian chờ.
-        arrive, leave = depart + out, home - back - gather * conditions.wait / 2
+        arrive, leave = depart + out, home - back - gather * wait / 2
         if open_end:
             leave = turn + late
-            home = leave + back + gather * conditions.wait / 2
+            home = leave + back + gather * wait / 2
         weight = 1.0
         for hour, since_start, sure in still:
             if (gap := hour + depart * since_start - arrive) > 0:  # phải la cà lâu hơn chừng này thì mới khớp lời kể

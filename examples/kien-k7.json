@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "title": "Hành trình của kiện K7 · dữ liệu mô phỏng",
+  "question": "Kiện K7 rời kho A và tới kho B lúc nào? Có thể đã qua trạm C không?",
+  "unit": "minute",
+  "start": "2026-10-14 08:00",
+  "end": "2026-10-14 09:00",
+  "notes": "Ví dụ giả lập. Các đồng hồ cùng múi giờ. Mỗi lần quét và ký nhận chỉ là một mốc. Hai cách hiểu dưới đây không bao quát hết các khả năng.",
+  "records": [
+    {"id":"M1","title":"Quét mã xuất kho","person":"Kiện K7","place":"Kho A","low":"2026-10-14 08:00","high":"2026-10-14 08:00","source":"Nhật ký A","locator":"L1","quote":"08:00 quét xuất K7","verification":"Mô phỏng đối chiếu mã kiện và giờ máy quét."},
+    {"id":"M2","title":"Ra khỏi cổng","person":"Kiện K7","place":"Kho A","source":"Camera A","locator":"Đoạn 2","quote":"Thấy K7 qua cổng, đồng hồ bị che.","verification":"Mô phỏng nhận diện tem K7 trên hình."},
+    {"id":"M3","title":"Ký nhận","person":"Kiện K7","place":"Kho B","low":"2026-10-14 09:00","high":"2026-10-14 09:00","source":"Sổ B","locator":"Phiếu 23","quote":"Ký nhận K7 lúc 09:00","verification":"Mô phỏng đối chiếu bản lưu có chữ ký."},
+    {"id":"M4","title":"Một kiện cùng màu đi qua","place":"Trạm C","low":"2026-10-14 08:35","high":"2026-10-14 08:35","source":"Camera C","locator":"Khung 17","quote":"08:35 kiện màu xanh, tem mờ","verification":"Mô phỏng kiểm tra giờ. Chưa đọc được mã kiện."},
+    {"id":"M5","title":"Đến kho","person":"Kiện K7","place":"Kho B","source":"Camera B","locator":"Đoạn 4","quote":"K7 vào kho trước khi ký.","verification":"Mô phỏng đối chiếu mã kiện, chưa rõ giờ đến."},
+    {"id":"M6","title":"Đi qua trạm C","person":"Kiện K7","place":"Trạm C","scenario":"Qua trạm C","basis":"M2, M4, M5","note":"Thử giả định kiện xanh chính là K7."},
+    {"id":"M7","title":"Nghe kể K7 đã tới B","low":"2026-10-14 08:10","high":"2026-10-14 08:10","source":"Lời kể chưa kiểm tra"}
+  ],
+  "links": [
+    {"id":"L1","from":"M1","to":"M2","kind":"range","minimum":5,"maximum":15,"source":"Đồng hồ cổng A","locator":"Bộ đếm 4","quote":"Sau quét từ 5 đến 15 phút","verification":"Mô phỏng đối chiếu bộ đếm với khung hình K7."},
+    {"id":"L2","from":"M5","to":"M3","kind":"range","minimum":5,"maximum":20,"source":"Sổ B","locator":"Phiếu 23","quote":"Đợi ký từ 5 đến 20 phút","verification":"Mô phỏng so nhật ký tiếp nhận và phiếu."},
+    {"id":"L3","from":"M4","to":"M6","kind":"same","scenario":"Qua trạm C","basis":"M4","note":"Gán lần ghi hình cho K7."},
+    {"id":"L4","from":"M2","to":"M6","kind":"range","minimum":25,"maximum":30,"scenario":"Qua trạm C","basis":"M2 M4","note":"Giả định từ A tới C cần 25–30 phút."},
+    {"id":"L5","from":"M6","to":"M5","kind":"range","minimum":15,"maximum":20,"scenario":"Qua trạm C","basis":"M4 M5","note":"Giả định từ C tới B cần 15–20 phút."},
+    {"id":"L6","from":"M2","to":"M5","kind":"range","minimum":25,"maximum":30,"scenario":"Đi thẳng","basis":"M2 M5","note":"Thử đi thẳng A tới B trong 25–30 phút, chưa xác nhận tuyến."}
+  ]
+}

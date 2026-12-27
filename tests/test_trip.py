@@ -251,3 +251,38 @@ def test_a_bus_is_slower_than_a_car_but_faster_than_a_bicycle():
 
     lines = [trip.pace_line(SimpleNamespace(ride=ride)) for ride in ("xe buýt", "xe đạp", "ô tô", "")]
     assert lines == [", đi bằng xe buýt nên chừng 28–45 km/h", ", đi bằng xe đạp nên chừng 12–20 km/h", ", đi bằng ô tô", ""]
+
+
+@pytest.mark.parametrize(
+    ("told", "begin", "end", "guessed"),
+    [
+        ({"tu": 9}, 9, 18, {"den"}), ({"tu": 17}, 17, 21, {"den"}), ({"den": 17}, 8, 17, {"tu"}), ({"den": 10}, 6, 10, {"tu"}),
+        ({"quay_ve": 15.5}, 8, None, {"tu"}), ({}, 8, 18, {"tu", "den"}), ({"tu": 9, "den": 12}, 9, 12, set()),
+    ],
+)
+def test_hours_nobody_told_are_filled_in_and_marked(told, begin, end, guessed):
+    raw = {"ngay": date(2016, 5, 1), **told}
+    filled = trip.fill_hours(raw)
+    assert (filled["tu"], filled.get("den")) == (begin, end) and set(filled.get("buoi", {})) == guessed
+    assert set(raw) == {"ngay", *told} and trip.timed(filled)
+
+
+def test_an_untold_return_time_does_not_rule_out_a_far_place_but_a_told_one_does():
+    from neo_timeline.factors import UNTOLD_ERROR, live_through, plausibility
+
+    paces = {0.8: 0.25, 1.0: 0.5, 1.25: 0.25}
+    told, untold = (plausibility(live_through(5, 9, 18, None, paces, vague=(0, error))) for error in (0, UNTOLD_ERROR))
+    near = plausibility(live_through(1, 9, 18, None, paces, vague=(0, UNTOLD_ERROR)))
+    assert told < 0.25 < untold < near
+
+
+@pytest.mark.parametrize(
+    ("text", "told"),
+    [
+        ("chạy 2h mới tới Tam Đảo", None), ("đi xe máy khoảng 2h30 thì tới nơi", None), ("leo mất 3h", None), ("ngồi 2h liền", None),
+        ("khoảng 2h tới Tam Đảo", (14, True)), ("đến 2h mới tới Tam Đảo", (14, True)), ("đi 11h trưa", (11, False)),
+        ("chạy 2h, 12h30 tới Tam Đảo", (12.5, True)), ("đi lúc 1h", (13, False)),
+    ],
+)
+def test_how_long_the_ride_took_is_not_read_as_a_time_of_day(text, told):
+    assert trip.told_hour(text, 10, 20) == told

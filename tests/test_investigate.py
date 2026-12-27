@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from neo_timeline import places, recheck, roads, trip, weather
+from neo_timeline import causes, places, recheck, roads, trip, weather
 from neo_timeline.ai import AIError, Assistant
-from neo_timeline.investigate import Dossier, investigate, look_at, read_text, report
+from neo_timeline.investigate import Dossier, _research, investigate, look_at, read_text, report
 from neo_timeline.places import MOUNTAIN, TOWN, Place
-from neo_timeline.story import AFTER, DURING, label
+from neo_timeline.story import AFTER, DURING, GUESS, Tour, label
 from neo_timeline.webcheck import _public, quoted
 
 NEAR = Place("gan", "Núi Gần", 21.1, 105.4, 1000, MOUNTAIN, 1)
@@ -610,7 +610,7 @@ def test_untouched_food_in_a_photo_is_recorded_and_unclear_things_are_not(tmp_pa
 
 
 def test_a_malformed_date_from_the_reader_is_skipped(tmp_path):
-    (tmp_path / "a.txt").write_text("đăng ảnh luôn")
+    (tmp_path / "a.txt").write_text("đăng ảnh luôn", encoding="utf-8")
     dossier = Dossier()
     answer = copy.deepcopy(NOTHING) | {"cau_hoi": "{null}", "ngay": "hôm nay", "khac": [{"cau": "đăng ảnh luôn", "luc": None}]}
     read_text(tmp_path / "a.txt", date(2026, 1, 5), [], dossier, SimpleNamespace(ask=lambda prompt, schema: answer))
@@ -762,3 +762,46 @@ def test_a_town_they_drove_through_tells_the_direction_and_is_not_the_destinatio
     [clue] = _by_the_road([crossroads, crossroads | {"lat": 10.95, "lon": 106.82}], [start], [east, west])
     assert clue["hop"] == {"dong": 1.0} and clue["khac"] == OFF_ROAD  # hai chỗ trong một câu là một căn cứ
     assert _by_the_road([crossroads], [], [east, west]) == []  # chưa biết đi từ đâu thì không suy ra được hướng
+
+
+def test_a_day_trip_without_a_return_time_is_still_worked_out_with_wider_hours(tmp_path, monkeypatch):
+    told = "hôm qua đi chơi từ 12h, đi trong ngày rồi về"
+    start = READINGS[TRIP[0]]
+    monkeypatch.setitem(READINGS, told, {k: v for k, v in start.items() if k != "den"})
+    (tmp_path / "a").mkdir()
+    dossier, fake = run(tmp_path / "a", [told, *TRIP[1:]])
+    assert dossier.answer.places[0][0] == NEAR and "den" not in dossier.raw  # hồ sơ không ghi giờ mà không ai kể
+    assert dossier.case.vague == {"den": trip.UNTOLD} and "lúc về không rõ giờ" in report(dossier, fake)
+
+    monkeypatch.setitem(READINGS, "7h tối về tới nhà", {"den": 19})  # kể thêm sau thì dùng giờ thật
+    (tmp_path / "b").mkdir()
+    later, _ = run(tmp_path / "b", [told, "7h tối về tới nhà"])
+    assert (later.case.end, later.case.vague) == (19, {})
+
+
+def test_a_banned_address_is_never_read_back_to_the_ai(tmp_path):
+    prompts = []
+
+    class Asked:
+        blocked = ("blog.vn",)
+
+        def ask(self, prompt, schema, **how):
+            prompts.append(prompt)
+            return {"ket_qua": []}
+
+    dossier, _ = run(tmp_path, TRIP)
+    lead = dossier.leads[0]
+    for known in ({"https://m.blog.vn/bai-goc", "https://khac.vn/a"}, {"https://blog.vn/bai-goc"}):
+        lead.bad = known
+        _research(dossier, [({"cau_hoi": "nơi nào có cáp treo"}, lead, [])], Asked(), lambda _: None, lambda url: None)
+    assert "đã xem rồi, hãy tìm trang khác: https://khac.vn/a" in prompts[0] and "bai-goc" not in "".join(prompts) and "đã xem rồi" not in prompts[1]
+
+
+def test_a_reason_that_rests_only_on_other_peoples_itinerary_says_it_is_a_guess(tmp_path):
+    dossier, fake = run(tmp_path, TRIP)
+    dossier.tours = [Tour("T9", dossier.answer.places[0][0].id, ["Cầu", "Chợ"], True)]
+    dossier.whys = [("Sao về muộn?", [causes.Cause("ghé chợ", 0.6, ["T9"]), causes.Cause("tắc đường", 0.4, ["T9", "K1"])])]
+    dossier.chains = [[{"viec": "ghé chợ", "ma": ["T9"]}, {"viec": "về muộn", "ma": ["K1"]}, {"viec": "mệt", "ma": []}]]
+    text = report(dossier, fake)
+    assert f"- ghé chợ: 60% [{GUESS}; T9]" in text and "- tắc đường: 40% [T9, K1]" in text
+    assert f"- ghé chợ [{GUESS}; T9] → về muộn [K1] → mệt (suy đoán)" in text

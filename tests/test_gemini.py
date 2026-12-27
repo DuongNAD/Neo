@@ -1,11 +1,13 @@
 import io
 import json
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
 import pytest
 
 from neo_timeline import gemini
-from neo_timeline.ai import AIError
+from neo_timeline.ai import TALK_COST, WEB_COST, AIError, Assistant, guessed_cost
 
 SCHEMA = {"type": "object", "properties": {"noi": {"type": "string"}, "gio": {"anyOf": [{"type": "integer"}, {"type": "null"}]}}}
 GOOD = '{"noi": "Ba Vì", "gio": null}'
@@ -94,6 +96,62 @@ def test_web_search_stays_with_claude_unless_told_otherwise(tmp_path):
     ai, sent = assistant(tmp_path, [google(GOOD)], NEO_TIM_MANG="gemini")
     ai.ask("tra tiếp", SCHEMA, web=True)
     assert {t["type"] for t in json.loads(sent[0].data)["tools"]} == {"google_search", "url_context"}
+
+
+def test_a_ban_leaves_behind_the_old_answers_of_gemini_and_of_the_claude_that_searches_for_it(tmp_path):
+    ran, last = [], {"type": "result", "structured_output": {"noi": "từ Claude", "gio": 1}, "total_cost_usd": 0.02}
+
+    def look(*blocked):
+        claude = Assistant(tmp_path, run=lambda command, **kwargs: ran.append(command) or SimpleNamespace(stdout=json.dumps(last), stderr=""))
+        ai = gemini.Gemini(tmp_path, "low", {"NEO_GEMINI_KEYS": "khoa-1"}, claude)
+        ai.blocked = claude.blocked = blocked
+        ai.ask("tra", SCHEMA, web=True)
+        return len(ran)
+
+    assert look() == look() == 1 and look("blog.vn") == look("blog.vn") == 2
+    ai, sent = assistant(tmp_path, [google(GOOD)] * 2, NEO_TIM_MANG="gemini")
+    ai.ask("tự tra", SCHEMA, web=True)
+    ai.blocked = ("blog.vn",)
+    with pytest.raises(AIError, match="chưa hỗ trợ --chan"):  # không lấy câu trả lời cũ, mà cũng không tra khi chưa lọc được
+        ai.ask("tự tra", SCHEMA, web=True)
+    assert len(sent) == 1
+
+
+def test_a_model_without_a_known_price_is_charged_at_the_highest_one_and_stops_at_the_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(gemini, "PRICES", {"dat-luc-vao": (3.0, 7.0), "dat-luc-ra": (1.0, 9.0)})
+    million = {"usage": {"total_input_tokens": 1_000_000, "total_output_tokens": 1_000_000}}
+    ai, sent = assistant(tmp_path, [google(GOOD) | million] * 2, NEO_GEMINI_MODEL="gemini-la")
+    ai.total = 11.0
+    ai.ask("một", SCHEMA)
+    assert ai.cost == pytest.approx(3.0 + 9.0)
+    assert guessed_cost(ai) == ", trong đó 12.00 USD là ước tính vì chưa biết giá của gemini-la nên tính theo giá cao nhất trong bảng giá"
+    with pytest.raises(AIError, match="hết 11 USD .có phần chỉ là ước tính"):
+        ai.ask("hai", SCHEMA)
+    assert len(sent) == 1
+
+
+def test_estimates_cover_failed_calls_and_agents_asking_at_once_but_not_the_known_part(tmp_path):
+    ai, _ = assistant(tmp_path, [google("không phải JSON"), *[google(GOOD)] * 6], NEO_GEMINI_MODEL="gemini-la")
+    ai.total = 100.0
+    with pytest.raises(AIError, match="sai khuôn"):
+        ai.ask("hỏng", SCHEMA)
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda number: ai.agent(number).ask(f"việc {number}", SCHEMA), range(6)))
+    ai.ask("tra", SCHEMA, web=True)  # lượt này do Claude làm nên biết giá thật
+    guessed = 7 * max(price for price, _ in gemini.PRICES.values())  # mỗi lượt đúng một triệu token vào
+    assert ai.cost == pytest.approx(guessed + 0.02) and list(ai.guessed.values()) == [pytest.approx(guessed)]
+
+
+def test_a_known_price_is_not_called_an_estimate_but_a_hidden_token_count_is(tmp_path):
+    hidden = [google(GOOD) | {"usage": usage} for usage in (None, {"total_input_tokens": None})]
+    ai, _ = assistant(tmp_path, [google(GOOD), *hidden])
+    ai.ask("một", SCHEMA)
+    assert ai.cost == pytest.approx(1.5) and guessed_cost(ai) == ""
+    ai.ask("hai", SCHEMA), ai.ask("ba", SCHEMA)
+    assert ai.cost == pytest.approx(1.5 + 2 * TALK_COST) and "0.20 USD là ước tính vì máy chủ không báo số token" in guessed_cost(ai)
+    ai, _ = assistant(tmp_path / "tra", [google(GOOD) | {"usage": None}], NEO_TIM_MANG="gemini")
+    ai.ask("tra", SCHEMA, web=True)
+    assert ai.cost == pytest.approx(WEB_COST)  # lượt tra mạng đắt hơn lượt thường
 
 
 @pytest.mark.parametrize("text", ["không phải JSON", '{"noi": 5, "gio": null}', '{"noi": "x"}'])

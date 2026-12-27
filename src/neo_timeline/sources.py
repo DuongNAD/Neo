@@ -20,7 +20,7 @@ from statistics import median
 
 from .ai import TEXT, WHOLE, AIError, Assistant, choice, many, maybe, record
 from .places import Place
-from .webcheck import plain, quoted
+from .webcheck import locate, plain, quoted
 
 ANGLES = [
     "trang chính thức: ban quản lý, vườn quốc gia, khu di tích, cơ quan nhà nước",
@@ -228,7 +228,7 @@ def judge(sources: list[Source], names: dict[str, str], ai: Assistant, log: list
 
 
 def _context(source: Source) -> str:
-    at = max(source.page.find(plain(source.quote)), 0)
+    at = max(locate(source.quote, source.page), 0)
     return source.page[max(at - AROUND, 0) : at + len(source.quote) + AROUND]
 
 

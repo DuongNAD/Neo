@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Neo · Bạch Đằng 1288, ba nhóm nguồn</title>
+<style>
+*{box-sizing:border-box}body{--ink:#143f3e;--muted:#546360;--line:#d8d6c9;--red:#954423;background:#f6f4ec;color:var(--ink);margin:0;font:16px/1.56 system-ui,sans-serif}
+main{max-width:1260px;padding:0 36px 48px;margin:auto}nav,.row,.tools,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}
+nav{border-bottom:1px solid var(--line);padding:16px 0;font-weight:620;font-size:14px}nav strong{font:700 29px Georgia;letter-spacing:-1px}
+h1,h2,p{margin:0}h1,h2,.date{font-family:Georgia,"Times New Roman",serif}h1{font-weight:400;font-size:clamp(44px,6.2vw,78px);line-height:1.12;letter-spacing:-.04em;margin:7px 0 14px}h2{font-size:clamp(27px,3.5vw,36px);line-height:1.2;font-weight:400}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--red);font-weight:760}header{padding:36px 0 26px;display:grid;grid-template-columns:1.65fr 1fr;gap:40px;align-items:end}header p{max-width:660px;font-size:18px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}button{font:inherit;cursor:pointer;color:var(--ink);border:1px solid #afbeb6;background:transparent;border-radius:6px;padding:8px 13px;font-size:14px;font-weight:610}button:hover{background:#e0e9e3}button[aria-pressed=true],#strip button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible{outline:3px solid #c87535;outline-offset:2px}
+small,.hint{display:block;font-size:14px;color:var(--muted)}.sheet{padding:22px;background:#fffef9;border:1px solid var(--line);border-radius:10px}
+header aside{border-left:2px solid var(--red);padding-left:18px}
+header aside b{font:normal 24px Georgia,serif;display:block;margin-bottom:5px}
+#strip{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;margin:16px 0 10px}
+#strip button{background:#efeee6;color:#586360;font:600 14px ui-monospace,monospace;border:1px solid transparent;padding:12px 0;border-radius:4px}
+#strip .known{background:#c7e0d5;color:#10433c}#strip .viet{background:#f6d9b7;color:#763b22}
+#strip button:hover{border-color:#195b52}#strip button:nth-child(3){border-left:2px solid #71847c}
+.key{font-size:13px;color:var(--muted);gap:16px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#reading{border-top:1px solid var(--line);padding-top:14px;margin:14px 0 0}#reading b{margin-right:12px}#reading p{margin:4px 0}
+#reading a,.cell a,.conclusion a{color:#18655d;font:600 13px system-ui;text-decoration:underline}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+summary{font-weight:650;cursor:pointer}details p{margin:10px 0}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tools{gap:6px}.bar{margin:36px 0 14px}.head,.entry{display:grid;grid-template-columns:1.05fr 1.45fr 1.45fr 1.45fr}
+.head{position:sticky;top:0;background:var(--ink);color:#fffef9;z-index:1;border-radius:7px 7px 0 0;font-weight:610}
+.head span,.cell,.label{padding:14px 16px}.head span{font-size:14px}
+.entry{border-bottom:1px solid #b6c0b8;break-inside:avoid;background:#fffef9}.cell{border-left:1px solid var(--line);font-size:15px}.label{display:flex;flex-direction:column;gap:7px}.date{font-size:21px;line-height:1.18}
+.tag{font-size:12px;letter-spacing:.03em;font-weight:650;color:var(--muted)}.warn{color:var(--red)}.yes{color:#136d55}
+.conclusion{grid-column:2/-1;background:#edf2ec;padding:11px 16px;font-size:14px;border-left:1px solid var(--line)}.conclusion.alert{background:#f9ecdd}
+.conclusion b{margin-right:7px}.label{grid-row:span 2}.cell strong{display:none}#bibliography{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px;margin:22px 0 30px}
+#bibliography div{padding:10px 0;border-top:1px solid var(--line);scroll-margin-top:72px;overflow-wrap:anywhere}
+#bibliography div:target{background:#ffe2ba}section{scroll-margin-top:12px}#method{margin:26px 0}#method p{margin-top:10px;font-size:15px}.sub{margin-bottom:12px}
+@media(max-width:920px){header,.columns{grid-template-columns:1fr;gap:18px}#strip{grid-template-columns:repeat(15,1fr)}#bibliography{grid-template-columns:repeat(2,1fr)}.cell,.label,.head span{padding:11px}.date{font-size:19px}main{padding:0 18px 36px}}
+@media(max-width:720px){.head{display:none}.entry{display:block;border-radius:7px;border:1px solid var(--line);margin:14px 0}.cell{border:0;padding:8px 14px}.cell strong{display:block;font-size:12px;color:#596a65;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}.label{padding:14px;border-bottom:1px solid var(--line);gap:3px}.date{font-size:23px}.conclusion{margin-top:6px;border:0}#bibliography{grid-template-columns:1fr}.sheet{padding:14px}#strip{grid-template-columns:repeat(10,1fr);gap:4px}header{padding:25px 0 20px}header p{font-size:16px}.tools button{font-size:13px;padding:8px}nav .row{gap:14px}nav{gap:8px}h1{font-size:43px}}
+@media print{.tools,nav{display:none}.head{position:static}main{padding:0}body{background:white}.sheet{break-inside:avoid}.cell,.conclusion{font-size:11px}}
+</style>
+<main id="top">
+<nav><strong>Neo</strong><div class="row"><a href="#compare">Đối chiếu</a><a href="#method">Phép thử</a><a href="#sources">Nguồn</a></div></nav>
+<header><div><div class="kicker">Đại Việt &nbsp; / &nbsp; Đại Nguyên &nbsp; · &nbsp; 1287–1289</div>
+<h1>Bạch Đằng 1288</h1><p>Nếu che Toàn thư, còn dựng được những gì về cuộc rút quân? Đọc song song sử Việt, sử Trung Quốc và nghiên cứu quốc tế trên cùng một trục thời gian.</p></div>
+<aside><b>Mùng 8 tháng ba</b><small>Ngày ghi trong sử Việt khớp với ngày Nhâm Thìn trong hành trạng Phàn Tiếp. Chưa thể xác nhận mọi nhân vật, con thuyền hay vị trí cọc từ sự trùng khớp này.</small></aside></header>
+<section class="sheet" aria-label="Thử che dữ kiện">
+<div class="row"><div><div class="kicker">30/03 – 28/04/1288 &nbsp; · &nbsp; Lịch Julius</div><h2 id="coverage"></h2></div>
+<div class="tools"><button id="mask">Che Toàn thư và tổng thuật</button><button id="restore">Mở đủ nguồn</button></div></div>
+<div id="strip"></div>
+<div class="key"><span><i style="background:#c7e0d5"></i>Còn mốc khi che</span><span><i style="background:#f6d9b7"></i>Thêm từ Toàn thư</span><span><i style="background:#efeee6"></i>Chưa có mốc xác định</span></div>
+<div id="reading" aria-live="polite"></div>
+<details><summary>Những đoạn có thể nối giữa hai lần xuất hiện</summary>
+<p>Nếu cùng một bộ phận thủy quân được nhắc ở cả hai nơi, họ đã chuyển từ Trúc Động tới Bạch Đằng trong khoảng 8–9/4. Đoàn chỉ huy bộ có thể đã đi từ Nội Bàng đến Tư Minh trong khoảng 11–19/4. Khi mở lại sử Việt, có thêm giả thuyết chuyển Ô Mã Nhi từ Bạch Đằng đến Chiêu Lăng trong khoảng 9–18/4.</p>
+<small>Các khoảng trên giới hạn thời điểm có thể chuyển nơi. Không suy ra giờ đi, đường đi hay số ngày thực đi. Tên nhóm quân có thể bao gồm nhiều đơn vị.</small></details>
+<details><summary>Mở kết quả kiểm tra 12 chi tiết của sử Việt</summary>
+<div class="columns"><div><p><b>4 chi tiết có nội dung tương ứng</b></p>Trận Bạch Đằng, nước rút, thuyền bị kẹt và việc Thoát Hoan rút quân. Ba chi tiết đầu cùng một trận, cùng ngày theo giả định. Chi tiết thứ tư chỉ khớp phần rút quân.</div>
+<div><p><b>8 chi tiết không phục hồi được trong lần che</b></p>Chuẩn bị cọc, giả lui, bắt Ô Mã Nhi, ghi bắt Áo Lỗ Xích, Văn Hổ tới, hai vua về Long Hưng, dâng tù binh, về kinh.</div></div>
+<p class="hint">Đã đọc và gắn nhãn trước khi che. Đây là đối chiếu các chi tiết chọn trong hai dòng sử, không phải tỷ lệ chính xác của Neo. Bảng bên dưới luôn mở đủ ba nhóm để kiểm tra lại.</p></details>
+</section>
+<section id="compare"><div class="row bar"><h2>Đối chiếu theo sự kiện</h2><div class="tools" id="filters"></div></div>
+<p class="hint sub">Bộ lọc dưới đây áp dụng cho bảng. Bấm mã sau mỗi nhận định để xem nguồn. AN là tác phẩm của Lê Tắc, được dùng riêng để nối lịch và trình tự. Dấu khớp chỉ áp dụng cho phần nội dung chung.</p>
+<div class="head"><span>Thời điểm</span><span>Việt Nam</span><span>Trung Quốc</span><span>Ngoài hai nước</span></div>
+<div id="table"></div></section>
+<script type="application/json" id="data">{
+ "refs": {
+  "TT": [
+   "Đại Việt sử ký toàn thư",
+   "Bản kỷ V, bản chữ Hán. Các dòng 674–715 trong bản lưu ở Neo.",
+   "https://zh.wikisource.org/w/index.php?oldid=2060893"
+  ],
+  "VN": [
+   "Bảo tàng Lịch sử Quốc gia",
+   "Ngày trận đánh và diễn biến theo sử Việt.",
+   "https://baotanglichsu.vn/VI/Articles/3096/18594/tim-hieu-ve-nhung-chiec-coc-bach-djang-nam-1288-hien-djang-trung-bay-o-bao-tang-lich-su-quoc-gia.html"
+  ],
+  "LD": [
+   "Quân đội nhân dân",
+   "Cách phục dựng hành trình trên sông từ 30/3 đến 9/4.",
+   "https://sknc.qdnd.vn/chuyen-xua-nay/chien-dich-bach-dang-nam-1288-da-dien-ra-nhu-the-nao-500930"
+  ],
+  "DT": [
+   "Bảo tàng Lịch sử Quốc gia",
+   "Trận thủy chiến Bạch Đằng • Những mảnh ghép. Giới hạn khảo cổ khi gán địa điểm.",
+   "https://baotanglichsu.vn/vi/Articles/3096/71341/tran-thuy-chien-bach-djang-nhung-manh-ghep.html"
+  ],
+  "Y14": [
+   "Nguyên sử 14",
+   "Bản kỷ, Chí Nguyên 24, lượng lương điều vận.",
+   "https://zh.wikisource.org/wiki/元史/卷014"
+  ],
+  "Y15": [
+   "Nguyên sử 15",
+   "Bản kỷ, Chí Nguyên 25, các mục ngày can chi của lệnh rút và đường bộ.",
+   "https://zh.wikisource.org/wiki/元史/卷015"
+  ],
+  "Y209": [
+   "Nguyên sử 209",
+   "An Nam truyện. Lưu ý đoạn hồi thuật chuyện thuyền lương tháng Chạp.",
+   "https://zh.wikisource.org/wiki/元史/卷209"
+  ],
+  "Y166": [
+   "Nguyên sử 166",
+   "Truyện Phàn Tiếp, nước rút, thuyền mắc, bị bắt.",
+   "https://zh.wikisource.org/wiki/元史/卷166"
+  ],
+  "Y131": [
+   "Nguyên sử 131",
+   "Truyện Áo Lỗ Xích và hoạt động sau chiến dịch.",
+   "https://zh.wikisource.org/wiki/元史/卷131"
+  ],
+  "F9": [
+   "Phó Nhược Kim",
+   "Hành trạng Phàn Tiếp, văn tập quyển 9, đoạn có 三月壬辰. Văn bản tưởng niệm, có lời kể từ gia đình.",
+   "https://zh.wikisource.org/wiki/傅與礪詩文集_(四庫全書本)/文集卷09"
+  ],
+  "X251": [
+   "Tân Nguyên sử 251",
+   "Biên soạn muộn. Tách lời biểu được dẫn lại và lời bình của tác giả.",
+   "https://zh.wikisource.org/wiki/新元史/卷251"
+  ],
+  "AN": [
+   "Lê Tắc • An Nam chí lược",
+   "Quyển 4, bản đối chiếu chính. Tác giả người Đại Việt theo phía Nguyên. Xếp riêng vì xuất xứ giao thoa.",
+   "https://zh.wikisource.org/wiki/安南志畧/卷四"
+  ],
+  "SK": [
+   "An Nam chí lược • Tứ khố",
+   "Quyển 4. Dị bản để kiểm tra chữ, không phải một nhân chứng mới.",
+   "https://zh.wikisource.org/wiki/安南志略_(四庫全書本)/卷04"
+  ],
+  "BA": [
+   "Rashid al-Din qua Kathlene Baldanza",
+   "Sử Ba Tư được trích ở trang 27, A Brief History of Annan, Cambridge. Không rõ lần xuất quân trong chính đoạn trích.",
+   "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/CD6E5A787696821ABFAFED6C47BC49A1/9781316440551c1_p15-48_CBO.pdf/brief_history_of_annan.pdf#page=13"
+  ],
+  "IS": [
+   "Vũ Hồng Liên • ISEAS, Singapore",
+   "The Mongol Navy, Working Paper 25, tr. 44–47. Nghiên cứu tổng hợp của sử gia Việt–Anh, sử dụng lại sử liệu hai bên.",
+   "https://www.locjkt.or.id/application/docliblcjkt/upload/nscwps25.pdf#page=48"
+  ],
+  "INA": [
+   "Jun Kimura • INA và Flinders",
+   "Đồng Má Ngựa, báo cáo khảo cổ năm 2010. Số cọc ở tr. 47, ba khoảng niên đại ở bảng 3 tr. 48.",
+   "https://nauticalarch.org/wp-content/uploads/2016/02/INA-Annual-2010-1.pdf#page=50"
+  ],
+  "HT": [
+   "Institute of Nautical Archaeology",
+   "Chương trình hợp tác với Flinders và Viện Khảo cổ học Việt Nam, khảo sát Vân Đồn và Bạch Đằng.",
+   "https://nauticalarch.org/projects/battle-of-bach-dang-research-project/"
+  ],
+  "LC": [
+   "Bảng sóc nhuận • lịch Nguyên",
+   "Đầu năm 1288, ngày 3/2 Julius.",
+   "https://ytliu0.github.io/ChineseCalendar/table_period_chinese.html?period=yuan"
+  ],
+  "LS": [
+   "Academia Sinica",
+   "Quy ước dùng lịch Julius trước cuộc đổi lịch năm 1582.",
+   "https://sinocal.sinica.edu.tw/"
+  ],
+  "HK": [
+   "Hong Kong Observatory",
+   "Bảng 60 cặp can chi.",
+   "https://www.hko.gov.hk/tc/gts/time/stemsandbranches.htm"
+  ],
+  "CT": [
+   "Chinese Text Project",
+   "Khoảng lịch Gregorius của Chí Nguyên 24 kết thúc ngày 9/2/1288.",
+   "https://ctext.org/date.pl?day=&entityid=495872&if=gb&month=&year=24"
+  ]
+ },
+ "items": [
+  [
+   "1287",
+   "Điều lương",
+   "vênh",
+   "Toàn thư chép lệnh vận tải 70 vạn thạch. [TT]",
+   "Bản kỷ và An Nam truyện cùng ghi 17 vạn thạch. [Y14] [Y209]",
+   "Chưa tìm được sổ vận tải ngoài hai bên để xác định khối lượng thực chở.",
+   "Cùng tên người, cùng tuyến biển, khác 530.000 thạch. Hai số 七十 và 十七 đảo thứ tự chữ. Đó là dấu hiệu cần xem bản khắc, chưa đủ kết luận sao nhầm. Số được lệnh vận tải cũng khác số bị mất hoặc bị thu."
+  ],
+  [
+   "Cuối 1287",
+   "Các cánh tiến vào",
+   "khớp",
+   "Các cửa ải và đường thủy đều có giao tranh. [TT]",
+   "Quân chia đường bộ và đường biển, Ô Mã Nhi và Phàn Tiếp dẫn thủy quân. [Y209] [Y166]",
+   "Nghiên cứu ISEAS cũng dựng đường biển qua Vân Đồn, dựa vào sử cũ. [IS]",
+   "Trình tự hội quân có nhiều điểm chung. Không ghép mọi trận ở cửa biển với một lần chạm trán."
+  ],
+  [
+   "Tháng Chạp",
+   "Hội quân ở Vạn Kiếp",
+   "vênh",
+   "Trong đoạn tháng Chạp, bản đang dùng có mục ngày 30 nói đến Vạn Kiếp. [TT]",
+   "Nguyên sử ghi bố trí quân tại Vạn Kiếp trong tháng Chạp, không cho ngày 30 ở mục này. [Y209]",
+   "Vũ Hồng Liên đặt việc tập trung quân ở Vạn Kiếp vào tháng 1/1288. [IS]",
+   "Theo các cặp ngày–can chi [AN], tháng Chạp chỉ có 29 ngày trong cả bốn lịch phù hợp. Kiểm tra lịch Đại Việt và dị bản trước khi sửa ngày. Mốc tháng Chạp năm Đinh Hợi có thể đã sang 1288 theo lịch Julius."
+  ],
+  [
+   "Tháng Chạp – tháng Giêng",
+   "Đoàn lương bị đánh",
+   "vênh",
+   "Trần Khánh Dư đánh đoàn vận tải ở Vân Đồn. Đoạn này không ghi ngày riêng. [TT]",
+   "Quyển 209 nhắc lại tháng Chạp, Đồn Sơn, rồi Lục Thủy Dương, đổ gạo xuống biển và hướng về Quỳnh Châu. [Y209]",
+   "ISEAS dựng khả năng hai đợt vận tải. Khảo sát quốc tế ở Vân Đồn ghi nhận cảng cổ, chưa xác định được từng đoàn thuyền. [IS] [HT]",
+   "Lê Tắc kể hai lần tiếp tế gặp nạn và ghi đích chạy về là Khâm Châu. [AN] Có cơ sở tách các đợt vận tải. Chưa thể lấy một thất bại để giải thích mọi đoạn có tên Văn Hổ."
+  ],
+  [
+   "Đầu 1288",
+   "Vào kinh thành, tìm lương",
+   "khớp",
+   "Sử Việt ghi cuộc chiến tiếp tục tại Long Hưng và ngoài cửa Đại Bàng. [TT]",
+   "Vua Trần rời kinh thành, quân Nguyên đuổi rồi quay về. Có lệnh tìm lương và đón đoàn vận tải. [Y209]",
+   "Baldanza phân tích việc chiếm được kinh thành nhưng triều đình đã rời đi, nguồn tiếp tế hạn chế. [BA]",
+   "Chiếm một địa điểm và kiểm soát được triều đình là hai việc khác nhau. Cột quốc tế khái quát nhiều cuộc xâm lược, không khóa ngày của lần này."
+  ],
+  [
+   "Tháng Hai",
+   "Quyết định rút",
+   "khớp",
+   "Ngày 19 tháng hai, Ô Mã Nhi còn đánh trại An Hưng. [TT]",
+   "Mục Đinh Tỵ chép quyết định rút do tình trạng lương và quân. Mục Nhâm Ngọ mới đặt lệnh thủy binh đi trước. [Y15]",
+   "ISEAS cũng nhấn mạnh thiếu lương, khí hậu và mệt mỏi, nhưng đặt quyết định muộn hơn. [IS]",
+   "Một mệnh lệnh, việc triển khai và chuyến rút thực tế có thể khác ngày. Không mặc định mọi hoạt động kết thúc ngay khi hội nghị quyết định."
+  ],
+  [
+   "30/03",
+   "Lệnh cho thủy quân về trước",
+   "khớp",
+   "Bản phục dựng hiện đại tính chiến dịch từ lúc thủy quân rời Vạn Kiếp ngày 30/3. [LD]",
+   "Ngày Nhâm Ngọ, lệnh cho Ô Mã Nhi và Phàn Tiếp rút đường thủy, có lực lượng hộ tống. [Y15]",
+   "Nghiên cứu ISEAS tách phương án đi đường thủy và đường bộ. [IS]",
+   "Ngày ra lệnh phù hợp 30/3 Julius. Còn thiếu xác nhận độc lập về giờ thuyền thực sự rời bến."
+  ],
+  [
+   "04/04",
+   "Đội hộ tống gặp trở ngại",
+   "mở",
+   "Toàn thư không có mục riêng cho hoạt động này trong đoạn đang xét. [TT]",
+   "Hành trạng Phàn Tiếp kể cánh hộ tống gặp chướng ngại đường thủy và thay đường đi. [F9]",
+   "ISEAS gắn ngày 3 tháng ba với lúc Thoát Hoan bắt đầu rút. [IS]",
+   "Ngày 3 tháng ba Đinh Hợi trong [AN] gắn trực tiếp với đội kỵ binh hộ tống. Không tự gán cho lúc đại quân của Thoát Hoan rời đi."
+  ],
+  [
+   "08/04",
+   "Trúc Động và cánh quân bộ",
+   "khớp",
+   "Nghiên cứu Việt Nam phục dựng giao tranh ở Trúc Động, khu vực sông Giá. Vị trí chính xác cần kiểm thêm. [LD] [DT]",
+   "Hành trạng nhắc Trúc Động trước Bạch Đằng. Quyển 15 đặt việc Thoát Hoan đưa quân về dưới ngày Tân Mão. [F9] [Y15]",
+   "Không thấy bản chứng thứ ba độc lập khóa ngày Trúc Động trong nhóm nguồn đã đọc.",
+   "[AN] ghi mùng 7 Tân Mão cho Trúc Động. Hai cánh thủy và bộ hoạt động song song. Không xếp đại quân bộ đi qua các điểm của thủy quân."
+  ],
+  [
+   "09/04",
+   "Trận Bạch Đằng",
+   "khớp",
+   "Mùng 8 tháng ba, khiêu chiến, giả lui, triều xuống, quân Nguyên mắc kẹt và bị đánh bại. [TT] [VN]",
+   "Hành trạng ghi Nhâm Thìn tháng ba. Truyện Phàn Tiếp ghi bị chặn khi rút, triều xuống và thuyền mắc. [F9] [Y166]",
+   "Báo cáo INA tóm lược chiến thuật theo sử cũ, đồng thời công bố các cọc khảo sát trực tiếp. [INA]",
+   "Dùng mùng 7 Tân Mão [AN] và ngày Nhâm Thìn [F9], suy ra mùng 8 tháng ba. Mốc khớp ở cấp ngày. Chưa có cơ sở cho giờ bắt đầu và kết thúc chính xác đến phút."
+  ],
+  [
+   "09/04",
+   "Trận địa cọc",
+   "mở",
+   "Toàn thư cho biết cọc đã được bố trí từ trước. [TT]",
+   "Những đoạn đã xét kể nước rút và thuyền kẹt, chưa chỉ ra từng bãi cọc. [F9] [Y166]",
+   "Đội khảo cổ liên quốc gia ghi nhận 55 cọc và hai mảnh gỗ lớn ở khu khai quật Đồng Má Ngựa. [INA]",
+   "Có vật chứng cho việc bố trí cọc. Một trong ba khoảng hiệu chỉnh tại bảng 3 không bao gồm 1288. Không dùng niên đại mẫu gỗ như ngày đóng cọc hoặc ngày giao chiến."
+  ],
+  [
+   "09/04",
+   "Văn Hổ có tới trận?",
+   "vênh",
+   "Trong cùng đoạn có việc đón không gặp, rồi kể Văn Hổ tới và thuyền lương mắc cọc. [TT]",
+   "Quyển 209 tách đợt vận lương khỏi trận rút. Quyển 15 lại đặt chuyện đoàn vận tải dưới mục Tân Mão tháng ba. [Y209] [Y15]",
+   "ISEAS tách hai lượt tiếp tế. Cách dựng này không trực tiếp đưa Văn Hổ tới bãi cọc đúng ngày. [IS]",
+   "Khả năng 1 là đoạn sau hồi thuật một thất bại cũ. Khả năng 2 là nhiều đoàn khác nhau. Giữ mở chuyện Văn Hổ đích thân có mặt. Cần một tài liệu gắn cùng người, ngày và địa điểm."
+  ],
+  [
+   "09/04",
+   "Ai bị bắt?",
+   "vênh",
+   "Toàn thư ghi bắt Ô Mã Nhi và cả Áo Lỗ Xích. [TT]",
+   "Quyển 15 và 209 lại ghi giao Áo Lỗ Xích dẫn quân về phía bắc. Truyện riêng kể ông đánh thoát. [Y15] [Y209] [Y131]",
+   "ISEAS thuật lại việc bắt Ô Mã Nhi. Chưa tìm thấy xác nhận độc lập về Áo Lỗ Xích. [IS]",
+   "Nếu cùng người và cùng chức, giả thuyết Áo Lỗ Xích thoát phù hợp hơn với chuỗi hành động về sau. Muốn giữ cách đọc bị bắt cần giải thích việc được thả, trốn thoát hoặc nhầm người."
+  ],
+  [
+   "11–19/04",
+   "Đường bộ về biên giới",
+   "khớp",
+   "Toàn thư ghi Thoát Hoan và A Thai chạy về. Không gán ngày trận thủy chiến cho ngày khởi hành của cả đạo bộ. [TT]",
+   "Các mục Giáp Ngọ và Nhâm Dần lần lượt nhắc Nội Bàng và Tư Minh. [Y15]",
+   "Rashid al-Din qua hai bản trích kể bất ngờ bị phục kích và Thoát Hoan thoát. Đoạn này không nêu rõ năm. [BA] [IS]",
+   "Nếu cùng đoàn chỉ huy, hai đầu cho một khoảng chuyển địa điểm. Chưa biết lộ trình từng ngày. Lời kể Ba Tư chỉ bổ trợ ở mức bối cảnh, chưa phân biệt chắc 1285 với 1288."
+  ],
+  [
+   "18 và 28/04",
+   "Triều Trần trở về",
+   "mở",
+   "Hai vua về Long Hưng, ngày 17 tháng ba dâng tù binh ở Chiêu Lăng, ngày 27 về kinh. [TT]",
+   "Không thấy ngày tương ứng cho hai nghi lễ trong các đoạn Nguyên sử đã dùng.",
+   "Chưa thấy ghi nhận độc lập trong nhóm đối chiếu.",
+   "Hai mốc chỉ trở lại khi mở sử Việt. Trong lúc có lễ dâng tù binh, đường bộ phía Nguyên vẫn có thể đang rút. Không cần đợi một bên kết thúc mới xếp được bên kia."
+  ],
+  [
+   "1289",
+   "Số phận tù binh",
+   "vênh",
+   "Toàn thư ghi tháng hai đưa Ô Mã Nhi về và chủ ý làm đắm thuyền. [TT]",
+   "Tân Nguyên sử dẫn lời biểu nói thuyền lật và Phàn Tiếp chết bệnh, sau đó người biên soạn phản bác. Hành trạng kể Phàn Tiếp sống tới năm sau rồi chết do chất độc. [X251] [F9]",
+   "Chưa có hồ sơ độc lập trong các nguồn đã đọc xác nhận nguyên nhân tử vong.",
+   "Phân biệt sự kiện tử vong với chủ ý gây chết. Không đặt ngày mất của Phàn Tiếp ngay trong trận chỉ vì truyện kể liền mạch."
+  ]
+ ]
+}</script>
+<section id="method" class="sheet"><h2>Cách kiểm tra ngày</h2>
+<div class="columns"><div><p><b>Giấu mùng 8 tháng ba.</b> Neo thử 60 giá trị can chi đầu kỳ và 64 cách chọn tháng 29 hoặc 30 ngày, từ tháng 10 Đinh Hợi đến tháng ba Mậu Tý. Giả định sáu tháng liền nhau, không xen tháng nhuận.</p>
+<p>Trong 3.840 lịch giả định, 4 lịch khớp 11 cặp ngày–can chi ở quyển 4 của Lê Tắc. Cả bốn đều đặt ngày Nhâm Thìn tháng ba vào mùng 8. Cách kiểm nhanh là đếm một ngày từ mùng 7 Tân Mão.</p></div>
+<div><p><b>Giảm dữ kiện.</b> Bỏ riêng từng cặp vẫn được mùng 8. Bỏ cả hai cặp tháng ba, số ngày âm có thể là mùng 7, 8 hoặc 9. Ngày Nhâm Thìn vẫn là 9/4 Julius nếu giữ mốc đầu năm và chu kỳ ngày. Đổi sang bản Tứ khố thì phải duyệt lại ít nhất ba cặp.</p>
+<p>Trục đang dùng lịch Julius. Ngày 9/4 tương ứng 16/4 theo lịch Gregorius kéo ngược trong phiếu JSON. Khoảng 30 ngày có 8 ngày có mốc ở một trong hai tuyến. Một ngày trống vẫn có thể có hoạt động.</p></div></div>
+<details><summary>Đối chiếu ba mẫu gỗ ở Đồng Má Ngựa</summary>
+<p>Khoảng hiệu chỉnh 95,4% được in cho mẫu 09.DMN-05 là 1280–1400, mẫu 09.DMN-06 là 1300–1420, mẫu 09.DMN-07 là 1270–1400. Năm 1288 nằm trong hai khoảng. Các mẫu cùng một báo cáo, không phải ba phép xác nhận độc lập cho ngày trận đánh. <a href="#ref-INA">Xem bảng 3</a>.</p></details>
+</section>
+<section id="sources"><h2>Nguồn và giới hạn</h2>
+<p class="hint">Các quyển Nguyên sử thuộc cùng bộ sách. Bài ISEAS sử dụng lại sử liệu. Sử Ba Tư được đọc qua trích dẫn hiện đại. Nhóm khảo cổ quốc tế làm việc cùng các nhà nghiên cứu Việt Nam. Những nguồn này không có trọng số bằng nhau.</p>
+<div id="bibliography"></div></section><a href="#top">↑ Trở về đầu hồ sơ</a>
+</main>
+<script>
+"use strict";
+const {refs,items}=JSON.parse(document.getElementById("data").textContent);
+const notes={
+0:"Lệnh thủy quân rút trước. Thời điểm nhận và thi hành lệnh chưa biết. [Y15]",
+5:"Đội kỵ binh hộ tống gặp trở ngại. Không chắc đại quân đã khởi hành cùng ngày. [AN] [F9]",
+9:"Thủy quân giao chiến ở Trúc Động. Trong một mục khác, Thoát Hoan đưa cánh quân bộ về. [AN] [Y15]",
+10:"Đến Bạch Đằng, bị chặn đánh. Triều hạ nhanh, thuyền kẹt. Phàn Tiếp bị thương và bị bắt. Việc gom các diễn biến vào cùng ngày là giả định theo lời kể. [F9] [Y166]",
+12:"Thoát Hoan gặp quân chặn đường ở Nội Bàng. [Y15]",
+20:"Mục về Tư Minh và lệnh cho Áo Lỗ Xích đưa quân về bắc. [Y15]"};
+const more={10:"Sử Việt bổ sung cọc, giả lui và việc bắt Ô Mã Nhi. Cần kiểm lại chi tiết về Áo Lỗ Xích và Trương Văn Hổ. [TT]",19:"Lễ dâng tù binh tại Chiêu Lăng. [TT]",29:"Hai vua Trần về kinh. [TT]"};
+const labels={"tất cả":"Tất cả","vênh":"Cần đối chiếu","khớp":"Cùng diễn biến","mở":"Để mở"};
+const $=s=>document.getElementById(s);
+function el(parent,tag,value,cls){
+ const n=document.createElement(tag);if(value)n.textContent=value;if(cls)n.className=cls;parent.append(n);return n;
+}
+function cite(parent,s){
+ for(const part of s.split(/(\[[A-Z0-9]+\])/)){
+ const key=part.slice(1,-1);
+ if(part.startsWith("[")&&Object.hasOwn(refs,key)){
+ const a=el(parent,"a",part);a.href="#ref-"+key;a.title=refs[key][0];
+ }else parent.append(part);
+ }}
+let masked=false,chosen=10;
+const when=i=>i<2?(30+i)+"/03":String(i-1).padStart(2,"0")+"/04";
+function day(i){
+ chosen=i;const output=$("reading");output.replaceChildren();
+ Array.from($("strip").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ el(output,"b",when(i)+" · "+(masked?"Khi che nguồn":"Khi mở nguồn"));
+ if(notes[i])cite(el(output,"p"),notes[i]);
+ if(!masked&&more[i])cite(el(output,"p"),more[i]);
+ if(!notes[i]&&(masked||!more[i]))el(output,"p","Chưa có mốc xác định đến ngày trong các trích đoạn đang dùng. Không suy ra rằng ngày này không có hoạt động.");
+}
+function toggle(on){
+ masked=on;$("strip").replaceChildren();
+ $("mask").setAttribute("aria-pressed",String(on));$("restore").setAttribute("aria-pressed",String(!on));
+ let count=0;
+ for(let i=0;i<30;i++){
+ const style=notes[i]?"known":!masked&&more[i]?"viet":"";
+ if(style)count++;
+ const b=el($("strip"),"button",when(i).slice(0,2),style);
+ b.title=when(i)+(style?" · có mốc":" · chưa có mốc");b.setAttribute("aria-label",b.title);b.onclick=()=>day(i);
+ }
+ $("coverage").textContent=count+" ngày có mốc trên 30 ngày";day(chosen);
+}
+function render(key){
+ const t=$("table");t.replaceChildren();
+ Array.from($("filters").children).forEach(b=>b.setAttribute("aria-pressed",String(b.value===key)));
+ for(const [date,event,kind,v,c,w,analysis] of items){
+ if(key!=="tất cả"&&kind!==key)continue;
+ const entry=el(t,"article","","entry"),left=el(entry,"div","","label");
+ el(left,"span",date,"date");el(left,"b",event);
+ el(left,"span",labels[kind],"tag "+(kind==="vênh"?"warn":kind==="khớp"?"yes":""));
+ [v,c,w].forEach((s,i)=>{const n=el(entry,"div","","cell");el(n,"strong",["Việt Nam","Trung Quốc","Ngoài hai nước"][i]);cite(n,s)});
+ const note=el(entry,"div","","conclusion"+(kind==="vênh"?" alert":""));el(note,"b","Nhận định");cite(note,analysis);
+ }}
+for(const [id,[title,description,url]] of Object.entries(refs)){
+ const ref=el($("bibliography"),"div");ref.id="ref-"+id;
+ const a=el(ref,"a",id+" · "+title);a.href=url;a.target="_blank";a.rel="noreferrer noopener";
+ el(ref,"small",description);
+}
+for(const [id,label] of Object.entries(labels)){
+ const b=el($("filters"),"button",label+" ("+items.filter(x=>id==="tất cả"||x[2]===id).length+")");
+ b.value=id;b.onclick=()=>render(id);
+}
+$("mask").onclick=()=>toggle(true);$("restore").onclick=()=>toggle(false);toggle(false);render("tất cả");
+</script>
+</html>

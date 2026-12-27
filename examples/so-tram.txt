@@ -1,0 +1,5 @@
+08:00 · xe X7 ra cổng A
+09:00 · xe X7 vào cổng B
+08:15–08:50 · xe cùng loại ở sân C, biển số bị che
+08:10–08:55 · lượt cân D, thiếu mã xe
+08:30 · có biên nhận tại bãi E, chưa biết sai số vị trí

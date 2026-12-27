@@ -1,0 +1,50 @@
+1. RÚT NGUỒN Ở CA BẠCH ĐẰNG · bỏ mục trên phiếu so với dựng lại từ đầu
+  Bỏ AN4 · còn 29 mốc · khi dựng lại, 24 mốc có khoảng khác (Y1, Y3, B0, B1, B2, B3, Y4, Y5, Y6, Y7, F1, F2, F3, T1, T10, T11, T12, T2, T3, T4, T5, T6, T7, T8)
+  Bỏ F9 · còn 30 mốc · khi dựng lại, 0 mốc có khoảng khác
+  Bỏ TT5 · còn 21 mốc · khi dựng lại, 0 mốc có khoảng khác
+  Bỏ Y15 · còn 22 mốc · khi dựng lại, 0 mốc có khoảng khác
+
+2. MỘT NHÓM NGUỒN LỆCH ĐỒNG HỒ · mọi phương án vốn đang khớp
+  Bạch Đằng 1288 · 224 lượt · thấy mâu thuẫn 67 · nhóm lệch có trong danh sách nghi 67/67 · chỉ ra đúng một nhóm 27/67 (chỉ dựa vào vòng mâu thuẫn 0/67)
+  Điện Biên Phủ 1954 · 168 lượt · thấy mâu thuẫn 20 · nhóm lệch có trong danh sách nghi 20/20 · chỉ ra đúng một nhóm 0/20 (chỉ dựa vào vòng mâu thuẫn 0/20)
+  Thiên An Môn 1989 · 210 lượt · thấy mâu thuẫn 6 · nhóm lệch có trong danh sách nghi 6/6 · chỉ ra đúng một nhóm 0/6 (chỉ dựa vào vòng mâu thuẫn 0/6)
+  Năm của quyển 5 chia cho nhân chứng giả định, 200 lượt mỗi dòng
+  Lệch cả nhân chứng · 2 nhân chứng · đủ 68 năm, biết khoảng cách · nhiều nghi phạm 200
+  Lệch cả nhân chứng · 3 nhân chứng · đủ 68 năm, biết khoảng cách · đúng người, đúng mức 200
+  Lệch cả nhân chứng · 5 nhân chứng · đủ 68 năm, biết khoảng cách · đúng người, đúng mức 200
+  Lệch cả nhân chứng · 2 nhân chứng · 20 năm, biết khoảng cách, mốc ±1 năm · nhiều nghi phạm 111 · không thấy 89
+  Lệch cả nhân chứng · 3 nhân chứng · 20 năm, biết khoảng cách, mốc ±1 năm · đúng người, mức còn rộng 114 · không thấy 86
+  Lệch cả nhân chứng · 5 nhân chứng · 20 năm, biết khoảng cách, mốc ±1 năm · đúng người, mức còn rộng 114 · không thấy 86
+  Lệch cả nhân chứng · 2 nhân chứng · 20 năm, chỉ biết trước sau, mốc ±1 năm · nhiều nghi phạm 110 · không thấy 90
+  Lệch cả nhân chứng · 3 nhân chứng · 20 năm, chỉ biết trước sau, mốc ±1 năm · đúng người, mức còn rộng 110 · không thấy 86 · nhiều nghi phạm 4
+  Lệch cả nhân chứng · 5 nhân chứng · 20 năm, chỉ biết trước sau, mốc ±1 năm · đúng người, mức còn rộng 107 · không thấy 89 · nhiều nghi phạm 4
+  Lệch một mốc · 2 nhân chứng · đủ 68 năm, biết khoảng cách · không đồng hồ nào gỡ được 200
+  Lệch một mốc · 3 nhân chứng · đủ 68 năm, biết khoảng cách · không đồng hồ nào gỡ được 200
+  Lệch một mốc · 5 nhân chứng · đủ 68 năm, biết khoảng cách · không đồng hồ nào gỡ được 200
+  Lệch một mốc · 2 nhân chứng · 20 năm, biết khoảng cách, mốc ±1 năm · không đồng hồ nào gỡ được 111 · không thấy 89
+  Lệch một mốc · 3 nhân chứng · 20 năm, biết khoảng cách, mốc ±1 năm · không đồng hồ nào gỡ được 114 · không thấy 86
+  Lệch một mốc · 5 nhân chứng · 20 năm, biết khoảng cách, mốc ±1 năm · không đồng hồ nào gỡ được 114 · không thấy 86
+  Lệch một mốc · 2 nhân chứng · 20 năm, chỉ biết trước sau, mốc ±1 năm · không thấy 109 · không đồng hồ nào gỡ được 89 · nhiều nghi phạm 2
+  Lệch một mốc · 3 nhân chứng · 20 năm, chỉ biết trước sau, mốc ±1 năm · không thấy 106 · không đồng hồ nào gỡ được 88 · nhiều nghi phạm 5 · đúng người, mức còn rộng 1
+  Lệch một mốc · 5 nhân chứng · 20 năm, chỉ biết trước sau, mốc ±1 năm · không thấy 107 · không đồng hồ nào gỡ được 76 · đúng người, mức còn rộng 8 · nhiều nghi phạm 7 · chỉ sai người 2
+
+3. CẢ CHUỖI 1288 CÙNG LỆCH · số mức dịch trong ±100 năm vẫn không bị phát hiện
+  Chỉ quan hệ trước sau và khoảng cách · 73050 · gần nhất 1 ngày
+  Thêm can chi ngày · 1216 · gần nhất 60 ngày
+  Thêm mùng 1 rơi vào sóc, lệch tối đa 1 ngày · 120 · gần nhất 60 ngày
+  Thêm Cốc vũ nằm trong tháng ba · 10 · gần nhất 3660 ngày
+  Thêm can chi năm Mậu Tý · 0
+
+4. NGUỒN CHUNG GỐC · giấu ô family
+  Bạch Đằng 1288 · tìm lại 3/3 cặp · nêu nhầm 0/33 cặp
+  Điện Biên Phủ 1954 · tìm lại 0/0 cặp · nêu nhầm 0/3 cặp
+  Thiên An Môn 1989 · tìm lại 1/1 cặp · nêu nhầm 0/14 cặp
+  Thêm một bài đăng lại cho từng nhóm nguồn
+  chép nguyên câu · lượt 12 · tính thêm một nhóm 12 · được nêu nghi vấn 10 · làm đổi khoảng giờ 0
+  kể lại và nêu tên nguồn · lượt 12 · tính thêm một nhóm 12 · được nêu nghi vấn 6 · làm đổi khoảng giờ 0
+  kể lại, không nêu nguồn · lượt 12 · tính thêm một nhóm 12 · được nêu nghi vấn 3 · làm đổi khoảng giờ 0
+
+5. MẶT TRỜI LÀM MỐC NGOÀI Ở CA 1989 · phương án B, gán hai giờ rời quảng trường làm một
+  Chỉ có các lời kể · đồng hồ của Phương Chính cộng từ +30 đến +90 phút thì khớp
+  Thêm điều kiện chưa có Mặt Trời (05:46, UTC+9) · không lượng lệch chung nào của Phương Chính làm khớp
+

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "title": "Lớp đất A · tình huống khảo cổ giả lập",
+  "question": "Nếu đồng tiền nằm nguyên vị và lớp A được phủ kín khi dựng nền B, lớp A có thể hình thành trong khoảng nào?",
+  "hypothesis": "Tiền thuộc lần lắng đọng này. Nền B phủ kín lớp A. Hai sự kiện khác nhau vẫn có thể xảy ra cùng năm.",
+  "limits": "Nếu có hố đào muộn xuyên xuống, hãy bỏ L1. Nếu nền B bị xáo trộn, bỏ L2. Quan sát khoảng năm thay đổi.",
+  "notes": "Dữ liệu minh họa do dự án tạo, không mô tả địa điểm hay phát hiện có thật. Cả ba mốc được ghi riêng.",
+  "records": [
+    {"id":"M1","kind":"Hiện vật","title":"Đúc đồng tiền","low":"-65","high":"-65","source":"Phiếu mẫu","locator":"Đồng 01","quote":"Năm đúc giả định là 65 TCN.","context":"Ghi năm chế tác, không gán năm chôn lấp."},
+    {"id":"M2","kind":"Lớp đất","title":"Hình thành lớp A","source":"Nhật ký mẫu","locator":"Hố H1 · A","quote":"Có đồng 01 trong lớp A.","context":"Đơn vị địa tầng A, chưa xác định năm."},
+    {"id":"M3","kind":"Di tích","title":"Dựng nền B","low":"-30","high":"-30","source":"Phiếu mẫu","locator":"Nền B","quote":"Năm dựng giả định là 30 TCN."}
+  ],
+  "links": [
+    {"id":"L1","from":"M1","to":"M2","kind":"not_after","source":"Nhật ký mẫu","locator":"Hố H1 · A","quote":"Có đồng 01 trong lớp A.","note":"Giả thiết đồng tiền không xâm nhập muộn."},
+    {"id":"L2","from":"M2","to":"M3","kind":"not_after","source":"Nhật ký mẫu","locator":"Mặt cắt 01","quote":"Nền B phủ kín lớp A.","note":"Giả thiết tiếp xúc nguyên vẹn."},
+    {"id":"L3","from":"M3","to":"M2","kind":"above","source":"Nhật ký mẫu","locator":"Mặt cắt 01","quote":"Nền B phủ kín lớp A.","note":"Chỉ ghi quan sát vị trí. Ràng buộc năm nằm ở L2."}
+  ]
+}
