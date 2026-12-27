@@ -6,7 +6,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from . import axis, captures, logic
+from . import axis, captures, counts, logic
 from .canchi import CAN, CHI, can_chi, is_valid_can_chi
 
 RELATIONS = {
@@ -15,10 +15,10 @@ RELATIONS = {
     "copy": "chép từ", "above": "nằm trên",
     "range": "cách trong một khoảng",
 }
-TOP = {"version", "title", "question", "hypothesis", "limits", "notes", "records", "links", "unit", "start", "end", "target", "speed", "focus"}
+TOP = {"version", "title", "question", "hypothesis", "limits", "notes", "records", "links", "unit", "start", "end", "target", "speed", "focus", "counts"}
 COMMON = {"id", "kind", "source", "locator", "quote", "note", "verification", "scenario", "basis"}
 RECORD = COMMON | {"title", "place", "person", "context", "method", "family", "low", "high", "cycle", "track", "stage", "format",
-                   "routeRole", "lat", "lon", "radius", "stay", "photoOffset"}
+                   "routeRole", "lat", "lon", "radius", "stay", "photoOffset", "timeOf"}
 LINK = COMMON | {"from", "to", "gap", "minimum", "maximum"}
 
 
@@ -51,7 +51,7 @@ def _fields(data, allowed, where, unit):
         raise ValueError(f"{where} sai định dạng hoặc có trường lạ")
     out = {}
     for k, v in data.items():
-        if k in ("version", "records", "links"):
+        if k in ("version", "records", "links", "counts"):
             continue
         if k in ("low", "high", "start", "end"):
             out[k] = axis.moment(v, unit, f"{where}.{k}")
@@ -94,16 +94,24 @@ def parse(data):
                 raise ValueError(f"{code} cần phiếu theo phút để đọc giờ ảnh hoặc video")
             if row.get("routeRole") not in (None, "", "depart", "arrive", "via"):
                 raise ValueError(f"{code} có vai trò di chuyển lạ")
+            if row.get("timeOf") not in (None, "", "event", "report"):
+                raise ValueError(f"{code} cần timeOf là event hoặc report")
             target[code] = row
             cycle = row.get("cycle")
             if cycle and not (re.fullmatch(f"[{CAN}][{CHI}]", cycle) and is_valid_can_chi(cycle)):
                 raise ValueError(f"{code} cần một cặp can chi chữ Hán hợp lệ")
+    header["counts"] = counts.parse(data.get("counts", []), unit, used)
     return header, rows, links
 
 
-def analyze(rows, links, *, extra=()):
+def span(row):
+    """Giờ báo tin chỉ cho biết sự việc không muộn hơn lúc ấy. Đừng coi đó là giờ xảy ra."""
+    return (None if row.get("timeOf") == "report" else row.get("low"), row.get("high"))
+
+
+def analyze(rows, links, *, extra=(), clocks=None):
     warnings, relations = [], []
-    bounds = {code: (row.get("low"), row.get("high")) for code, row in rows.items()}
+    bounds = {code: span(row) for code, row in rows.items()}
     for label, row in links.items():
         a, b, kind = (row.get(k) for k in ("from", "to", "kind"))
         if kind and kind not in RELATIONS:
@@ -122,7 +130,7 @@ def analyze(rows, links, *, extra=()):
         elif kind in ("same", "gap", "before", "not_after"):
             gap = {"same": 0, "before": None, "not_after": "not_after", "gap": row.get("gap")}[kind]
             relations.append((label, a, b, gap))
-    return logic.solve(bounds, [*relations, *extra]), warnings
+    return logic.solve(bounds, [*relations, *extra], clocks=clocks), warnings
 
 
 def _year(y):

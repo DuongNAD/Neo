@@ -6,7 +6,7 @@
   "focus": "F1",
   "start": "1989-06-03 20:00",
   "end": "1989-06-04 07:00",
-  "notes": "Phiếu thử, giờ địa phương theo từng nguồn. F1, C1, F2 và L1 dùng giả định ±15 phút quanh giờ tròn được kể gần đúng. C0 là giờ thông báo ghi trong báo cáo. Các mốc còn lại làm tròn ra ngoài theo ngày hoặc chỉ chặn một phía trong ngày. Khoảng trên phiếu là đầu vào thử, không phải biên sai số đã đo. Xem docs/thien-an-mon-1989.md.",
+  "notes": "Phiếu thử, giờ địa phương theo từng nguồn. F1, C1, F2 và L1 dùng giả định ±15 phút quanh giờ tròn được kể gần đúng. C0 là giờ thông báo ghi trong báo cáo. Các mốc còn lại làm tròn ra ngoài theo ngày hoặc chỉ chặn một phía trong ngày. Khoảng trên phiếu là đầu vào thử, không phải biên sai số đã đo. Hè 1989 Trung Quốc dùng giờ mùa hè, UTC+9. Các nguồn không nói giờ của họ theo hệ nào. Xem docs/thien-an-mon-1989.md.",
   "records": [
     {
       "id": "M1",
@@ -277,6 +277,72 @@
       "kind": "same",
       "scenario": "X · Đối chứng sai ngày, ghép vụ ở Liubukou với ảnh AP",
       "basis": "F3 P1"
+    }
+  ],
+  "counts": [
+    {
+      "id": "N1",
+      "title": "Người ngoài quân đội chết theo báo cáo của thị trưởng",
+      "source": "Trần Hy Đồng · 30/6/1989",
+      "family": "Báo cáo Trần Hy Đồng",
+      "locator": "Đoạn thiệt hại, trước phần giải tỏa quảng trường",
+      "method": "https://zh.wikisource.org/zh-hans/关于制止动乱和平息反革命暴乱的情况报告",
+      "verification": "Đã dò lại nguyên văn trên Wikisource ngày 27/12/2026.",
+      "quote": "200余人死亡",
+      "who": "người ngoài quân đội",
+      "place": "Bắc Kinh",
+      "start": "1989-06-03 00:00",
+      "end": "1989-06-30 23:59",
+      "atLeast": 200,
+      "note": "Nguồn ghi 'trong bạo loạn', không nêu ngày bắt đầu và kết thúc. Cận muộn trên phiếu là ngày đọc báo cáo."
+    },
+    {
+      "id": "N2",
+      "title": "Sinh viên đại học chết theo báo cáo của thị trưởng",
+      "source": "Trần Hy Đồng · 30/6/1989",
+      "family": "Báo cáo Trần Hy Đồng",
+      "locator": "Đoạn thiệt hại, trước phần giải tỏa quảng trường",
+      "method": "https://zh.wikisource.org/zh-hans/关于制止动乱和平息反革命暴乱的情况报告",
+      "verification": "Đã dò lại nguyên văn trên Wikisource ngày 27/12/2026.",
+      "quote": "包括36名大学生",
+      "who": "sinh viên đại học",
+      "place": "Bắc Kinh",
+      "start": "1989-06-03 00:00",
+      "end": "1989-06-30 23:59",
+      "atLeast": 36,
+      "atMost": 36,
+      "within": "N1"
+    },
+    {
+      "id": "N3",
+      "title": "Dân thường bị giết theo ước tính của Amnesty",
+      "source": "Amnesty 1989",
+      "family": "Amnesty 1989",
+      "locator": "Phần mở đầu",
+      "method": "https://www.amnesty.org/en/wp-content/uploads/2024/08/ASA170601989ENGLISH.pdf",
+      "quote": "at least 1,000",
+      "verification": "Theo lượt đọc trước. Ngày 27/12/2026 trang không mở được nên chưa dò lại nguyên văn.",
+      "who": "dân thường",
+      "place": "Bắc Kinh",
+      "start": "1989-06-03 00:00",
+      "end": "1989-06-09 23:59",
+      "atLeast": 1000,
+      "note": "Ước tính của tổ chức. Chính báo cáo nêu khó khăn khi xác định tổng số."
+    },
+    {
+      "id": "N4",
+      "title": "Người chết trong lực lượng thi hành nhiệm vụ theo báo cáo của thị trưởng",
+      "source": "Trần Hy Đồng · 30/6/1989",
+      "family": "Báo cáo Trần Hy Đồng",
+      "locator": "Đoạn thiệt hại, trước phần giải tỏa quảng trường",
+      "method": "https://zh.wikisource.org/zh-hans/关于制止动乱和平息反革命暴乱的情况报告",
+      "verification": "Đã dò lại nguyên văn trên Wikisource ngày 27/12/2026.",
+      "quote": "死亡数十人",
+      "who": "bộ đội, cảnh sát vũ trang và công an",
+      "place": "Bắc Kinh",
+      "start": "1989-06-03 00:00",
+      "end": "1989-06-30 23:59",
+      "note": "Nguồn chỉ ghi 'vài chục', phiếu không tự quy ra số."
     }
   ]
 }

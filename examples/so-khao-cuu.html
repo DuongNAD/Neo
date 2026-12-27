@@ -361,20 +361,21 @@ const cycleOf=y=>stems[(y+6)%10]+branches[(y+8)%12];
 const cycles=new Set(Array.from({length:60},(_,i)=>cycleOf(i+1)));
 const sets=["records","links"], topKeys=["title","question","hypothesis","limits","notes"];
 const commonKeys=["id","kind","source","locator","quote","note","verification","scenario","basis"];
-const keys={records:[...commonKeys,"title","place","person","context","method","family","low","high","cycle","track","stage","format","routeRole","lat","lon","radius","stay","photoOffset"],links:[...commonKeys,"from","to","gap","minimum","maximum"]};
+const keys={records:[...commonKeys,"title","place","person","context","method","family","low","high","cycle","track","stage","format","routeRole","lat","lon","radius","stay","photoOffset","timeOf"],links:[...commonKeys,"from","to","gap","minimum","maximum"]};
 const routeRoles={depart:"Mốc đi",arrive:"Mốc đến",via:"Điểm ghé cần thử"};
 const empty=()=>({version:1,records:[],links:[]});
 const clean=v=>String(v??"").trim();
 const yr=n=>n<0?(-n)+" TCN":String(n);
 const titleOf=m=>m.id+" · "+(clean(m.title)||"Chưa đặt tên");
 function validate(data){
-  if(data?.version!==1||Object.keys(data).some(k=>!["version","unit","start","end","target","speed","focus",...topKeys,...sets].includes(k))) throw Error("Chọn phiếu JSON của Neo phiên bản 1.");
+  if(data?.version!==1||Object.keys(data).some(k=>!["version","unit","start","end","target","speed","focus","counts",...topKeys,...sets].includes(k))) throw Error("Chọn phiếu JSON của Neo phiên bản 1.");
   if(data.focus!=null&&typeof data.focus!=="string")throw Error("Mã mốc cần dựng phải là văn bản.");
   if(data.speed!=null&&typeof data.speed!=="string"&&!Number.isFinite(data.speed))throw Error("Tốc độ sai kiểu.");
   if(data.target!=null&&typeof data.target!=="string")throw Error("Mã lượt cần là văn bản.");
   if(!Object.hasOwn(units,unitOf(data)))throw Error("Đơn vị thời gian chưa hỗ trợ.");
   for(const k of ["start","end"])if(data[k]!=null&&typeof data[k]!=="string"&&!Number.isInteger(data[k]))throw Error("Phạm vi xem sai kiểu.");
   for(const k of topKeys) if(data[k]!=null&&typeof data[k]!=="string") throw Error("Mục không đúng định dạng: "+k);
+  if(data.counts!=null&&(!Array.isArray(data.counts)||data.counts.length>200||data.counts.some(c=>typeof c?.id!=="string")))throw Error("Danh sách số liệu không hợp lệ.");
   const used=new Set();
   for(const key of sets){
     if(!(key in data)) data[key]=[];
@@ -385,6 +386,7 @@ function validate(data){
       if(row.format&&!["log","media"].includes(row.format))throw Error("Định dạng nguồn lạ ở "+row.id);
       if(row.format==="media"&&unitOf(data)!=="minute")throw Error("Mốc ảnh hoặc video cần phiếu theo phút.");
       if(row.routeRole&&!Object.hasOwn(routeRoles,row.routeRole))throw Error("Vai trò di chuyển lạ ở "+row.id);
+      if(row.timeOf&&!["event","report"].includes(row.timeOf))throw Error("Loại giờ lạ ở "+row.id);
       for(const [k,v] of Object.entries(row)){
         if(key==="records"&&["lat","lon","radius","stay"].includes(k)&&Number.isFinite(v))continue;
         if(!keys[key].includes(k)||(v!=null&&typeof v!=="string"&&!(["low","high","gap","minimum","maximum"].includes(k)&&Number.isInteger(v))))throw Error("Trường lạ hoặc sai định dạng ở "+row.id);
@@ -427,7 +429,8 @@ function inspect(data,extra=[]){
     const lo=point(r.low,unit),hi=point(r.high,unit);
     adj.set(r.id,[]);
     if(Number.isNaN(lo)||Number.isNaN(hi)){notices.push(r.id+" · Kiểm tra mốc. "+formatOf(unit));invalid.add(r.id)}
-    if(lo!=null)arcs.push([r.id,"",-ordinal(lo),r.id]);
+    // Giờ báo tin chỉ chặn trên, không phải giờ xảy ra.
+    if(lo!=null&&r.timeOf!=="report")arcs.push([r.id,"",-ordinal(lo),r.id]);
     if(hi!=null)arcs.push(["",r.id,ordinal(hi),r.id]);
   }
   for(const l of data.links){
@@ -936,6 +939,7 @@ function recordFields(grid,r){
   el(grid,"div","Nếu biết chính xác, ghi cùng mốc ở cả hai ô. Bỏ trống phía chưa biết."+(u==="year"?" Dùng -200 cho năm 200 TCN. Không dùng năm 0.":""),"wide hint");
   field(grid,r,"low","Sớm nhất khi nào?",formatOf(u));
   field(grid,r,"high","Muộn nhất khi nào?",formatOf(u));
+  field(grid,r,"timeOf","Đây là giờ của việc gì?","Giờ sự việc xảy ra",{options:{report:"Giờ báo tin, gửi điện hoặc đăng bài"},wide:true,help:"Chọn giờ báo tin thì Neo chỉ hiểu là sự việc không muộn hơn mốc này."});
   if(u==="year")field(grid,r,"cycle","Nguồn ghi can chi năm nào?","Hai chữ Hán, ví dụ 戊辰");
   field(grid,r,"method","Thời điểm được xác định thế nào?","Đồng hồ, niên hiệu, báo cáo phân tích…");
   if(u==="year")el(grid,"div","Với C14, ghi kết quả gốc, mã mẫu, đơn vị và các khoảng xác suất ở phần quan sát. Hai ô năm chỉ dùng cho giới hạn năm lịch bạn chủ động chọn để thử.","wide hint");

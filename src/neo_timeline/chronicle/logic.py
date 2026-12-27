@@ -1,7 +1,7 @@
 """Ràng buộc trên trục thời gian rời rạc. Mỗi cạnh giữ mã dữ kiện đã tạo ra nó."""
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import inf
 from typing import Literal
 
@@ -44,6 +44,8 @@ class Conflict:
 class Analysis:
     windows: dict[str, Window]
     conflicts: list[Conflict]
+    # Lượng cộng vào giờ ghi của một đồng hồ để ra giờ thật. None là không có cận.
+    offsets: dict[str, tuple[int | None, int | None]] = field(default_factory=dict)
 
 
 def _relax(nodes, edges, *, all_origins=False):
@@ -86,17 +88,31 @@ def _refs(pred, node):
 def solve(
     bounds: dict[str, tuple[int | None, int | None]],
     relations: list[tuple[str, str, str, int | tuple[int, int | None] | Literal["not_after"] | None]],
+    *,
+    clocks: dict[str, str] | None = None,
 ) -> Analysis:
-    """k có thể là None (A < B), not_after (A ≤ B), số nguyên hoặc hai cận của B − A."""
+    """k có thể là None (A < B), not_after (A ≤ B), số nguyên hoặc hai cận của B − A.
+
+    clocks cho biết mốc nào đọc trên đồng hồ chưa rõ lệch. Mỗi đồng hồ là một gốc
+    thời gian riêng, nên cả nhóm lệch cùng một lượng và vẫn chỉ cần tìm đường ngắn nhất.
+    """
     adjacent = {key: set() for key in bounds}
+    origins = {}
+    for key, name in (clocks or {}).items():
+        if key not in bounds:
+            raise ValueError(f"đồng hồ {name} trỏ tới mốc chưa có")
+        node = origins[key] = "\0" + name  # không trùng mã mốc nào
+        adjacent.setdefault(node, set()).add(key)
+        adjacent[key].add(node)
     edges = defaultdict(list)
     for key, (low, high) in bounds.items():
         if not key:
             raise ValueError("thiếu mã mốc")
+        origin = origins.get(key, "")
         if low is not None:
-            edges[key].append(Edge(key, "", -ordinal(low), key))
+            edges[key].append(Edge(key, origin, -ordinal(low), key))
         if high is not None:
-            edges[key].append(Edge("", key, ordinal(high), key))
+            edges[key].append(Edge(origin, key, ordinal(high), key))
     for label, a, b, gap in relations:
         if a not in bounds or b not in bounds:
             raise ValueError(f"{label} trỏ tới mốc chưa có")
@@ -133,12 +149,15 @@ def solve(
         arcs = [e for key in group for e in edges[key]]
         _, _, cycle = _relax(nodes, arcs, all_origins=True)
         if cycle:
-            result.conflicts.append(Conflict(tuple(group), cycle))
+            result.conflicts.append(Conflict(tuple(k for k in group if k in bounds), cycle))
             continue
         upper, up, _ = _relax(nodes, arcs)
         reverse = [Edge(e.dst, e.src, e.limit, e.via) for e in arcs]
         lower, down, _ = _relax(nodes, reverse)
         for key in group:
+            if key not in bounds:
+                result.offsets[key[1:]] = (-lower[key] if lower[key] != inf else None, upper[key] if upper[key] != inf else None)
+                continue
             result.windows[key] = Window(
                 civil(-lower[key]) if lower[key] != inf else None,
                 civil(upper[key]) if upper[key] != inf else None,

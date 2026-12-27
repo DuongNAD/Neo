@@ -2,8 +2,9 @@
 
 import re
 from dataclasses import dataclass
+from itertools import combinations
 
-from . import analogy, axis, logic, logs, movement, notebook
+from . import analogy, axis, clocks, counts, logic, logs, movement, notebook, origins
 
 
 @dataclass
@@ -128,6 +129,34 @@ def sensitivity(data, header, views, excluded=()):
     return lines
 
 
+def identity(view):
+    """Liên kết cùng lúc chỉ nói về giờ. Nơi hoặc người khác nhau thì chưa phải một việc."""
+    for code, link in view.links.items():
+        if link["kind"] != "same":
+            continue
+        a, b = view.rows[link["from"]], view.rows[link["to"]]
+        apart = [f"{label} ({a[k]} / {b[k]})" for k, label in (("place", "nơi"), ("track", "đối tượng"), ("person", "người"))
+                 if a.get(k) and b.get(k) and a[k].casefold() != b[k].casefold()]
+        if apart:
+            yield f"  {code} · {link['from']} = {link['to']} mới đặt cùng lúc, chưa chắc cùng một việc · khác {', '.join(apart)}"
+
+
+def repeated(view, unit):
+    """Một tên sự việc ở hai thời điểm không thể trùng là hai lần xảy ra. Nhật ký lặp bước là chuyện thường nên bỏ qua."""
+    groups = {}
+    for code, row in view.rows.items():
+        if row.get("stage") and not row.get("format") and code in view.analysis.windows:
+            groups.setdefault(row["stage"].casefold(), []).append(code)
+    lines = []
+    for codes in groups.values():
+        for a, b in combinations(codes, 2):
+            x, y = view.analysis.windows[a], view.analysis.windows[b]
+            if any(p.high is not None and q.low is not None and p.high < q.low for p, q in ((x, y), (y, x))):
+                lines.append(f"  {a} và {b} cùng tên {view.rows[a]['stage']!r} nhưng không thể cùng lúc, tính là hai lần · "
+                             f"{axis.interval(x.low, x.high, unit)} / {axis.interval(y.low, y.high, unit)}")
+    return lines
+
+
 def ordered(view):
     def key(code):
         w = view.analysis.windows[code]
@@ -146,7 +175,7 @@ def _describe(view, header):
         return ["Chưa có mốc đủ căn cứ. Ghi cách đã kiểm tra từng bằng chứng để bắt đầu."]
     for code in ordered(view):
         row, w = view.rows[code], windows[code]
-        inferred = (w.low, w.high) != (row.get("low"), row.get("high"))
+        inferred = (w.low, w.high) != notebook.span(row)
         label = "giả thuyết" if row.get("scenario") else "mốc đã đối chiếu"
         if row.get("format") == "log" and not row.get("scenario"):
             label = "theo nhật ký"
@@ -221,7 +250,7 @@ def focus_report(views, code, unit):
     return lines
 
 
-def report(data, source=None, text=None, *, documents=(), omit_sources=(), test_families=False):
+def report(data, source=None, text=None, *, documents=(), omit_sources=(), test_families=False, test_clocks=False):
     if (source is None) != (text is None) or (source is not None and not source.strip()):
         raise ValueError("để so nguyên văn, cung cấp cả --source và --text")
     results, excluded, seen = [], set(), set()
@@ -264,6 +293,10 @@ def report(data, source=None, text=None, *, documents=(), omit_sources=(), test_
     lines.extend(focus_report(views, header.get("focus"), unit))
     if test_families:
         lines.extend(sensitivity(data, header, views, excluded | withdrawn))
+        lines.extend(origins.report(views[0]))
+    if test_clocks:
+        lines.extend(clocks.report(views, unit))
+    lines.extend(counts.report(header["counts"], unit))
     lines.extend(analogy.describe(data, views[0], header))
     if (match := distinguish(views)) and match[0] != header.get("focus"):
         code, early, late = match
@@ -280,6 +313,9 @@ def report(data, source=None, text=None, *, documents=(), omit_sources=(), test_
             lines.append("Phương án mâu thuẫn với các điều kiện đang dùng.")
         lines.extend(movement.describe(data, header, view))
         lines.extend(_describe(view, header))
+        lines.extend(identity(view))
+        if not view.name:
+            lines.extend(repeated(view, unit))
         for code, item in (view.rows | view.links).items():
             if not view.name or item.get("scenario"):
                 if item.get("scenario"):

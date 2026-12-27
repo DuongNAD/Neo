@@ -75,6 +75,8 @@ def main() -> None:
                           help="tạm rút mọi mục cùng tên nguồn với mã này, có thể lặp")
     timeline.add_argument("--thu-bo-nhom", action="store_true",
                           help="lần lượt bỏ cả nhóm nguồn và bản chép, so lại mốc trong từng phương án")
+    timeline.add_argument("--thu-dong-ho", action="store_true",
+                          help="tính đồng hồ của từng nhóm nguồn được lệch bao nhiêu thì mỗi phương án còn khớp")
     timeline.add_argument("--toc-do", help="thử giới hạn tốc độ di chuyển (km/h) cho riêng lần dựng này")
     timeline.add_argument("--source", help="đối chiếu các mục mang đúng tên nguồn này")
     timeline.add_argument("--text", type=Path, help="bản văn UTF-8 để loại các trích dẫn chưa khớp")
@@ -166,7 +168,7 @@ def _run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         settings = {"target": args.luot, "focus": args.moc, "speed": args.toc_do}
         trial = data | {key: value for key, value in settings.items() if value is not None}
         report = timeline.report(trial, args.source, args.text, documents=docs,
-                                 omit_sources=args.tam_bo_nguon, test_families=args.thu_bo_nhom)
+                                 omit_sources=args.tam_bo_nguon, test_families=args.thu_bo_nhom, test_clocks=args.thu_dong_ho)
         if args.xuat_phieu:
             with args.xuat_phieu.open("x", encoding="utf-8") as stream:
                 json.dump(data, stream, ensure_ascii=False, indent=2)
