@@ -13,6 +13,14 @@ uv run neo timeline examples/thien-an-mon-1989.json --thu-bo-nhom --thu-dong-ho
 uv run python examples/thu_thien_an_mon.py
 ```
 
+## Đêm Titanic chìm năm 1912
+
+[Kết quả và nguồn](docs/titanic-1912.md) · [Phiếu 10 mốc](examples/titanic-1912.json). Giờ trên tàu và giờ New York trong nhật ký điện báo lệch nhau bao nhiêu? Neo so các con số trong hai báo cáo điều tra với từng lời khai và với vị trí Mặt Trời.
+
+```bash
+uv run python examples/thu_titanic.py
+```
+
 ## Nguồn lệch đồng hồ, nguồn chép nhau
 
 [Bản nháp bài báo](docs/ban-nhap-bai-bao.md) và [đề cương](docs/de-cuong-bai-bao.md) đo ba loại lỗi trên bốn ca sử. Khi rút *An Nam chí lược* khỏi ca 1288, 24 trong 29 mốc còn lại đổi khoảng nếu dựng lại lịch từ đầu. Trên ba ca thật, chỉ 93 trong 602 lượt cài lệch một nguồn gây ra mâu thuẫn. Cần ít nhất ba nhóm nguồn nối nhau mới biết đồng hồ của ai sai.

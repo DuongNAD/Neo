@@ -45,6 +45,22 @@ def sun_longitude(moment):
     return degrees(_sun(moment)[1])
 
 
+def _equation(moment):
+    """Giờ mặt trời thật trừ giờ trung bình, tính bằng phút, kèm xích vĩ theo radian."""
+    mean, lam, tilt = _sun(moment)
+    right = atan2(cos(tilt) * sin(lam), cos(lam)) % tau
+    return ((mean - right + tau / 2) % tau - tau / 2) / tau * 1440, asin(sin(tilt) * sin(lam))
+
+
+def noon(day, lon, *, hours):
+    """Lúc Mặt Trời qua kinh tuyến lon (đông là dương), theo đồng hồ lệch hours so với UT.
+
+    Tàu biển trước đây chỉnh đồng hồ theo mốc này, nên nó cho biết giờ tàu lệch giờ bờ bao nhiêu.
+    """
+    mean = datetime(day.year, day.month, day.day, 12) - timedelta(hours=lon / 15)
+    return mean - timedelta(minutes=_equation(mean)[0]) + timedelta(hours=hours)
+
+
 def sunrise(day, lat, lon, *, hours, altitude=-0.833):
     """Lúc mép trên Mặt Trời ló lên, theo đồng hồ lệch hours so với UT. Chưa tính núi che.
 
@@ -53,10 +69,7 @@ def sunrise(day, lat, lon, *, hours, altitude=-0.833):
     noon = datetime(day.year, day.month, day.day, 12) - timedelta(hours=lon / 15)
     rise = noon
     for _ in range(3):
-        mean, lam, tilt = _sun(rise)
-        dec = asin(sin(tilt) * sin(lam))
-        right = atan2(cos(tilt) * sin(lam), cos(lam)) % tau
-        equation = ((mean - right + tau / 2) % tau - tau / 2) / tau * 1440  # phút
+        equation, dec = _equation(rise)
         arc = (sin(radians(altitude)) - sin(radians(lat)) * sin(dec)) / (cos(radians(lat)) * cos(dec))
         if not -1 <= arc <= 1:
             raise ValueError("ngày này Mặt Trời không mọc hoặc không lặn")
