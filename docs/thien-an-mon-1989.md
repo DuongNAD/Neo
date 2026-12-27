@@ -6,7 +6,7 @@
 
 **Múi giờ.** Hè 1989 Trung Quốc dùng giờ mùa hè, UTC+9. Các nguồn không nói họ ghi theo hệ nào. Một người giữ đồng hồ ở giờ chuẩn UTC+8 sẽ kể sớm hơn đúng 60 phút.
 
-**Mức đối chiếu.** Đã dò lại nguyên văn các câu từ [1], [2], [4], [8] và [9]. **Chưa dò lại được** [3], [7], [10] của Amnesty, [5] của HRIC và [6] của NSA vì các trang này không mở được từ máy kiểm tra. Mốc M1, M2, A1, A2 dựa vào lượt đọc trước. Cần một người mở trực tiếp các trang ấy trước khi trích dẫn chính thức.
+**Mức đối chiếu.** Đã dò lại nguyên văn các câu từ [1], [2], [3], [4], [5], [8] và [9], đã đọc các đoạn được dẫn của [7] và [10], và phần giới thiệu của [6]. Cả 12 mốc trên phiếu đều khớp. Câu trích của số liệu N3 từng ghi `at least 1,000`, còn báo cáo viết bằng chữ "At least a thousand civilians". Con số và phạm vi 3–9/6 không đổi, câu trích đã sửa.
 
 ## 1. Diễn biến theo thời gian và địa điểm
 
@@ -16,11 +16,11 @@
 | 13/5 | Sinh viên bắt đầu tuyệt thực tại quảng trường, đòi đối thoại với giới lãnh đạo. | [3][9]. Ảnh các cuộc tuần hành cho thấy sự tham gia rộng hơn nhóm tuyệt thực. |
 | 10 giờ ngày 20/5 | Lệnh của Quốc vụ viện có hiệu lực tại **một số khu vực của Bắc Kinh**. | [1]. Tách giờ có hiệu lực khỏi diễn văn thông báo và lúc quân đội đi đến từng nơi. |
 | Ngày 3/6 | Nhiều đoàn quân tìm cách tiến vào thành phố. Người dân ngăn đường, có đụng độ. Đến tối, các đơn vị vũ trang cùng xe bọc thép tiến về trung tâm. | [2][3][6]. Không có căn cứ gộp mọi cuộc đụng độ thành một lần nổ súng. |
-| Tối 3/6, phía tây | Tại Muxidi (木樨地), quân đội nổ súng. Báo cáo Amnesty đặt một đợt nổ súng vào khoảng 23 giờ. Hồ sơ gia đình ghi một người trúng đạn ở phía tây cầu rồi qua đời tại bệnh viện. | M1, M2 · [3] §3.2.1 và [5]. Khoanh được khu vực và buổi. Chưa xác nhận viên đạn hay đơn vị cụ thể. |
+| Tối 3/6, phía tây | Tại Muxidi (木樨地), quân đội nổ súng. Báo cáo Amnesty đặt một đợt nổ súng vào khoảng 23 giờ. Các lời kể trong cùng mục nêu 22:40, 23:00 và 23:20, nên giờ này là cỡ chừng. Hồ sơ gia đình ghi một người trúng đạn ở phía tây cầu rồi qua đời tại bệnh viện. | M1, M2 · [3] §3.2.1 và [5]. Khoanh được khu vực và buổi. Chưa xác nhận viên đạn hay đơn vị cụ thể. |
 | Đêm 3 sang 4/6 | Nhiều người chết trên đại lộ Trường An và các phố lân cận. Cũng có xe quân sự bị đốt và binh sĩ thiệt mạng trong các vụ tấn công. | [2][3][6] tài liệu 15 và 31. Không suy ra mọi nạn nhân có cùng hành vi, hoặc một trình tự nổ súng chung cho cả thành phố. |
 | Khoảng 3–5 giờ ngày 4/6 | Diễn ra thương lượng về lối ra. Quanh đài tưởng niệm, sinh viên thảo luận rồi nhiều người đi về phía đông nam. Có ghi nhận xô đẩy, đánh đập và tiếng súng. | F1, C0, C1, A1 · [2][3][4][7]. Giờ bắt đầu của từng nhóm còn chênh lệch. |
 | Khoảng 5–6 giờ | Báo cáo của thị trưởng đặt lúc hoàn tất giải tỏa chậm nhất 05:30. Amnesty ghi đến 06:00 quân đội đã phong tỏa quảng trường. | C2, A2 · [2][3]. Hai nguồn mô tả hai trạng thái khác nhau. Chưa xác định được phút người cuối cùng rời đi. |
-| Sáng 4/6, trên đường về phía tây | Phương Chính kể ông đi gần cuối đoàn, qua Tây Tiền Môn, lên Tây Trường An khoảng 6 giờ và bị xe tăng cán tại Liubukou (六部口). | F2, F3, L1 · [4][8]. Hai lần kể về cùng một người. [3] §3.1 ghi thêm bạo lực trên đường rút, chưa thể ghép từng vụ. |
+| Sáng 4/6, trên đường về phía tây | Phương Chính kể ông đi gần cuối đoàn, qua Tây Tiền Môn, lên Tây Trường An khoảng 6 giờ và bị xe tăng cán tại Liubukou (六部口). | F2, F3, L1 · [4][8]. Hai lần kể về cùng một người. [3] tr. 12–13 độc lập đặt đầu đoàn tới Liubukou khoảng 6 giờ và xe bọc thép cán chết 11 người ở đó, còn cuối đoàn tới khoảng 6:45–7:00. Phương Chính kể ông đi gần cuối đoàn mà vẫn ghi khoảng 6 giờ. Chỗ này chưa gỡ được. |
 | Ngày 5/6 | Một người đàn ông đứng chắn đoàn xe tăng trên đại lộ Trường An. | P1 · [9][8]. Ảnh nổi tiếng thường gọi là *Tank Man*. Chưa xác minh danh tính và số phận sau đó. |
 | Sau trấn áp | Diễn ra các đợt bắt giữ, truy tìm người tham gia biểu tình và xét xử. | [3][7][10]. Phần này nằm ngoài khung thử theo phút. |
 
@@ -80,7 +80,24 @@ uv run python -m pytest -q tests/chronicle/test_thien_an_mon.py
 | C · Chỉ đi sau thông báo 04:30 | ít nhất +15 phút |
 | D · Giờ 6 của bài báo là lúc bắt đầu rời đài | Không lượng nào. Cả hai giờ đều từ ông, chỉ khớp nếu từng giờ sai riêng thêm 45 phút mỗi phía |
 
-Mức +60 phút của giả thuyết giờ chuẩn nằm trong khoảng của B, nên chỉ so các lời kể với nhau thì chưa loại được. Nhưng ông viết lúc đi trên Tây Trường An khoảng 6 giờ thì "đã gần sáng" (此时已近黎明，约6时左右). Hôm ấy ở Bắc Kinh mặt trời mọc khoảng **05:46** theo UTC+9, trời sáng rõ từ khoảng 05:14. Nếu "gần sáng" nghĩa là chưa có mặt trời, không lượng lệch nào còn giữ được B. Cộng thêm 60 phút thì chặng ấy rơi vào 7 giờ, hơn một tiếng sau khi mặt trời mọc. Giờ mặt trời tính từ công thức, không dựa vào lời kể nào. Cụm từ này viết lại sau mười năm, nên đây là căn cứ làm yếu B chứ chưa phải bằng chứng quyết định.
+Mức +60 phút của giả thuyết giờ chuẩn nằm trong khoảng của B, nên chỉ so các lời kể với nhau thì chưa loại được. Nhưng ông viết lúc đi trên Tây Trường An khoảng 6 giờ thì "đã gần sáng" (此时已近黎明，约6时左右). Hôm ấy ở Bắc Kinh mặt trời mọc khoảng **05:46** theo UTC+9, trời sáng rõ từ khoảng 05:14. Nếu "gần sáng" nghĩa là chưa có mặt trời, không lượng lệch nào còn giữ được B. Cộng thêm 60 phút thì chặng ấy rơi vào 7 giờ, hơn một tiếng sau khi mặt trời mọc. Giờ mặt trời tính từ công thức, không dựa vào lời kể nào. Cụm từ này viết lại sau mười năm. Một nhân chứng khác ở đúng chỗ ấy khai ngày 22/6/1989 rằng khoảng 6 giờ trời đã sáng ([3] tr. 12), hợp với giờ mặt trời mọc và ngược với chữ "gần sáng". Vì vậy đây chỉ là căn cứ yếu, không đủ để loại B.
+
+### Một việc có hai đồng hồ ghi lại
+
+Đèn quảng trường tắt rồi sáng lại đúng một lần trong lúc giải tỏa. Amnesty [3] tr. 10 đặt giờ của các nguồn riêng cạnh giờ của *Nhân Dân Nhật báo* ngày 24/7/1989 và tự nêu rằng hai bên không khớp.
+
+| Việc | Nguồn riêng của Amnesty | *Nhân Dân Nhật báo*, dẫn qua Amnesty | Chênh |
+|---|---|---|---:|
+| Đèn tắt | 04:00 | ngay sau 04:25 | 25 phút |
+| Đèn sáng lại | khoảng 45 phút sau, tức 04:45 | 05:30 | 45 phút |
+
+[Phiếu nhỏ](../examples/den-quang-truong-1989.json) gán hai lần ghi là cùng một việc. Coi mọi giờ là chính xác thì không mức lệch chung nào khớp, vì hai chênh lệch khác nhau 20 phút. Cho giờ của nhân chứng sai ±15 phút như phiếu chính thì khớp khi giờ chính quyền muộn hơn **30–40 phút**. Mức 60 phút của giả thuyết giờ mùa hè chỉ khớp khi nới tới ±35 phút.
+
+Điều này đổi cách đọc phần trên. Hai bên lệch nhau cỡ nửa giờ ngay ở một việc ai cũng thấy, nên giờ 4 của Phương Chính và giờ 5 của thị trưởng có thể gần nhau hơn vẻ ngoài. Thứ tự thì hai bên cùng kể giống nhau, sinh viên bắt đầu đi trước khi đèn sáng lại. Phép này chưa cho biết bên nào đúng giờ, cũng chưa cho biết báo cáo thị trưởng dùng cùng đồng hồ với tờ báo. Chênh lệch có thể do đồng hồ, do nhớ, hoặc do cách dựng bản tường thuật. Chưa đọc số báo gốc.
+
+```bash
+uv run neo timeline examples/den-quang-truong-1989.json --thu-dong-ho
+```
 
 **Số liệu theo phạm vi.** Phiếu có thêm mục `counts`. Neo báo 36 nằm trong hơn 200 nên không cộng, và không so hơn 200 với ước tính 1.000 của Amnesty vì khác đối tượng và khác khoảng ngày.
 
@@ -97,7 +114,7 @@ Mức +60 phút của giả thuyết giờ chuẩn nằm trong khoảng của B,
 3. [Amnesty International, ASA 17/60/89, tháng 8/1989](https://www.amnesty.org/en/wp-content/uploads/2024/08/ASA170601989ENGLISH.pdf). Phần mở đầu cho phạm vi 3–9/6, mục 3.1 cho quảng trường và đường đi, mục 3.2.1 cho Muxidi. Báo cáo tổng hợp lời chứng, báo chí và văn bản chính quyền.
 4. [Phương Chính, lời chứng đề 21/2/1999, đăng trong Bắc Kinh Chi Xuân tháng 9/2004](https://beijingspring.com/bj2/2004/150/200483100611.htm). Xem hai đoạn đầu dưới tiêu đề 方政的证词. Lời kể hồi cố.
 5. [Human Rights in China, hồ sơ tại cầu Muxidi](https://truth30.hrichina.org/kuang_min.html). Đối chiếu hai đoạn về địa điểm và quá trình chuyển viện. Không đưa thông tin liên lạc của thân nhân vào phiếu.
-6. [National Security Archive, Đại học George Washington, hồ sơ điện báo giải mật](https://nsarchive2.gwu.edu/NSAEBB/NSAEBB16/documents/index.html). Dùng phần giới thiệu và tóm tắt tài liệu 15, 30, 31. Đặc biệt chú ý bản tổng hợp ngày 22/6 so với tin sớm. Chưa đối chiếu hết từng trang điện báo gốc.
+6. [National Security Archive, Đại học George Washington, hồ sơ điện báo giải mật](https://nsarchive2.gwu.edu/NSAEBB/NSAEBB16/documents/index.html). Dùng phần giới thiệu và tóm tắt tài liệu 15, 30, 31. Đặc biệt chú ý bản tổng hợp ngày 22/6 so với tin sớm. Chưa đối chiếu hết từng trang điện báo gốc. Câu dẫn từ tài liệu 31 viết "Wednesday, June 6", nhưng 6/6/1989 là thứ Ba, nên mốc cuối ấy cần xem bản chụp điện báo. Tài liệu 14 cũng có lời kể về xe tăng cán 11 người. Chưa biết có phải cùng người kể với [3] tr. 13 hay không, nên không tính là hai nguồn.
 7. [Amnesty International, ASA 17/09/90, bản bổ sung năm 1990](https://www.amnesty.org/zh-hant/wp-content/uploads/2021/06/asa170091990en.pdf). Phần đầu bổ sung lời chứng ở quảng trường. Phần in lại báo cáo 1989 chỉ tính một lần.
 8. [Los Angeles Times, phỏng vấn và thuật lại câu chuyện của Phương Chính, 2019](https://www.latimes.com/world/la-fg-china-tiananmen-30-years-20190603-story.html). Tách câu thuật về mốc giờ khỏi phần dẫn trực tiếp.
 9. [Associated Press, bộ ảnh và niên biểu năm 2019](https://apimagesblog.com/historical/2019/5/14/tiananmen-square-30-years-since-democracy-protests-squashed). Xem mốc 15/4, 13/5 và chú thích ảnh ngày 5/6/1989. Chưa kiểm bản âm gốc.

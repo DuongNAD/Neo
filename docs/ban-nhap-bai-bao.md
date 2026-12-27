@@ -22,9 +22,9 @@ Bài này hỏi ba câu. Rút một nguồn thì phải tính lại đến đâu
 
 **Mạng ràng buộc thời gian.** Mô hình dùng ở đây là bài toán thời gian đơn giản của [Dechter, Meiri và Pearl](https://doi.org/10.1016/0004-3702(91)90006-6). Nhiều nghiên cứu đã tìm tập ràng buộc gây mâu thuẫn, như [Liffiton và cs.](https://ijcai.org/proceedings/2005/153), và tính mức nới ít nhất để hết mâu thuẫn, như [Yu và cs.](https://doi.org/10.1613/jair.5431).
 
-**Niên đại khảo cổ.** [ChronoLog](https://doi.org/10.1016/j.jas.2020.105225) kiểm nhất quán và siết khoảng cho mạng niên đại. [Migliorini, Quintarelli và Belussi](https://doi.org/10.1145/3480956) theo dõi nguồn gốc dữ liệu cùng ràng buộc thời gian mờ và cập nhật nguồn gốc sau mỗi bước suy ra. Đây là công trình gần nhất với bài này. Chúng tôi mới đọc được tóm tắt.
+**Niên đại khảo cổ.** [ChronoLog](https://doi.org/10.1016/j.jas.2020.105225) kiểm nhất quán và siết khoảng cho mạng niên đại. [Migliorini, Quintarelli và Belussi](https://doi.org/10.1145/3480956) gắn mỗi ràng buộc thời gian mờ với các tác giả và mức đóng góp của họ, rồi cập nhật mức này sau từng bước suy ra. Đây là công trình gần nhất với bài này. Mục đích của họ là biết ai góp vào một khoảng đã siết. Trong các phần chúng tôi đọc, họ không rút một nguồn để tính lại và không đo nguồn sai gây hậu quả gì. Họ minh họa trên dữ liệu khảo cổ Verona.
 
-**Đồng hồ lệch.** Pháp y số đã nêu rõ vấn đề này. [Vanini và cs.](https://doi.org/10.1016/j.fsidi.2024.301759) định nghĩa mốc neo để kiểm đồng hồ hệ thống. [Dreier và cs.](https://doi.org/10.1016/j.fsidi.2024.301755) tách từng nguồn thành miền thời gian riêng rồi nối lại thành thứ tự bộ phận. Đồng hồ riêng từng nguồn trong bài này dùng cùng ý tưởng cho lời kể và sử liệu.
+**Đồng hồ lệch.** Pháp y số đã nêu rõ vấn đề này. [Vanini và cs.](https://doi.org/10.1016/j.fsidi.2024.301759) định nghĩa mốc neo là dấu vết mang cả giờ máy lẫn giờ từ một nguồn ngoài đáng tin, và tính độ lệch tại đúng thời điểm ấy. [Dreier và cs.](https://doi.org/10.1016/j.fsidi.2024.301755) tách từng nguồn thành miền thời gian riêng, nối chúng bằng quan hệ trùng lúc và trước sau, và coi vòng trong thứ tự là dấu hiệu mâu thuẫn. Đồng hồ riêng từng nguồn trong bài này dùng cùng ý tưởng cho lời kể và sử liệu. Họ cũng đề xuất bỏ thử từng miền, miền nào bỏ đi mà hết mâu thuẫn thì nguyên nhân nằm trong đó. Bài của họ không đo cách này chỉ đúng bao nhiêu lần. Mục 5.2 và 5.3 cho thấy nhiều miền thường cùng thỏa điều kiện ấy, nên cách này thu hẹp danh sách nghi hơn là chỉ ra thủ phạm. Họ cũng nêu rằng chia quá nhiều miền làm các phần rời nhau, hợp với việc 85% lượt ở mục 5.2 không gây mâu thuẫn.
 
 **Nguồn chép nhau.** [Dong, Berti-Équille và Srivastava](https://lunadong.com/publication/dependence_vldb.pdf) phát hiện quan hệ chép giữa các nguồn dữ liệu lớn bằng mô hình xác suất. Hồ sơ sử thường chỉ có vài nguồn, nên chúng tôi chỉ nêu nghi vấn cho người đọc.
 
@@ -51,7 +51,7 @@ Bài này hỏi ba câu. Rút một nguồn thì phải tính lại đến đâu
 | Điện Biên Phủ 7/5/1954 | phút | 8 | 3 | Giờ sự việc và giờ báo cáo |
 | Thiên An Môn 3–5/6/1989 | phút | 12 | 6 | Lời chứng, báo cáo chính quyền, tổ chức nhân quyền, báo chí |
 
-Trong 73 câu trích của hai ca 1288 và 1989, 64 câu khớp nguyên văn khi dò lại ngày 27/12/2026. Chín câu chưa kiểm được vì trang nguồn không mở được, gồm bốn câu ở ca 1989 và năm câu ở ca 1288. Không câu nào bị phát hiện sai. Cả bốn ca đều đã dùng để sửa phương pháp, nên không phải tập kiểm định.
+Trong 73 câu trích gắn với mốc của hai ca 1288 và 1989, 69 câu khớp nguyên văn khi dò lại ngày 27/12/2026. Bốn câu chưa kiểm được, đều lấy từ bảng tuổi gỗ của Kimura và cs. ở ca 1288, vì bài này cần quyền truy cập. Trong bốn câu trích gắn với số liệu thương vong ở ca 1989, một câu sai nguyên văn. Phiếu ghi "at least 1,000", nguồn viết "At least a thousand civilians". Con số không đổi và câu đã sửa. Cả bốn ca đều đã dùng để sửa phương pháp, nên không phải tập kiểm định.
 
 ## 5. Kết quả
 
@@ -110,9 +110,23 @@ Mức lệch 60 ngày qua được cả can chi lẫn sóc, vì hai tháng âm l
 
 Phương Chính kể đoàn sinh viên bắt đầu rời đài khoảng 4 giờ. Báo cáo của thị trưởng đặt việc hàng nghìn người rời quảng trường khoảng 5 giờ. Nếu gán hai việc làm một, chỉ cần đồng hồ của ông chậm từ 30 đến 90 phút. Một giờ lệch giữa giờ chuẩn và giờ mùa hè nằm gọn trong khoảng đó.
 
-Ông còn viết lúc khoảng 6 giờ thì "đã gần sáng". Hôm ấy ở Bắc Kinh mặt trời mọc khoảng 05:46 theo giờ mùa hè. Thêm điều kiện lúc đó chưa có mặt trời, không mức lệch nào còn khớp. Hai giờ kể vì thế hợp lý hơn khi hiểu là hai việc khác nhau. Cụm từ được viết lại sau mười năm, nên đây là căn cứ làm yếu chứ chưa bác bỏ hẳn.
+Ông còn viết lúc khoảng 6 giờ thì "đã gần sáng". Hôm ấy ở Bắc Kinh mặt trời mọc khoảng 05:46 theo giờ mùa hè. Thêm điều kiện lúc đó chưa có mặt trời, không mức lệch nào còn khớp. Nhưng cụm từ được viết lại sau mười năm, và một nhân chứng khác ở cùng chỗ khai ngày 22/6/1989 rằng khoảng 6 giờ trời đã sáng. Mốc mặt trời vì thế chỉ kiểm được chữ "gần sáng", chưa loại được cách gộp hai việc.
 
-### 5.6 Nguồn chung gốc
+### 5.6 Một việc có hai đồng hồ ghi lại, ca 1989
+
+Các phép thử trên đều cài lỗi vào. Ca 1989 có một chỗ lệch thật mà nguồn tự nêu. Báo cáo của Amnesty ngày 14/8/1989, trang 10, ghi đèn quảng trường tắt lúc 04:00 và sáng lại khoảng 45 phút sau theo các nguồn riêng, còn *Nhân Dân Nhật báo* ghi ngay sau 04:25 và 05:30.
+
+| Sai số cho giờ của nhân chứng | Mức giờ chính quyền muộn hơn để hai lần đèn cùng khớp |
+|---|---|
+| Dưới ±10 phút | Không mức nào |
+| ±10 phút | 35 phút |
+| ±15 phút | 30–40 phút |
+| ±20 phút | 25–45 phút |
+| ±35 phút | 10–60 phút |
+
+Chênh lệch là 25 phút ở lần tắt và 45 phút ở lần bật, nên một độ lệch không đổi chỉ khớp khi chấp nhận thêm sai số riêng từng giờ. Mức 60 phút giữa giờ chuẩn và giờ mùa hè gần như bị loại cho cặp nguồn này. Hai nguồn không cho biết bên nào đúng, giống kết quả ở mục 5.3. Giờ của tờ báo là dẫn lại, chưa đối chiếu số báo gốc.
+
+### 5.7 Nguồn chung gốc
 
 Giấu phần khai gốc chung, bộ gợi ý tìm lại 4/4 cặp và nêu nhầm 0/50 cặp. Con số này không đo được khả năng tổng quát, vì ngưỡng đã được sửa trên chính ba ca này.
 
@@ -129,7 +143,7 @@ Phép khó hơn là thêm một bài đăng lại cho mỗi nhóm nguồn, 12 l�
 - Bốn ca đều đã biết và đã dùng để chỉnh phương pháp. Chưa có tập kiểm định độc lập.
 - Quan hệ thời gian do người và AI đọc rồi gán. Chưa đo độ đồng thuận giữa người đọc.
 - Mỗi lần chỉ thử một nhóm lệch. Hai nhóm lệch cùng lúc có thể che nhau.
-- Mức lệch được coi là không đổi. Trí nhớ sai dần theo thời gian không theo mô hình này.
+- Mức lệch được coi là không đổi. Trí nhớ sai dần theo thời gian không theo mô hình này. Ngay cặp giờ đèn ở mục 5.6 đã cần thêm sai số riêng từng giờ.
 - Nhân chứng ở mục 5.3 là giả định, chỉ các năm là thật.
 - Chưa so với ChronoLog hoặc OxCal trên cùng dữ liệu.
 - Nhất quán không có nghĩa là đúng.

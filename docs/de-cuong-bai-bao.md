@@ -46,8 +46,9 @@ Chưa tìm thấy bài nào đo cùng lúc trên ca sử thật: (1) rút nguồ
 
 | Việc | Vì sao bắt buộc | Ai làm |
 |---|---|---|
-| Đọc toàn văn Migliorini 2022, Dreier 2024, Vanini 2024 | Quyết định câu "đóng góp" còn đứng được không | Cần quyền truy cập thư viện |
-| Mở lại 9 câu trích chưa kiểm được | Bài về truy vết nguồn không thể trích thứ chưa đọc | Người có thể mở trang Amnesty, HRIC, Wiley |
+| Đọc nốt Migliorini 2022 | Đã đọc phần lõi của cả ba bài gần nhất (Migliorini 16/34 trang, Vanini, Dreier). Câu "đóng góp" vẫn đứng được | Làm được, [bản miễn phí](https://iris.univr.it/bitstream/11562/1061617/1/000_main.pdf) đòi người truy cập tự bấm xác minh |
+| Kiểm bốn câu trích từ bảng tuổi gỗ của Kimura | Bài về truy vết nguồn không thể trích thứ chưa đọc | Người có quyền truy cập Wiley, hoặc xin tác giả bản PDF |
+| Tìm số *Nhân Dân Nhật báo* ngày 24/7/1989 | Giờ đèn ở mục 5.6 mới đọc qua lời dẫn | Người có kho báo |
 | Ít nhất 12 hồ sơ mới, khóa đề trước khi chạy | Bốn ca hiện có đều dùng để sửa phương pháp | Người dựng và người giữ đáp án phải khác nhau |
 | Hai người am hiểu sử liệu gán nhãn độc lập | Hiện chỉ có AI và một người đọc | Cần mời |
 | So với ChronoLog hoặc OxCal trên cùng dữ liệu | Người phản biện sẽ hỏi | Làm được, không tốn phí |

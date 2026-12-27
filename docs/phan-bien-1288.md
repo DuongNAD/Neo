@@ -101,4 +101,4 @@ Lệnh timeline thử trên khoảng đã nhập. Riêng phép thử lịch ph�
 Hai địa chỉ trong đề vòng một và vòng hai đã hỏng. Các tệp đề được giữ nguyên vì phiếu chấm gắn với dấu kiểm của chúng.
 
 - *An Nam chí lược* quyển 4: dùng [安南志畧/卷四](https://zh.wikisource.org/wiki/安南志畧/卷四) thay cho địa chỉ `安南志略/卷四`. Bốn câu trích từ quyển này đã dò lại và khớp.
-- Bản ISEAS `nscwps25.pdf` trả về lỗi 404. Chưa tìm được địa chỉ mới, nên trích đoạn W1 chưa dò lại được.
+- Bản ISEAS `nscwps25.pdf` trả về lỗi 404. Đọc thay ở [bản sao trên locjkt.or.id](https://www.locjkt.or.id/application/docliblcjkt/upload/nscwps25.pdf#page=48), cùng tên bài và số Working Paper 25. Câu trích W1 khớp nguyên văn, ở trang 47.
